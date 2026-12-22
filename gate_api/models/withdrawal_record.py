@@ -198,7 +198,7 @@ class WithdrawalRecord(object):
     def withdraw_order_id(self):
         """Gets the withdraw_order_id of this WithdrawalRecord.  # noqa: E501
 
-        Client order id, up to 32 length and can only include 0-9, A-Z, a-z, underscore(_), hyphen(-) or dot(.)   # noqa: E501
+        Client order id, up to 32 length and can only include 0-9, A-Z, a-z, underscore(_), hyphen(-) or dot(.)  # noqa: E501
 
         :return: The withdraw_order_id of this WithdrawalRecord.  # noqa: E501
         :rtype: str
@@ -209,7 +209,7 @@ class WithdrawalRecord(object):
     def withdraw_order_id(self, withdraw_order_id):
         """Sets the withdraw_order_id of this WithdrawalRecord.
 
-        Client order id, up to 32 length and can only include 0-9, A-Z, a-z, underscore(_), hyphen(-) or dot(.)   # noqa: E501
+        Client order id, up to 32 length and can only include 0-9, A-Z, a-z, underscore(_), hyphen(-) or dot(.)  # noqa: E501
 
         :param withdraw_order_id: The withdraw_order_id of this WithdrawalRecord.  # noqa: E501
         :type: str
@@ -269,7 +269,7 @@ class WithdrawalRecord(object):
     def fee(self):
         """Gets the fee of this WithdrawalRecord.  # noqa: E501
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :return: The fee of this WithdrawalRecord.  # noqa: E501
         :rtype: str
@@ -280,7 +280,7 @@ class WithdrawalRecord(object):
     def fee(self, fee):
         """Sets the fee of this WithdrawalRecord.
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :param fee: The fee of this WithdrawalRecord.  # noqa: E501
         :type: str
@@ -432,7 +432,7 @@ class WithdrawalRecord(object):
     def status(self):
         """Gets the status of this WithdrawalRecord.  # noqa: E501
 
-        Transaction Status  - BCODE: Deposit Code Operation - CANCEL: Cancelled - CANCELPEND: Withdrawal Cancellation Pending - DONE: Completed - EXTPEND: Sent and Waiting for Confirmation - FAIL: On-Chain Failure Pending Confirmation - FVERIFY: Facial Verification in Progress - LOCKED: Wallet-Side Order Locked - MANUAL: Pending Manual Review - REJECT: Rejected - REQUEST: Request in Progress - REVIEW: Under Review   # noqa: E501
+        Transaction Status  - BCODE: Deposit Code Operation - CANCEL: Cancelled - CANCELPEND: Withdrawal Cancellation Pending - DONE: Completed - EXTPEND: Sent and Waiting for Confirmation - FAIL: On-Chain Failure Pending Confirmation - FVERIFY: Facial Verification in Progress - LOCKED: Wallet-Side Order Locked - MANUAL: Pending Manual Review - REJECT: Rejected - REQUEST: Request in Progress - REVIEW: Under Review  # noqa: E501
 
         :return: The status of this WithdrawalRecord.  # noqa: E501
         :rtype: str
@@ -443,7 +443,7 @@ class WithdrawalRecord(object):
     def status(self, status):
         """Sets the status of this WithdrawalRecord.
 
-        Transaction Status  - BCODE: Deposit Code Operation - CANCEL: Cancelled - CANCELPEND: Withdrawal Cancellation Pending - DONE: Completed - EXTPEND: Sent and Waiting for Confirmation - FAIL: On-Chain Failure Pending Confirmation - FVERIFY: Facial Verification in Progress - LOCKED: Wallet-Side Order Locked - MANUAL: Pending Manual Review - REJECT: Rejected - REQUEST: Request in Progress - REVIEW: Under Review   # noqa: E501
+        Transaction Status  - BCODE: Deposit Code Operation - CANCEL: Cancelled - CANCELPEND: Withdrawal Cancellation Pending - DONE: Completed - EXTPEND: Sent and Waiting for Confirmation - FAIL: On-Chain Failure Pending Confirmation - FVERIFY: Facial Verification in Progress - LOCKED: Wallet-Side Order Locked - MANUAL: Pending Manual Review - REJECT: Rejected - REQUEST: Request in Progress - REVIEW: Under Review  # noqa: E501
 
         :param status: The status of this WithdrawalRecord.  # noqa: E501
         :type: str

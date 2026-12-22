@@ -67,7 +67,7 @@ class CrossexOrderUpdateRequest(object):
     def qty(self):
         """Gets the qty of this CrossexOrderUpdateRequest.  # noqa: E501
 
-        modify amount  # noqa: E501
+        New quantity. Omit this field or send `\"0\"` to keep the current quantity.  # noqa: E501
 
         :return: The qty of this CrossexOrderUpdateRequest.  # noqa: E501
         :rtype: str
@@ -78,7 +78,7 @@ class CrossexOrderUpdateRequest(object):
     def qty(self, qty):
         """Sets the qty of this CrossexOrderUpdateRequest.
 
-        modify amount  # noqa: E501
+        New quantity. Omit this field or send `\"0\"` to keep the current quantity.  # noqa: E501
 
         :param qty: The qty of this CrossexOrderUpdateRequest.  # noqa: E501
         :type: str
@@ -90,7 +90,7 @@ class CrossexOrderUpdateRequest(object):
     def price(self):
         """Gets the price of this CrossexOrderUpdateRequest.  # noqa: E501
 
-        modify price  # noqa: E501
+        New price. Omit this field or send `\"0\"` to keep the current price.  # noqa: E501
 
         :return: The price of this CrossexOrderUpdateRequest.  # noqa: E501
         :rtype: str
@@ -101,7 +101,7 @@ class CrossexOrderUpdateRequest(object):
     def price(self, price):
         """Sets the price of this CrossexOrderUpdateRequest.
 
-        modify price  # noqa: E501
+        New price. Omit this field or send `\"0\"` to keep the current price.  # noqa: E501
 
         :param price: The price of this CrossexOrderUpdateRequest.  # noqa: E501
         :type: str

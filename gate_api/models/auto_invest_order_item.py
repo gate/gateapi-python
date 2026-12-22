@@ -221,7 +221,7 @@ class AutoInvestOrderItem(object):
     def side(self):
         """Gets the side of this AutoInvestOrderItem.  # noqa: E501
 
-        direction  # noqa: E501
+        Direction  # noqa: E501
 
         :return: The side of this AutoInvestOrderItem.  # noqa: E501
         :rtype: int
@@ -232,7 +232,7 @@ class AutoInvestOrderItem(object):
     def side(self, side):
         """Sets the side of this AutoInvestOrderItem.
 
-        direction  # noqa: E501
+        Direction  # noqa: E501
 
         :param side: The side of this AutoInvestOrderItem.  # noqa: E501
         :type: int

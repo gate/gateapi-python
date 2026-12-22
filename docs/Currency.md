@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **chains** | [**list[SpotCurrencyChain]**](SpotCurrencyChain.md) | All blockchains associated with this currency. | [optional] 
 **total_supply** | **str** | Total supply | [optional] 
 **market_cap** | **str** | Market cap | [optional] 
+**tokenized_security_info** | [**TokenizedSecurityInfo**](TokenizedSecurityInfo.md) |  | [optional] 
 **category** | **list[str]** | Currency categories - stocks: Stocks - metals: Metals - indices: Indices - forex: Forex - commodities: Commodities | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

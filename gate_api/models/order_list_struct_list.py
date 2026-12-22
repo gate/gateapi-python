@@ -293,7 +293,7 @@ class OrderListStructList(object):
     def fee(self):
         """Gets the fee of this OrderListStructList.  # noqa: E501
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :return: The fee of this OrderListStructList.  # noqa: E501
         :rtype: str
@@ -304,7 +304,7 @@ class OrderListStructList(object):
     def fee(self, fee):
         """Sets the fee of this OrderListStructList.
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :param fee: The fee of this OrderListStructList.  # noqa: E501
         :type: str

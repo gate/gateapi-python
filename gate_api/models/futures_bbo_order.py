@@ -59,7 +59,8 @@ class FuturesBBOOrder(object):
         'stp_id': 'int',
         'stp_act': 'str',
         'amend_text': 'str',
-        'pid': 'int'
+        'pid': 'int',
+        'rpi_taker_access': 'bool'
     }
 
     attribute_map = {
@@ -84,11 +85,12 @@ class FuturesBBOOrder(object):
         'stp_id': 'stp_id',
         'stp_act': 'stp_act',
         'amend_text': 'amend_text',
-        'pid': 'pid'
+        'pid': 'pid',
+        'rpi_taker_access': 'rpi_taker_access'
     }
 
-    def __init__(self, contract=None, size=None, direction=None, iceberg=None, level=None, close=False, is_close=None, reduce_only=False, is_reduce_only=None, is_liq=None, tif='gtc', left=None, fill_price=None, text=None, tkfr=None, mkfr=None, refu=None, auto_size=None, stp_id=None, stp_act=None, amend_text=None, pid=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, int, str, int, int, bool, bool, bool, bool, bool, str, int, str, str, str, str, int, str, int, str, str, int, Configuration) -> None
+    def __init__(self, contract=None, size=None, direction=None, iceberg=None, level=None, close=False, is_close=None, reduce_only=False, is_reduce_only=None, is_liq=None, tif='gtc', left=None, fill_price=None, text=None, tkfr=None, mkfr=None, refu=None, auto_size=None, stp_id=None, stp_act=None, amend_text=None, pid=None, rpi_taker_access=False, local_vars_configuration=None):  # noqa: E501
+        # type: (str, int, str, int, int, bool, bool, bool, bool, bool, str, int, str, str, str, str, int, str, int, str, str, int, bool, Configuration) -> None
         """FuturesBBOOrder - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -116,6 +118,7 @@ class FuturesBBOOrder(object):
         self._stp_act = None
         self._amend_text = None
         self._pid = None
+        self._rpi_taker_access = None
         self.discriminator = None
 
         self.contract = contract
@@ -158,6 +161,8 @@ class FuturesBBOOrder(object):
             self.amend_text = amend_text
         if pid is not None:
             self.pid = pid
+        if rpi_taker_access is not None:
+            self.rpi_taker_access = rpi_taker_access
 
     @property
     def contract(self):
@@ -690,6 +695,29 @@ class FuturesBBOOrder(object):
         """
 
         self._pid = pid
+
+    @property
+    def rpi_taker_access(self):
+        """Gets the rpi_taker_access of this FuturesBBOOrder.  # noqa: E501
+
+        Whether to request RPI taker eligibility for this order through Speed Bump. Only BBO orders with `tif=ioc` or `tif=fok` are supported. Omitting `tif` defaults to `gtc`, which cannot use true. true: accept the platform wait to obtain RPI taker eligibility for this order; false or omitted: preserve existing order behavior. The platform sets the wait, initially 20 ms. This is not total request latency and does not guarantee a fill. Single orders only. See [RPI liquidity access (Speed Bump)](/apiv4/en/#rpi-taker-access).  # noqa: E501
+
+        :return: The rpi_taker_access of this FuturesBBOOrder.  # noqa: E501
+        :rtype: bool
+        """
+        return self._rpi_taker_access
+
+    @rpi_taker_access.setter
+    def rpi_taker_access(self, rpi_taker_access):
+        """Sets the rpi_taker_access of this FuturesBBOOrder.
+
+        Whether to request RPI taker eligibility for this order through Speed Bump. Only BBO orders with `tif=ioc` or `tif=fok` are supported. Omitting `tif` defaults to `gtc`, which cannot use true. true: accept the platform wait to obtain RPI taker eligibility for this order; false or omitted: preserve existing order behavior. The platform sets the wait, initially 20 ms. This is not total request latency and does not guarantee a fill. Single orders only. See [RPI liquidity access (Speed Bump)](/apiv4/en/#rpi-taker-access).  # noqa: E501
+
+        :param rpi_taker_access: The rpi_taker_access of this FuturesBBOOrder.  # noqa: E501
+        :type: bool
+        """
+
+        self._rpi_taker_access = rpi_taker_access
 
     def to_dict(self):
         """Returns the model properties as a dict"""

@@ -344,7 +344,7 @@ class CrossexOrder(object):
     def attribute(self):
         """Gets the attribute of this CrossexOrder.  # noqa: E501
 
-        Order attributes (`COMMON` normal / `LIQ` liquidation takeover / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT` delisting settlement).  # noqa: E501
+        Order attribute (`COMMON`: regular order, `LIQ`: liquidation takeover order, `REDUCE`: position reduction during liquidation, `ADL`: auto-deleveraging order, `SETTLEMENT`: delisting settlement order, `REBASE`: system-generated rebase order).  When a contract rebase converts a position, the system creates one order that closes the original position and one that opens the adjusted position. Both orders have status `FILLED` and attribute `REBASE`.  If the venue's rules only allow the original position to be closed, CrossEx does not open a replacement position automatically. The closing order has status `FILLED` and attribute `SETTLEMENT`.  # noqa: E501
 
         :return: The attribute of this CrossexOrder.  # noqa: E501
         :rtype: str
@@ -355,7 +355,7 @@ class CrossexOrder(object):
     def attribute(self, attribute):
         """Sets the attribute of this CrossexOrder.
 
-        Order attributes (`COMMON` normal / `LIQ` liquidation takeover / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT` delisting settlement).  # noqa: E501
+        Order attribute (`COMMON`: regular order, `LIQ`: liquidation takeover order, `REDUCE`: position reduction during liquidation, `ADL`: auto-deleveraging order, `SETTLEMENT`: delisting settlement order, `REBASE`: system-generated rebase order).  When a contract rebase converts a position, the system creates one order that closes the original position and one that opens the adjusted position. Both orders have status `FILLED` and attribute `REBASE`.  If the venue's rules only allow the original position to be closed, CrossEx does not open a replacement position automatically. The closing order has status `FILLED` and attribute `SETTLEMENT`.  # noqa: E501
 
         :param attribute: The attribute of this CrossexOrder.  # noqa: E501
         :type: str
@@ -369,7 +369,7 @@ class CrossexOrder(object):
     def exchange_type(self):
         """Gets the exchange_type of this CrossexOrder.  # noqa: E501
 
-        Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US / HK / KR / JP)  # noqa: E501
+        Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :return: The exchange_type of this CrossexOrder.  # noqa: E501
         :rtype: str
@@ -380,7 +380,7 @@ class CrossexOrder(object):
     def exchange_type(self, exchange_type):
         """Sets the exchange_type of this CrossexOrder.
 
-        Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US / HK / KR / JP)  # noqa: E501
+        Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :param exchange_type: The exchange_type of this CrossexOrder.  # noqa: E501
         :type: str
@@ -694,7 +694,7 @@ class CrossexOrder(object):
     def reason(self):
         """Gets the reason of this CrossexOrder.  # noqa: E501
 
-        Failure reason description.  # noqa: E501
+        Reason for an order failure or cancellation. A system-generated `REBASE` order uses this field for the position adjustment ratio, such as `POSITION_REBASE_RATIO=10`.  # noqa: E501
 
         :return: The reason of this CrossexOrder.  # noqa: E501
         :rtype: str
@@ -705,7 +705,7 @@ class CrossexOrder(object):
     def reason(self, reason):
         """Sets the reason of this CrossexOrder.
 
-        Failure reason description.  # noqa: E501
+        Reason for an order failure or cancellation. A system-generated `REBASE` order uses this field for the position adjustment ratio, such as `POSITION_REBASE_RATIO=10`.  # noqa: E501
 
         :param reason: The reason of this CrossexOrder.  # noqa: E501
         :type: str

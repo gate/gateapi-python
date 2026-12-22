@@ -207,7 +207,7 @@ class SpotPricePutOrder(object):
     def account(self):
         """Gets the account of this SpotPricePutOrder.  # noqa: E501
 
-        Trading account type. Unified account must be set to `unified`  - normal: spot trading - margin: margin trading - unified: unified account   # noqa: E501
+        Trading account type. Unified account must be set to `unified`  - normal: spot trading - margin: margin trading - unified: unified account  # noqa: E501
 
         :return: The account of this SpotPricePutOrder.  # noqa: E501
         :rtype: str
@@ -218,7 +218,7 @@ class SpotPricePutOrder(object):
     def account(self, account):
         """Sets the account of this SpotPricePutOrder.
 
-        Trading account type. Unified account must be set to `unified`  - normal: spot trading - margin: margin trading - unified: unified account   # noqa: E501
+        Trading account type. Unified account must be set to `unified`  - normal: spot trading - margin: margin trading - unified: unified account  # noqa: E501
 
         :param account: The account of this SpotPricePutOrder.  # noqa: E501
         :type: str
@@ -238,7 +238,7 @@ class SpotPricePutOrder(object):
     def time_in_force(self):
         """Gets the time_in_force of this SpotPricePutOrder.  # noqa: E501
 
-        time_in_force  - gtc: GoodTillCancelled - ioc: ImmediateOrCancelled, taker only   # noqa: E501
+        time_in_force  - gtc: GoodTillCancelled - ioc: ImmediateOrCancelled, taker only  # noqa: E501
 
         :return: The time_in_force of this SpotPricePutOrder.  # noqa: E501
         :rtype: str
@@ -249,7 +249,7 @@ class SpotPricePutOrder(object):
     def time_in_force(self, time_in_force):
         """Sets the time_in_force of this SpotPricePutOrder.
 
-        time_in_force  - gtc: GoodTillCancelled - ioc: ImmediateOrCancelled, taker only   # noqa: E501
+        time_in_force  - gtc: GoodTillCancelled - ioc: ImmediateOrCancelled, taker only  # noqa: E501
 
         :param time_in_force: The time_in_force of this SpotPricePutOrder.  # noqa: E501
         :type: str

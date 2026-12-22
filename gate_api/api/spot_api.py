@@ -39,7 +39,7 @@ class SpotApi(object):
     def list_currencies(self, **kwargs):  # noqa: E501
         """Query all currency information  # noqa: E501
 
-        When a currency is associated with multiple blockchains, use `chains` to view information about each chain, such as deposit and withdrawal status and chain identifiers.  # noqa: E501
+        `chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_currencies(async_req=True)
@@ -63,7 +63,7 @@ class SpotApi(object):
     def list_currencies_with_http_info(self, **kwargs):  # noqa: E501
         """Query all currency information  # noqa: E501
 
-        When a currency is associated with multiple blockchains, use `chains` to view information about each chain, such as deposit and withdrawal status and chain identifiers.  # noqa: E501
+        `chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_currencies_with_http_info(async_req=True)
@@ -144,6 +144,7 @@ class SpotApi(object):
     def get_currency(self, currency, **kwargs):  # noqa: E501
         """Query single currency information  # noqa: E501
 
+        `chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_currency(currency, async_req=True)
@@ -168,6 +169,7 @@ class SpotApi(object):
     def get_currency_with_http_info(self, currency, **kwargs):  # noqa: E501
         """Query single currency information  # noqa: E501
 
+        `chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_currency_with_http_info(currency, async_req=True)
@@ -1610,7 +1612,7 @@ class SpotApi(object):
     def create_batch_orders(self, order, **kwargs):  # noqa: E501
         """Batch place orders  # noqa: E501
 
-        Batch order requirements:  1. Custom order field `text` must be specified 2. Up to 4 currency pairs per request, with up to 10 orders per currency pair 3. Spot orders and margin orders cannot be mixed; all `account` fields in the same request must be identical  # noqa: E501
+        Batch order requirements:  1. Set the custom order field `text` for every order. 2. Submit at most four currency pairs per request and ten orders per currency pair. 3. Use the same `account` for all orders in the request. Spot and margin orders cannot be combined.  Batch order placement does not support `rpi_taker_access`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_batch_orders(order, async_req=True)
@@ -1636,7 +1638,7 @@ class SpotApi(object):
     def create_batch_orders_with_http_info(self, order, **kwargs):  # noqa: E501
         """Batch place orders  # noqa: E501
 
-        Batch order requirements:  1. Custom order field `text` must be specified 2. Up to 4 currency pairs per request, with up to 10 orders per currency pair 3. Spot orders and margin orders cannot be mixed; all `account` fields in the same request must be identical  # noqa: E501
+        Batch order requirements:  1. Set the custom order field `text` for every order. 2. Submit at most four currency pairs per request and ten orders per currency pair. 3. Use the same `account` for all orders in the request. Spot and margin orders cannot be combined.  Batch order placement does not support `rpi_taker_access`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_batch_orders_with_http_info(order, async_req=True)
@@ -1985,7 +1987,7 @@ class SpotApi(object):
 
         :param bool async_req: execute request asynchronously
         :param str currency_pair: Query by specified currency pair. Required for open orders, optional for filled orders (required)
-        :param str status: List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled  (required)
+        :param str status: List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled (required)
         :param int page: Page number
         :param int limit: Maximum number of records to be returned. If `status` is `open`, maximum of `limit` is 100
         :param str account: Specify query account
@@ -2017,7 +2019,7 @@ class SpotApi(object):
 
         :param bool async_req: execute request asynchronously
         :param str currency_pair: Query by specified currency pair. Required for open orders, optional for filled orders (required)
-        :param str status: List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled  (required)
+        :param str status: List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled (required)
         :param int page: Page number
         :param int limit: Maximum number of records to be returned. If `status` is `open`, maximum of `limit` is 100
         :param str account: Specify query account
@@ -2133,17 +2135,17 @@ class SpotApi(object):
             _request_timeout=local_var_params.get('_request_timeout'),
             collection_formats=collection_formats)
 
-    def create_order(self, order, **kwargs):  # noqa: E501
+    def create_order(self, create_spot_order, **kwargs):  # noqa: E501
         """Create order  # noqa: E501
 
         Supports placing orders from spot, margin, leveraged, and cross-margin accounts. Use the `account` field to select the account type. The default is `spot`, which places an order from the spot account. For a `unified` account, orders use the unified account by default.  When trading with a margin account by setting `account` to `margin`, you can set `auto_borrow` to `true`. If the account balance is insufficient, the system automatically calls `POST /margin/uni/loans` to borrow the shortfall. Whether assets received from a filled margin order are automatically used to repay an isolated-margin loan depends on the automatic repayment setting of the user's isolated-margin **account**. Use `/margin/auto_repay` to query or update this account-level automatic repayment setting.  When trading with a unified account by setting `account` to `unified`, `auto_borrow` can likewise be enabled to borrow any shortfall. Unlike an isolated-margin account, whether a unified-account order repays automatically depends on the order's `auto_repay` setting. This setting applies only to the current order, so only assets received when that order is filled are used to repay the cross-margin loan. Unified-account orders currently support enabling both `auto_borrow` and `auto_repay`.  Automatic repayment is triggered when the order finishes, that is, when `status` becomes `cancelled` or `closed`.  **Order status**  A resting order remains `open` until its entire quantity is filled. Once fully filled, the order finishes and its status becomes `closed`. If the order is cancelled before being fully filled, its status becomes `cancelled` regardless of whether it was partially filled.  **Iceberg orders**  Use `iceberg` to set the displayed quantity of an iceberg order. Fully hidden orders are not supported. Note that fills against the hidden portion are charged at the taker fee rate.  **Self-trade prevention**  Set `stp_act` to select the self-trade prevention action.  **Unified market**  A unified market supports matching orders that use different quote currencies. Specify the actual quote currency through `trade_quote`. For example, the BTC_USD market can match orders quoted in USDC, RLUSD, and other supported quote currencies. Query `GET /spot/currency_pairs` for the quote currencies supported by each unified market.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.create_order(order, async_req=True)
+        >>> thread = api.create_order(create_spot_order, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param Order order: (required)
+        :param CreateSpotOrder create_spot_order: (required)
         :param str x_gate_exptime: Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
@@ -2157,19 +2159,19 @@ class SpotApi(object):
                  returns the request thread.
         """
         kwargs['_return_http_data_only'] = True
-        return self.create_order_with_http_info(order, **kwargs)  # noqa: E501
+        return self.create_order_with_http_info(create_spot_order, **kwargs)  # noqa: E501
 
-    def create_order_with_http_info(self, order, **kwargs):  # noqa: E501
+    def create_order_with_http_info(self, create_spot_order, **kwargs):  # noqa: E501
         """Create order  # noqa: E501
 
         Supports placing orders from spot, margin, leveraged, and cross-margin accounts. Use the `account` field to select the account type. The default is `spot`, which places an order from the spot account. For a `unified` account, orders use the unified account by default.  When trading with a margin account by setting `account` to `margin`, you can set `auto_borrow` to `true`. If the account balance is insufficient, the system automatically calls `POST /margin/uni/loans` to borrow the shortfall. Whether assets received from a filled margin order are automatically used to repay an isolated-margin loan depends on the automatic repayment setting of the user's isolated-margin **account**. Use `/margin/auto_repay` to query or update this account-level automatic repayment setting.  When trading with a unified account by setting `account` to `unified`, `auto_borrow` can likewise be enabled to borrow any shortfall. Unlike an isolated-margin account, whether a unified-account order repays automatically depends on the order's `auto_repay` setting. This setting applies only to the current order, so only assets received when that order is filled are used to repay the cross-margin loan. Unified-account orders currently support enabling both `auto_borrow` and `auto_repay`.  Automatic repayment is triggered when the order finishes, that is, when `status` becomes `cancelled` or `closed`.  **Order status**  A resting order remains `open` until its entire quantity is filled. Once fully filled, the order finishes and its status becomes `closed`. If the order is cancelled before being fully filled, its status becomes `cancelled` regardless of whether it was partially filled.  **Iceberg orders**  Use `iceberg` to set the displayed quantity of an iceberg order. Fully hidden orders are not supported. Note that fills against the hidden portion are charged at the taker fee rate.  **Self-trade prevention**  Set `stp_act` to select the self-trade prevention action.  **Unified market**  A unified market supports matching orders that use different quote currencies. Specify the actual quote currency through `trade_quote`. For example, the BTC_USD market can match orders quoted in USDC, RLUSD, and other supported quote currencies. Query `GET /spot/currency_pairs` for the quote currencies supported by each unified market.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.create_order_with_http_info(order, async_req=True)
+        >>> thread = api.create_order_with_http_info(create_spot_order, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param Order order: (required)
+        :param CreateSpotOrder create_spot_order: (required)
         :param str x_gate_exptime: Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected
         :param _return_http_data_only: response data without head status code
                                        and headers
@@ -2188,7 +2190,7 @@ class SpotApi(object):
         local_var_params = locals()
 
         all_params = [
-            'order',
+            'create_spot_order',
             'x_gate_exptime'
         ]
         all_params.extend(
@@ -2208,10 +2210,10 @@ class SpotApi(object):
                 )
             local_var_params[k] = v
         del local_var_params['kwargs']
-        # verify the required parameter 'order' is set
-        if self.api_client.client_side_validation and ('order' not in local_var_params or  # noqa: E501
-                                                        local_var_params['order'] is None):  # noqa: E501
-            raise ApiValueError("Missing the required parameter `order` when calling `create_order`")  # noqa: E501
+        # verify the required parameter 'create_spot_order' is set
+        if self.api_client.client_side_validation and ('create_spot_order' not in local_var_params or  # noqa: E501
+                                                        local_var_params['create_spot_order'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `create_spot_order` when calling `create_order`")  # noqa: E501
 
         collection_formats = {}
 
@@ -2227,8 +2229,8 @@ class SpotApi(object):
         local_var_files = {}
 
         body_params = None
-        if 'order' in local_var_params:
-            body_params = local_var_params['order']
+        if 'create_spot_order' in local_var_params:
+            body_params = local_var_params['create_spot_order']
         # HTTP header `Accept`
         header_params['Accept'] = self.api_client.select_header_accept(
             ['application/json'])  # noqa: E501

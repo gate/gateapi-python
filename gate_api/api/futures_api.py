@@ -829,8 +829,9 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str last_id: Specify the starting point for this list based on a previously retrieved id  This parameter is deprecated. Use `from` and `to` instead to limit time range
-        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned. 
+        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned.
         :param int to: Specify end time in Unix seconds, default to current time.
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -859,8 +860,9 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str last_id: Specify the starting point for this list based on a previously retrieved id  This parameter is deprecated. Use `from` and `to` instead to limit time range
-        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned. 
+        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned.
         :param int to: Specify end time in Unix seconds, default to current time.
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -884,7 +886,8 @@ class FuturesApi(object):
             'offset',
             'last_id',
             '_from',
-            'to'
+            'to',
+            'time_unit'
         ]
         all_params.extend(
             [
@@ -939,6 +942,8 @@ class FuturesApi(object):
             query_params.append(('to', local_var_params['to']))  # noqa: E501
 
         header_params = {}
+        if 'time_unit' in local_var_params:
+            header_params['timeUnit'] = local_var_params['time_unit']  # noqa: E501
 
         form_params = []
         local_var_files = {}
@@ -4831,18 +4836,18 @@ class FuturesApi(object):
             _request_timeout=local_var_params.get('_request_timeout'),
             collection_formats=collection_formats)
 
-    def create_futures_order(self, settle, futures_order, **kwargs):  # noqa: E501
+    def create_futures_order(self, settle, create_futures_order, **kwargs):  # noqa: E501
         """Place futures order  # noqa: E501
 
         - When placing an order, the number of contracts is specified `size`, not the number of coins. The number of coins corresponding to each contract is returned in the contract details interface `quanto_multiplier` - To place an order with a fractional contract size, query the contract with `X-Gate-Size-Decimal: 1`, check that `enable_decimal` is `true`, and read `order_size_min` and `order_size_max`. Send the same header when placing the order and pass fractional `size` or fractional displayed iceberg size `iceberg` as a decimal string. - 0 The order that was completed cannot be obtained after 10 minutes of withdrawal, and the order will be mentioned that the order does not exist - Setting `reduce_only` to `true` can prevent the position from being penetrated when reducing the position - In single-position mode, if you need to close the position, you need to set `size` to 0 and `close` to `true` - In hedge mode:   - Reduce a position: with `reduce_only=true`, a positive `size` reduces the short position and a negative `size` reduces the long position.   - Increase a position: with `reduce_only=false`, a positive `size` increases the long position and a negative `size` increases the short position.   - Close a position: set `size=0`, select the closing side with `auto_size`, and set `reduce_only=true`.   - `reduce_only` ensures position reduction only and prevents increasing the position. - Set `stp_act` to determine the use of a strategy that restricts user transactions. For detailed usage, refer to the body parameter `stp_act`  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.create_futures_order(settle, futures_order, async_req=True)
+        >>> thread = api.create_futures_order(settle, create_futures_order, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
         :param str settle: Perpetual futures settlement currency (required)
-        :param FuturesOrder futures_order: (required)
+        :param CreateFuturesOrder create_futures_order: (required)
         :param str x_gate_exptime: Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
@@ -4856,20 +4861,20 @@ class FuturesApi(object):
                  returns the request thread.
         """
         kwargs['_return_http_data_only'] = True
-        return self.create_futures_order_with_http_info(settle, futures_order, **kwargs)  # noqa: E501
+        return self.create_futures_order_with_http_info(settle, create_futures_order, **kwargs)  # noqa: E501
 
-    def create_futures_order_with_http_info(self, settle, futures_order, **kwargs):  # noqa: E501
+    def create_futures_order_with_http_info(self, settle, create_futures_order, **kwargs):  # noqa: E501
         """Place futures order  # noqa: E501
 
         - When placing an order, the number of contracts is specified `size`, not the number of coins. The number of coins corresponding to each contract is returned in the contract details interface `quanto_multiplier` - To place an order with a fractional contract size, query the contract with `X-Gate-Size-Decimal: 1`, check that `enable_decimal` is `true`, and read `order_size_min` and `order_size_max`. Send the same header when placing the order and pass fractional `size` or fractional displayed iceberg size `iceberg` as a decimal string. - 0 The order that was completed cannot be obtained after 10 minutes of withdrawal, and the order will be mentioned that the order does not exist - Setting `reduce_only` to `true` can prevent the position from being penetrated when reducing the position - In single-position mode, if you need to close the position, you need to set `size` to 0 and `close` to `true` - In hedge mode:   - Reduce a position: with `reduce_only=true`, a positive `size` reduces the short position and a negative `size` reduces the long position.   - Increase a position: with `reduce_only=false`, a positive `size` increases the long position and a negative `size` increases the short position.   - Close a position: set `size=0`, select the closing side with `auto_size`, and set `reduce_only=true`.   - `reduce_only` ensures position reduction only and prevents increasing the position. - Set `stp_act` to determine the use of a strategy that restricts user transactions. For detailed usage, refer to the body parameter `stp_act`  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.create_futures_order_with_http_info(settle, futures_order, async_req=True)
+        >>> thread = api.create_futures_order_with_http_info(settle, create_futures_order, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
         :param str settle: Perpetual futures settlement currency (required)
-        :param FuturesOrder futures_order: (required)
+        :param CreateFuturesOrder create_futures_order: (required)
         :param str x_gate_exptime: Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected
         :param _return_http_data_only: response data without head status code
                                        and headers
@@ -4889,7 +4894,7 @@ class FuturesApi(object):
 
         all_params = [
             'settle',
-            'futures_order',
+            'create_futures_order',
             'x_gate_exptime'
         ]
         all_params.extend(
@@ -4913,10 +4918,10 @@ class FuturesApi(object):
         if self.api_client.client_side_validation and ('settle' not in local_var_params or  # noqa: E501
                                                         local_var_params['settle'] is None):  # noqa: E501
             raise ApiValueError("Missing the required parameter `settle` when calling `create_futures_order`")  # noqa: E501
-        # verify the required parameter 'futures_order' is set
-        if self.api_client.client_side_validation and ('futures_order' not in local_var_params or  # noqa: E501
-                                                        local_var_params['futures_order'] is None):  # noqa: E501
-            raise ApiValueError("Missing the required parameter `futures_order` when calling `create_futures_order`")  # noqa: E501
+        # verify the required parameter 'create_futures_order' is set
+        if self.api_client.client_side_validation and ('create_futures_order' not in local_var_params or  # noqa: E501
+                                                        local_var_params['create_futures_order'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `create_futures_order` when calling `create_futures_order`")  # noqa: E501
 
         collection_formats = {}
 
@@ -4934,8 +4939,8 @@ class FuturesApi(object):
         local_var_files = {}
 
         body_params = None
-        if 'futures_order' in local_var_params:
-            body_params = local_var_params['futures_order']
+        if 'create_futures_order' in local_var_params:
+            body_params = local_var_params['create_futures_order']
         # HTTP header `Accept`
         header_params['Accept'] = self.api_client.select_header_accept(
             ['application/json'])  # noqa: E501
@@ -5110,6 +5115,7 @@ class FuturesApi(object):
     def get_orders_with_time_range(self, settle, **kwargs):  # noqa: E501
         """Query futures order list by time range  # noqa: E501
 
+        The optional `time_unit` query parameter sets the timestamp unit for `from` and `to`. Use `s` for seconds, `ms` for milliseconds, or `us` for microseconds. The default is Unix seconds. Other non-empty values cause a parameter error.  Milliseconds and microseconds apply only on order query paths that support them. For compatibility with all query paths, omit `time_unit` and send `from` and `to` as Unix seconds.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_orders_with_time_range(settle, async_req=True)
@@ -5139,6 +5145,7 @@ class FuturesApi(object):
     def get_orders_with_time_range_with_http_info(self, settle, **kwargs):  # noqa: E501
         """Query futures order list by time range  # noqa: E501
 
+        The optional `time_unit` query parameter sets the timestamp unit for `from` and `to`. Use `s` for seconds, `ms` for milliseconds, or `us` for microseconds. The default is Unix seconds. Other non-empty values cause a parameter error.  Milliseconds and microseconds apply only on order query paths that support them. For compatibility with all query paths, omit `time_unit` and send `from` and `to` as Unix seconds.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_orders_with_time_range_with_http_info(settle, async_req=True)
@@ -5253,7 +5260,7 @@ class FuturesApi(object):
     def create_batch_futures_order(self, settle, futures_order, **kwargs):  # noqa: E501
         """Place batch futures orders  # noqa: E501
 
-        - Up to 10 orders per request - If any of the order's parameters are missing or in the wrong format, all of them will not be executed, and a http status 400 error will be returned directly - If the parameters are checked and passed, all are executed. Even if there is a business logic error in the middle (such as insufficient funds), it will not affect other execution orders - The returned result is in array format, and the order corresponds to the orders in the request body - In the returned result, the `succeeded` field of type bool indicates whether the execution was successful or not - If the execution is successful, the normal order content is included; if the execution fails, the `label` field is included to indicate the cause of the error - In the rate limiting, each order is counted individually  # noqa: E501
+        - This endpoint does not support `rpi_taker_access`. Omit it from every order; a batch request does not obtain RPI taker eligibility through this feature. - Up to 10 orders per request - If any of the order's parameters are missing or in the wrong format, all of them will not be executed, and a http status 400 error will be returned directly - If the parameters are checked and passed, all are executed. Even if there is a business logic error in the middle (such as insufficient funds), it will not affect other execution orders - The returned result is in array format, and the order corresponds to the orders in the request body - In the returned result, the `succeeded` field of type bool indicates whether the execution was successful or not - If the execution is successful, the normal order content is included; if the execution fails, the `label` field is included to indicate the cause of the error - In the rate limiting, each order is counted individually  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_batch_futures_order(settle, futures_order, async_req=True)
@@ -5280,7 +5287,7 @@ class FuturesApi(object):
     def create_batch_futures_order_with_http_info(self, settle, futures_order, **kwargs):  # noqa: E501
         """Place batch futures orders  # noqa: E501
 
-        - Up to 10 orders per request - If any of the order's parameters are missing or in the wrong format, all of them will not be executed, and a http status 400 error will be returned directly - If the parameters are checked and passed, all are executed. Even if there is a business logic error in the middle (such as insufficient funds), it will not affect other execution orders - The returned result is in array format, and the order corresponds to the orders in the request body - In the returned result, the `succeeded` field of type bool indicates whether the execution was successful or not - If the execution is successful, the normal order content is included; if the execution fails, the `label` field is included to indicate the cause of the error - In the rate limiting, each order is counted individually  # noqa: E501
+        - This endpoint does not support `rpi_taker_access`. Omit it from every order; a batch request does not obtain RPI taker eligibility through this feature. - Up to 10 orders per request - If any of the order's parameters are missing or in the wrong format, all of them will not be executed, and a http status 400 error will be returned directly - If the parameters are checked and passed, all are executed. Even if there is a business logic error in the middle (such as insufficient funds), it will not affect other execution orders - The returned result is in array format, and the order corresponds to the orders in the request body - In the returned result, the `succeeded` field of type bool indicates whether the execution was successful or not - If the execution is successful, the normal order content is included; if the execution fails, the `label` field is included to indicate the cause of the error - In the rate limiting, each order is counted individually  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_batch_futures_order_with_http_info(settle, futures_order, async_req=True)
@@ -5793,6 +5800,7 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str last_id: Specify the starting point for this list based on a previously retrieved id  This parameter is deprecated. If you need to iterate through and retrieve more records, we recommend using 'GET /futures/{settle}/my_trades_timerange'.
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -5823,6 +5831,7 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str last_id: Specify the starting point for this list based on a previously retrieved id  This parameter is deprecated. If you need to iterate through and retrieve more records, we recommend using 'GET /futures/{settle}/my_trades_timerange'.
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -5845,7 +5854,8 @@ class FuturesApi(object):
             'order',
             'limit',
             'offset',
-            'last_id'
+            'last_id',
+            'time_unit'
         ]
         all_params.extend(
             [
@@ -5894,6 +5904,8 @@ class FuturesApi(object):
             query_params.append(('last_id', local_var_params['last_id']))  # noqa: E501
 
         header_params = {}
+        if 'time_unit' in local_var_params:
+            header_params['timeUnit'] = local_var_params['time_unit']  # noqa: E501
 
         form_params = []
         local_var_files = {}
@@ -5938,6 +5950,7 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str role: Query role, maker or taker
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -5968,6 +5981,7 @@ class FuturesApi(object):
         :param int limit: Maximum number of records returned in a single list
         :param int offset: List offset, starting from 0
         :param str role: Query role, maker or taker
+        :param str time_unit: Set to `microsecond` to receive the `create_time_us` field in trade responses when available. The field is omitted if the header is absent or has another value. Personal trade endpoints return it only for Futures 3.0 accounts on query paths that support microsecond timestamps.  This header controls response timestamps only. Trade queries do not support the `time_unit` query parameter. On trade endpoints that accept a time range, send `from` and `to` as Unix seconds.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -5991,7 +6005,8 @@ class FuturesApi(object):
             'to',
             'limit',
             'offset',
-            'role'
+            'role',
+            'time_unit'
         ]
         all_params.extend(
             [
@@ -6042,6 +6057,8 @@ class FuturesApi(object):
             query_params.append(('role', local_var_params['role']))  # noqa: E501
 
         header_params = {}
+        if 'time_unit' in local_var_params:
+            header_params['timeUnit'] = local_var_params['time_unit']  # noqa: E501
 
         form_params = []
         local_var_files = {}

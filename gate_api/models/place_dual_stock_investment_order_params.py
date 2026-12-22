@@ -135,7 +135,7 @@ class PlaceDualStockInvestmentOrderParams(object):
     def text(self):
         """Gets the text of this PlaceDualStockInvestmentOrderParams.  # noqa: E501
 
-        Order custom information. Users can set custom ID with this field. Custom fields must meet the following conditions:  1. Must start with `t-` 2. Excluding `t-`, length cannot exceed 28 bytes 3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)   # noqa: E501
+        Order custom information. Users can set custom ID with this field. Custom fields must meet the following conditions:  1. Must start with `t-` 2. Excluding `t-`, length cannot exceed 28 bytes 3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)  # noqa: E501
 
         :return: The text of this PlaceDualStockInvestmentOrderParams.  # noqa: E501
         :rtype: str
@@ -146,7 +146,7 @@ class PlaceDualStockInvestmentOrderParams(object):
     def text(self, text):
         """Sets the text of this PlaceDualStockInvestmentOrderParams.
 
-        Order custom information. Users can set custom ID with this field. Custom fields must meet the following conditions:  1. Must start with `t-` 2. Excluding `t-`, length cannot exceed 28 bytes 3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)   # noqa: E501
+        Order custom information. Users can set custom ID with this field. Custom fields must meet the following conditions:  1. Must start with `t-` 2. Excluding `t-`, length cannot exceed 28 bytes 3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)  # noqa: E501
 
         :param text: The text of this PlaceDualStockInvestmentOrderParams.  # noqa: E501
         :type: str

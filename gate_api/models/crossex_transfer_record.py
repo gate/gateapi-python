@@ -153,7 +153,7 @@ class CrossexTransferRecord(object):
     def from_account_type(self):
         """Gets the from_account_type of this CrossexTransferRecord.  # noqa: E501
 
-        Source account for this operation (`from`) (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Source account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)  # noqa: E501
 
         :return: The from_account_type of this CrossexTransferRecord.  # noqa: E501
         :rtype: str
@@ -164,7 +164,7 @@ class CrossexTransferRecord(object):
     def from_account_type(self, from_account_type):
         """Sets the from_account_type of this CrossexTransferRecord.
 
-        Source account for this operation (`from`) (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Source account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)  # noqa: E501
 
         :param from_account_type: The from_account_type of this CrossexTransferRecord.  # noqa: E501
         :type: str
@@ -178,7 +178,7 @@ class CrossexTransferRecord(object):
     def to_account_type(self):
         """Gets the to_account_type of this CrossexTransferRecord.  # noqa: E501
 
-        Destination account for this operation (`to`) (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Destination account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)  # noqa: E501
 
         :return: The to_account_type of this CrossexTransferRecord.  # noqa: E501
         :rtype: str
@@ -189,7 +189,7 @@ class CrossexTransferRecord(object):
     def to_account_type(self, to_account_type):
         """Sets the to_account_type of this CrossexTransferRecord.
 
-        Destination account for this operation (`to`) (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Destination account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)  # noqa: E501
 
         :param to_account_type: The to_account_type of this CrossexTransferRecord.  # noqa: E501
         :type: str

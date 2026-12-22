@@ -90,7 +90,7 @@ class SubAccountCrossMarginBalance(object):
     def available(self):
         """Gets the available of this SubAccountCrossMarginBalance.  # noqa: E501
 
-        账户余额信息  # noqa: E501
+        Account balance information  # noqa: E501
 
         :return: The available of this SubAccountCrossMarginBalance.  # noqa: E501
         :rtype: SubCrossMarginAccount
@@ -101,7 +101,7 @@ class SubAccountCrossMarginBalance(object):
     def available(self, available):
         """Sets the available of this SubAccountCrossMarginBalance.
 
-        账户余额信息  # noqa: E501
+        Account balance information  # noqa: E501
 
         :param available: The available of this SubAccountCrossMarginBalance.  # noqa: E501
         :type: SubCrossMarginAccount

@@ -128,7 +128,7 @@ class CrossexTransferRequest(object):
     def _from(self):
         """Gets the _from of this CrossexTransferRequest.  # noqa: E501
 
-        `from` debit account (funds withdrawn from): `CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`  # noqa: E501
+        Source account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT  # noqa: E501
 
         :return: The _from of this CrossexTransferRequest.  # noqa: E501
         :rtype: str
@@ -139,7 +139,7 @@ class CrossexTransferRequest(object):
     def _from(self, _from):
         """Sets the _from of this CrossexTransferRequest.
 
-        `from` debit account (funds withdrawn from): `CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`  # noqa: E501
+        Source account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT  # noqa: E501
 
         :param _from: The _from of this CrossexTransferRequest.  # noqa: E501
         :type: str
@@ -153,7 +153,7 @@ class CrossexTransferRequest(object):
     def to(self):
         """Gets the to of this CrossexTransferRequest.  # noqa: E501
 
-        `to` receiving account (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Destination account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT  # noqa: E501
 
         :return: The to of this CrossexTransferRequest.  # noqa: E501
         :rtype: str
@@ -164,7 +164,7 @@ class CrossexTransferRequest(object):
     def to(self, to):
         """Sets the to of this CrossexTransferRequest.
 
-        `to` receiving account (`CROSSEX_BINANCE`, `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).  # noqa: E501
+        Destination account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT  # noqa: E501
 
         :param to: The to of this CrossexTransferRequest.  # noqa: E501
         :type: str

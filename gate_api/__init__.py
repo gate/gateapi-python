@@ -14,12 +14,13 @@
 
 from __future__ import absolute_import
 
-__version__ = "7.2.184"
+__version__ = "7.2.195"
 
 # import apis into sdk package
 from gate_api.api.activity_api import ActivityApi
 from gate_api.api.cfd_api import CFDApi
 from gate_api.api.cross_ex_api import CrossExApi
+from gate_api.api.cross_ex_prediction_api import CrossExPredictionApi
 from gate_api.api.earn_uni_api import EarnUniApi
 from gate_api.api.margin_uni_api import MarginUniApi
 from gate_api.api.otc_api import OTCApi
@@ -213,6 +214,8 @@ from gate_api.models.create_chase_order_resp import CreateChaseOrderResp
 from gate_api.models.create_earn_fixed_term_lend_response import CreateEarnFixedTermLendResponse
 from gate_api.models.create_earn_fixed_term_lend_response_data import CreateEarnFixedTermLendResponseData
 from gate_api.models.create_earn_fixed_term_pre_redeem_response import CreateEarnFixedTermPreRedeemResponse
+from gate_api.models.create_futures_order import CreateFuturesOrder
+from gate_api.models.create_futures_order_all_of import CreateFuturesOrderAllOf
 from gate_api.models.create_multi_collateral_order import CreateMultiCollateralOrder
 from gate_api.models.create_order import CreateOrder
 from gate_api.models.create_order2 import CreateOrder2
@@ -220,6 +223,8 @@ from gate_api.models.create_order2_data import CreateOrder2Data
 from gate_api.models.create_order_detail import CreateOrderDetail
 from gate_api.models.create_order_v4 import CreateOrderV4
 from gate_api.models.create_param import CreateParam
+from gate_api.models.create_spot_order import CreateSpotOrder
+from gate_api.models.create_spot_order_all_of import CreateSpotOrderAllOf
 from gate_api.models.create_trail_order import CreateTrailOrder
 from gate_api.models.create_trail_order_response import CreateTrailOrderResponse
 from gate_api.models.create_trail_order_result import CreateTrailOrderResult
@@ -246,6 +251,9 @@ from gate_api.models.crossex_convert_order_request import CrossexConvertOrderReq
 from gate_api.models.crossex_convert_order_response import CrossexConvertOrderResponse
 from gate_api.models.crossex_convert_quote_request import CrossexConvertQuoteRequest
 from gate_api.models.crossex_convert_quote_response import CrossexConvertQuoteResponse
+from gate_api.models.crossex_fund_account import CrossexFundAccount
+from gate_api.models.crossex_fund_account_book import CrossexFundAccountBook
+from gate_api.models.crossex_fund_asset import CrossexFundAsset
 from gate_api.models.crossex_historical_margin_position import CrossexHistoricalMarginPosition
 from gate_api.models.crossex_historical_position import CrossexHistoricalPosition
 from gate_api.models.crossex_interest_rate import CrossexInterestRate
@@ -263,6 +271,14 @@ from gate_api.models.crossex_order_action_response import CrossexOrderActionResp
 from gate_api.models.crossex_order_request import CrossexOrderRequest
 from gate_api.models.crossex_order_update_request import CrossexOrderUpdateRequest
 from gate_api.models.crossex_position import CrossexPosition
+from gate_api.models.crossex_position_risk_limit import CrossexPositionRiskLimit
+from gate_api.models.crossex_position_risk_limit_tier import CrossexPositionRiskLimitTier
+from gate_api.models.crossex_prediction_order import CrossexPredictionOrder
+from gate_api.models.crossex_prediction_order_request import CrossexPredictionOrderRequest
+from gate_api.models.crossex_prediction_position import CrossexPredictionPosition
+from gate_api.models.crossex_prediction_position_history import CrossexPredictionPositionHistory
+from gate_api.models.crossex_prediction_symbol_info import CrossexPredictionSymbolInfo
+from gate_api.models.crossex_prediction_transaction import CrossexPredictionTransaction
 from gate_api.models.crossex_risk_limit import CrossexRiskLimit
 from gate_api.models.crossex_risk_limit_tier import CrossexRiskLimitTier
 from gate_api.models.crossex_security_position import CrossexSecurityPosition
@@ -558,6 +574,8 @@ from gate_api.models.otc_quote_request import OtcQuoteRequest
 from gate_api.models.otc_quote_response import OtcQuoteResponse
 from gate_api.models.otc_quote_result import OtcQuoteResult
 from gate_api.models.otc_stable_coin_order_create_response import OtcStableCoinOrderCreateResponse
+from gate_api.models.otc_stable_coin_order_detail import OtcStableCoinOrderDetail
+from gate_api.models.otc_stable_coin_order_detail_response import OtcStableCoinOrderDetailResponse
 from gate_api.models.otc_stable_coin_order_list_item import OtcStableCoinOrderListItem
 from gate_api.models.otc_stable_coin_order_list_response import OtcStableCoinOrderListResponse
 from gate_api.models.otc_stable_coin_order_list_result import OtcStableCoinOrderListResult
@@ -797,6 +815,7 @@ from gate_api.models.symbols_data import SymbolsData
 from gate_api.models.symbols_data_list import SymbolsDataList
 from gate_api.models.system_time import SystemTime
 from gate_api.models.ticker import Ticker
+from gate_api.models.tokenized_security_info import TokenizedSecurityInfo
 from gate_api.models.tokens import Tokens
 from gate_api.models.total_balance import TotalBalance
 from gate_api.models.trad_fi_close_position_request import TradFiClosePositionRequest

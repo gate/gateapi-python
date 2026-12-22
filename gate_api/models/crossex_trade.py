@@ -48,6 +48,7 @@ class CrossexTrade(object):
         'side': 'str',
         'qty': 'str',
         'price': 'str',
+        'fx_rate': 'str',
         'fee': 'str',
         'fee_coin': 'str',
         'fee_rate': 'str',
@@ -69,6 +70,7 @@ class CrossexTrade(object):
         'side': 'side',
         'qty': 'qty',
         'price': 'price',
+        'fx_rate': 'fx_rate',
         'fee': 'fee',
         'fee_coin': 'fee_coin',
         'fee_rate': 'fee_rate',
@@ -79,8 +81,8 @@ class CrossexTrade(object):
         'create_time': 'create_time'
     }
 
-    def __init__(self, user_id=None, transaction_id=None, order_id=None, text=None, symbol=None, exchange_type=None, business_type=None, side=None, qty=None, price=None, fee=None, fee_coin=None, fee_rate=None, match_role=None, rpnl=None, position_mode=None, position_side=None, create_time=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, user_id=None, transaction_id=None, order_id=None, text=None, symbol=None, exchange_type=None, business_type=None, side=None, qty=None, price=None, fx_rate=None, fee=None, fee_coin=None, fee_rate=None, match_role=None, rpnl=None, position_mode=None, position_side=None, create_time=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """CrossexTrade - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -96,6 +98,7 @@ class CrossexTrade(object):
         self._side = None
         self._qty = None
         self._price = None
+        self._fx_rate = None
         self._fee = None
         self._fee_coin = None
         self._fee_rate = None
@@ -126,6 +129,8 @@ class CrossexTrade(object):
             self.qty = qty
         if price is not None:
             self.price = price
+        if fx_rate is not None:
+            self.fx_rate = fx_rate
         if fee is not None:
             self.fee = fee
         if fee_coin is not None:
@@ -262,7 +267,7 @@ class CrossexTrade(object):
     def exchange_type(self):
         """Gets the exchange_type of this CrossexTrade.  # noqa: E501
 
-        Exchange  # noqa: E501
+        Trading venue. For a stock or ETF fill, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :return: The exchange_type of this CrossexTrade.  # noqa: E501
         :rtype: str
@@ -273,7 +278,7 @@ class CrossexTrade(object):
     def exchange_type(self, exchange_type):
         """Sets the exchange_type of this CrossexTrade.
 
-        Exchange  # noqa: E501
+        Trading venue. For a stock or ETF fill, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :param exchange_type: The exchange_type of this CrossexTrade.  # noqa: E501
         :type: str
@@ -285,7 +290,7 @@ class CrossexTrade(object):
     def business_type(self):
         """Gets the business_type of this CrossexTrade.  # noqa: E501
 
-        Business Type  # noqa: E501
+        Business type. The value is `STOCK` for a stock or `ETF` for an ETF.  # noqa: E501
 
         :return: The business_type of this CrossexTrade.  # noqa: E501
         :rtype: str
@@ -296,7 +301,7 @@ class CrossexTrade(object):
     def business_type(self, business_type):
         """Sets the business_type of this CrossexTrade.
 
-        Business Type  # noqa: E501
+        Business type. The value is `STOCK` for a stock or `ETF` for an ETF.  # noqa: E501
 
         :param business_type: The business_type of this CrossexTrade.  # noqa: E501
         :type: str
@@ -374,10 +379,33 @@ class CrossexTrade(object):
         self._price = price
 
     @property
+    def fx_rate(self):
+        """Gets the fx_rate of this CrossexTrade.  # noqa: E501
+
+        Settlement exchange rate used for this stock or ETF fill, as a decimal string. The value is the amount of USDT per unit of the listing market's quote currency. This field may be absent from older fills.  # noqa: E501
+
+        :return: The fx_rate of this CrossexTrade.  # noqa: E501
+        :rtype: str
+        """
+        return self._fx_rate
+
+    @fx_rate.setter
+    def fx_rate(self, fx_rate):
+        """Sets the fx_rate of this CrossexTrade.
+
+        Settlement exchange rate used for this stock or ETF fill, as a decimal string. The value is the amount of USDT per unit of the listing market's quote currency. This field may be absent from older fills.  # noqa: E501
+
+        :param fx_rate: The fx_rate of this CrossexTrade.  # noqa: E501
+        :type: str
+        """
+
+        self._fx_rate = fx_rate
+
+    @property
     def fee(self):
         """Gets the fee of this CrossexTrade.  # noqa: E501
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :return: The fee of this CrossexTrade.  # noqa: E501
         :rtype: str
@@ -388,7 +416,7 @@ class CrossexTrade(object):
     def fee(self, fee):
         """Sets the fee of this CrossexTrade.
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :param fee: The fee of this CrossexTrade.  # noqa: E501
         :type: str

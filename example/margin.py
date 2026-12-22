@@ -4,7 +4,7 @@ import logging
 import random
 from decimal import Decimal as D, ROUND_UP, getcontext
 
-from gate_api import ApiClient, Configuration, Loan, MarginApi, Order, RepayRequest, SpotApi, Transfer, WalletApi
+from gate_api import ApiClient, Configuration, CreateSpotOrder, Loan, MarginApi, RepayRequest, SpotApi, Transfer, WalletApi
 from gate_api.exceptions import GateApiException
 
 from config import RunConfig
@@ -87,9 +87,9 @@ def margin_demo(run_config):
                 borrowed.currency_pair, borrowed.rate, borrowed.id)
     assert borrowed.status == 'loaned'
 
-    # create margin order
+    # SpotApi uses the single-order request model for margin orders too.
     order_amount = spot_api.get_currency_pair(currency_pair).min_quote_amount
-    order = Order(account='margin', currency_pair=currency_pair, price=last_price, amount=order_amount or "1",
+    order = CreateSpotOrder(account='margin', currency_pair=currency_pair, price=last_price, amount=order_amount or "1",
                   side='sell')
     try:
         created_order = spot_api.create_order(order)

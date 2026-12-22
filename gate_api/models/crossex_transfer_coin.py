@@ -39,8 +39,8 @@ class CrossexTransferCoin(object):
     """
     openapi_types = {
         'coin': 'str',
-        'min_trans_amount': 'float',
-        'est_fee': 'float',
+        'min_trans_amount': 'str',
+        'est_fee': 'str',
         'precision': 'int',
         'is_disabled': 'int'
     }
@@ -54,7 +54,7 @@ class CrossexTransferCoin(object):
     }
 
     def __init__(self, coin=None, min_trans_amount=None, est_fee=None, precision=None, is_disabled=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, float, float, int, int, Configuration) -> None
+        # type: (str, str, str, int, int, Configuration) -> None
         """CrossexTransferCoin - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -102,10 +102,10 @@ class CrossexTransferCoin(object):
     def min_trans_amount(self):
         """Gets the min_trans_amount of this CrossexTransferCoin.  # noqa: E501
 
-        Minimum transfer amount (estimated fee included)  # noqa: E501
+        Minimum transfer amount, including the estimated fee, as a decimal string  # noqa: E501
 
         :return: The min_trans_amount of this CrossexTransferCoin.  # noqa: E501
-        :rtype: float
+        :rtype: str
         """
         return self._min_trans_amount
 
@@ -113,10 +113,10 @@ class CrossexTransferCoin(object):
     def min_trans_amount(self, min_trans_amount):
         """Sets the min_trans_amount of this CrossexTransferCoin.
 
-        Minimum transfer amount (estimated fee included)  # noqa: E501
+        Minimum transfer amount, including the estimated fee, as a decimal string  # noqa: E501
 
         :param min_trans_amount: The min_trans_amount of this CrossexTransferCoin.  # noqa: E501
-        :type: float
+        :type: str
         """
         if self.local_vars_configuration.client_side_validation and min_trans_amount is None:  # noqa: E501
             raise ValueError("Invalid value for `min_trans_amount`, must not be `None`")  # noqa: E501
@@ -127,10 +127,10 @@ class CrossexTransferCoin(object):
     def est_fee(self):
         """Gets the est_fee of this CrossexTransferCoin.  # noqa: E501
 
-        Estimated Fee  # noqa: E501
+        Estimated fee as a decimal string  # noqa: E501
 
         :return: The est_fee of this CrossexTransferCoin.  # noqa: E501
-        :rtype: float
+        :rtype: str
         """
         return self._est_fee
 
@@ -138,10 +138,10 @@ class CrossexTransferCoin(object):
     def est_fee(self, est_fee):
         """Sets the est_fee of this CrossexTransferCoin.
 
-        Estimated Fee  # noqa: E501
+        Estimated fee as a decimal string  # noqa: E501
 
         :param est_fee: The est_fee of this CrossexTransferCoin.  # noqa: E501
-        :type: float
+        :type: str
         """
         if self.local_vars_configuration.client_side_validation and est_fee is None:  # noqa: E501
             raise ValueError("Invalid value for `est_fee`, must not be `None`")  # noqa: E501

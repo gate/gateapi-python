@@ -39,7 +39,7 @@ class WalletApi(object):
     def list_currency_chains(self, currency, **kwargs):  # noqa: E501
         """Query chains supported for specified currency  # noqa: E501
 
-        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  # noqa: E501
+        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  **Note:** A currency can be enabled or disabled on a network, and deposit and withdrawal availability can change. Gate does not issue separate announcements for changes to the statuses returned by this endpoint. Before depositing or withdrawing, use this endpoint to check the current status for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_currency_chains(currency, async_req=True)
@@ -64,7 +64,7 @@ class WalletApi(object):
     def list_currency_chains_with_http_info(self, currency, **kwargs):  # noqa: E501
         """Query chains supported for specified currency  # noqa: E501
 
-        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  # noqa: E501
+        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  **Note:** A currency can be enabled or disabled on a network, and deposit and withdrawal availability can change. Gate does not issue separate announcements for changes to the statuses returned by this endpoint. Before depositing or withdrawing, use this endpoint to check the current status for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_currency_chains_with_http_info(currency, async_req=True)
@@ -153,6 +153,7 @@ class WalletApi(object):
     def get_deposit_address(self, currency, **kwargs):  # noqa: E501
         """Get a currency deposit address  # noqa: E501
 
+        **Note**: Deposit availability can change even after you obtain a deposit address. Gate does not issue separate announcements for these changes. Before depositing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that deposits are enabled for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_deposit_address(currency, async_req=True)
@@ -177,6 +178,7 @@ class WalletApi(object):
     def get_deposit_address_with_http_info(self, currency, **kwargs):  # noqa: E501
         """Get a currency deposit address  # noqa: E501
 
+        **Note**: Deposit availability can change even after you obtain a deposit address. Gate does not issue separate announcements for these changes. Before depositing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that deposits are enabled for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_deposit_address_with_http_info(currency, async_req=True)
@@ -265,7 +267,7 @@ class WalletApi(object):
     def list_withdrawals(self, **kwargs):  # noqa: E501
         """Get withdrawal records  # noqa: E501
 
-        Record query time range cannot exceed 30 days  # noqa: E501
+        The query time range must not exceed 30 days.  The `status` field shows the processing status of that transaction. Use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current deposit or withdrawal availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_withdrawals(async_req=True)
@@ -297,7 +299,7 @@ class WalletApi(object):
     def list_withdrawals_with_http_info(self, **kwargs):  # noqa: E501
         """Get withdrawal records  # noqa: E501
 
-        Record query time range cannot exceed 30 days  # noqa: E501
+        The query time range must not exceed 30 days.  The `status` field shows the processing status of that transaction. Use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current deposit or withdrawal availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_withdrawals_with_http_info(async_req=True)
@@ -416,7 +418,7 @@ class WalletApi(object):
     def list_deposits(self, **kwargs):  # noqa: E501
         """Get deposit records  # noqa: E501
 
-        Record query time range cannot exceed 30 days  # noqa: E501
+        The query time range must not exceed 30 days.  The `status` field shows the processing status of that transaction. Use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current deposit or withdrawal availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_deposits(async_req=True)
@@ -445,7 +447,7 @@ class WalletApi(object):
     def list_deposits_with_http_info(self, **kwargs):  # noqa: E501
         """Get deposit records  # noqa: E501
 
-        Record query time range cannot exceed 30 days  # noqa: E501
+        The query time range must not exceed 30 days.  The `status` field shows the processing status of that transaction. Use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current deposit or withdrawal availability for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_deposits_with_http_info(async_req=True)
@@ -1271,7 +1273,7 @@ class WalletApi(object):
     def list_withdraw_status(self, **kwargs):  # noqa: E501
         """Get currency withdrawal fees and limits, optionally filtered by currency.  # noqa: E501
 
-        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  # noqa: E501
+        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  Withdrawal availability on individual networks can change, and Gate does not issue separate announcements for these changes. After checking fees and limits, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that withdrawals are enabled for the currency on the selected network before submitting a withdrawal.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_withdraw_status(async_req=True)
@@ -1296,7 +1298,7 @@ class WalletApi(object):
     def list_withdraw_status_with_http_info(self, **kwargs):  # noqa: E501
         """Get currency withdrawal fees and limits, optionally filtered by currency.  # noqa: E501
 
-        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  # noqa: E501
+        API operations are not supported for tokens with low liquidity or extremely low value. Please use the Web or App interface to query and process.  Withdrawal availability on individual networks can change, and Gate does not issue separate announcements for these changes. After checking fees and limits, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that withdrawals are enabled for the currency on the selected network before submitting a withdrawal.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_withdraw_status_with_http_info(async_req=True)

@@ -10,8 +10,8 @@ Name | Type | Description | Notes
 **symbol** | **str** | Unique trading pair identifiers, e.g. &#x60;BINANCE_SPOT_BTC_USDT&#x60;, &#x60;BINANCE_FUTURE_BTC_USDT&#x60;. | 
 **side** | **str** | Side (&#x60;BUY&#x60; buy / &#x60;SELL&#x60; sell). | 
 **type** | **str** | Order type (&#x60;LIMIT&#x60; limit / &#x60;MARKET&#x60; market). | 
-**attribute** | **str** | Order attributes (&#x60;COMMON&#x60; normal / &#x60;LIQ&#x60; liquidation takeover / &#x60;REDUCE&#x60; liquidation reduction / &#x60;ADL&#x60; auto-deleverage / &#x60;SETTLEMENT&#x60; delisting settlement). | 
-**exchange_type** | **str** | Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US / HK / KR / JP) | 
+**attribute** | **str** | Order attribute (&#x60;COMMON&#x60;: regular order, &#x60;LIQ&#x60;: liquidation takeover order, &#x60;REDUCE&#x60;: position reduction during liquidation, &#x60;ADL&#x60;: auto-deleveraging order, &#x60;SETTLEMENT&#x60;: delisting settlement order, &#x60;REBASE&#x60;: system-generated rebase order).  When a contract rebase converts a position, the system creates one order that closes the original position and one that opens the adjusted position. Both orders have status &#x60;FILLED&#x60; and attribute &#x60;REBASE&#x60;.  If the venue&#39;s rules only allow the original position to be closed, CrossEx does not open a replacement position automatically. The closing order has status &#x60;FILLED&#x60; and attribute &#x60;SETTLEMENT&#x60;. | 
+**exchange_type** | **str** | Trading venue (&#x60;BINANCE&#x60;, &#x60;OKX&#x60;, &#x60;GATE&#x60;, &#x60;BYBIT&#x60;, &#x60;KRAKEN&#x60;, &#x60;HYPERLIQUID&#x60;, &#x60;DERIBIT&#x60;, &#x60;LIGHTER&#x60;, or &#x60;ASTER&#x60;). For stocks and ETFs, returns the listing market (&#x60;US&#x60;, &#x60;HK&#x60;, &#x60;KR&#x60;, or &#x60;JP&#x60;). | 
 **business_type** | **str** | Business type (SPOT: spot / FUTURE: futures / MARGIN: margin / CONVERT: flash swap / STOCK: stocks / ETF: exchange-traded funds) | 
 **qty** | **str** | Order quantity in the base currency. | 
 **quote_qty** | **str** | Order quantity in the quote currency. | 
@@ -24,7 +24,7 @@ Name | Type | Description | Notes
 **fee** | **str** | Fee amount. | 
 **reduce_only** | **str** | Reduce-only order (&#x60;\&quot;true\&quot;&#x60; or &#x60;\&quot;false\&quot;&#x60;). | 
 **leverage** | **str** | Order leverage multiplier. | 
-**reason** | **str** | Failure reason description. | 
+**reason** | **str** | Reason for an order failure or cancellation. A system-generated &#x60;REBASE&#x60; order uses this field for the position adjustment ratio, such as &#x60;POSITION_REBASE_RATIO&#x3D;10&#x60;. | 
 **last_executed_qty** | **str** | Base quantity of the latest fill. | 
 **last_executed_price** | **str** | Price of the latest fill. Stocks and ETFs use the listing market currency (USD/HKD/KRW/JPY) | 
 **last_executed_amount** | **str** | Amount of the latest fill. Stocks and ETFs use the listing market currency (USD/HKD/KRW/JPY) | 

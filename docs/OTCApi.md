@@ -19,6 +19,7 @@ Method | HTTP request | Description
 [**cancel_otc_order**](OTCApi.md#cancel_otc_order) | **POST** /otc/order/cancel | Fiat order cancellation
 [**list_otc_orders**](OTCApi.md#list_otc_orders) | **GET** /otc/order/list | Fiat order list
 [**list_stable_coin_orders**](OTCApi.md#list_stable_coin_orders) | **GET** /otc/stable_coin/order/list | Stablecoin order list
+[**get_stable_coin_order_detail**](OTCApi.md#get_stable_coin_order_detail) | **GET** /otc/stable_coin/order/detail | Stablecoin order details
 [**get_otc_order_detail**](OTCApi.md#get_otc_order_detail) | **GET** /otc/order/detail | Fiat order details
 
 
@@ -1106,6 +1107,75 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**OtcStableCoinOrderListResponse**](OtcStableCoinOrderListResponse.md)
+
+### Authorization
+
+[apiv4](../README.md#apiv4)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Query successful |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_stable_coin_order_detail**
+> OtcStableCoinOrderDetailResponse get_stable_coin_order_detail(order_id)
+
+Stablecoin order details
+
+Use the `data.lists[].id` returned by the stablecoin order list as `order_id` to retrieve one online stablecoin order. Only online orders are supported. `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are strings scaled by 10^8. Divide each detail value by 10^8 to recover its actual value. The order list returns display values. `status` is the order display status. `PROCESSING` means in progress, `DONE` means completed, and `FAILED` means failed. `transfer_status` retains the raw transfer status.
+
+### Example
+
+* Api Key Authentication (apiv4):
+```python
+from __future__ import print_function
+import gate_api
+from gate_api.exceptions import ApiException, GateApiException
+# Defining the host is optional and defaults to https://api.gateio.ws/api/v4
+# See configuration.py for a list of all supported configuration parameters.
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure APIv4 key authorization
+configuration = gate_api.Configuration(
+    host = "https://api.gateio.ws/api/v4",
+    key = "YOU_API_KEY",
+    secret = "YOUR_API_SECRET"
+)
+
+api_client = gate_api.ApiClient(configuration)
+# Create an instance of the API class
+api_instance = gate_api.OTCApi(api_client)
+order_id = 1 # int | Online stablecoin order ID from the order list field data.lists[].id
+
+try:
+    # Stablecoin order details
+    api_response = api_instance.get_stable_coin_order_detail(order_id)
+    print(api_response)
+except GateApiException as ex:
+    print("Gate api exception, label: %s, message: %s\n" % (ex.label, ex.message))
+except ApiException as e:
+    print("Exception when calling OTCApi->get_stable_coin_order_detail: %s\n" % e)
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **order_id** | **int**| Online stablecoin order ID from the order list field data.lists[].id | 
+
+### Return type
+
+[**OtcStableCoinOrderDetailResponse**](OtcStableCoinOrderDetailResponse.md)
 
 ### Authorization
 

@@ -424,7 +424,7 @@ class DeliveryApi(object):
         :param str contract: Futures contract (required)
         :param int limit: Maximum number of records returned in a single list
         :param str last_id: Use the ID of the last record in the previous list as the starting point for the next list.This field is no longer supported. For new requests, please use the fromand tofields to specify the time rang
-        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned. 
+        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned.
         :param int to: Specify end time in Unix seconds, default to current time.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
@@ -453,7 +453,7 @@ class DeliveryApi(object):
         :param str contract: Futures contract (required)
         :param int limit: Maximum number of records returned in a single list
         :param str last_id: Use the ID of the last record in the previous list as the starting point for the next list.This field is no longer supported. For new requests, please use the fromand tofields to specify the time rang
-        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned. 
+        :param int _from: Specify starting time in Unix seconds. If not specified, `to` and `limit` will be used to limit response items. If items between `from` and `to` are more than `limit`, only `limit` number will be returned.
         :param int to: Specify end time in Unix seconds, default to current time.
         :param _return_http_data_only: response data without head status code
                                        and headers

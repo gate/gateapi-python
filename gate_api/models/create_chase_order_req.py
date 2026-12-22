@@ -192,7 +192,7 @@ class CreateChaseOrderReq(object):
     def price_limit(self):
         """Gets the price_limit of this CreateChaseOrderReq.  # noqa: E501
 
-        最高追逐价，合法十进制字符串；未设置限价时请传 \"0\"  # noqa: E501
+        Maximum chase price as a valid decimal string. Pass \"0\" when no price limit is set.  # noqa: E501
 
         :return: The price_limit of this CreateChaseOrderReq.  # noqa: E501
         :rtype: str
@@ -203,7 +203,7 @@ class CreateChaseOrderReq(object):
     def price_limit(self, price_limit):
         """Sets the price_limit of this CreateChaseOrderReq.
 
-        最高追逐价，合法十进制字符串；未设置限价时请传 \"0\"  # noqa: E501
+        Maximum chase price as a valid decimal string. Pass \"0\" when no price limit is set.  # noqa: E501
 
         :param price_limit: The price_limit of this CreateChaseOrderReq.  # noqa: E501
         :type: str

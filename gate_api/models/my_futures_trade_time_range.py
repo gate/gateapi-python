@@ -40,6 +40,7 @@ class MyFuturesTradeTimeRange(object):
     openapi_types = {
         'trade_id': 'str',
         'create_time': 'float',
+        'create_time_us': 'int',
         'contract': 'str',
         'order_id': 'str',
         'size': 'str',
@@ -54,6 +55,7 @@ class MyFuturesTradeTimeRange(object):
     attribute_map = {
         'trade_id': 'trade_id',
         'create_time': 'create_time',
+        'create_time_us': 'create_time_us',
         'contract': 'contract',
         'order_id': 'order_id',
         'size': 'size',
@@ -65,8 +67,8 @@ class MyFuturesTradeTimeRange(object):
         'point_fee': 'point_fee'
     }
 
-    def __init__(self, trade_id=None, create_time=None, contract=None, order_id=None, size=None, close_size=None, price=None, role=None, text=None, fee=None, point_fee=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, float, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, trade_id=None, create_time=None, create_time_us=None, contract=None, order_id=None, size=None, close_size=None, price=None, role=None, text=None, fee=None, point_fee=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, float, int, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """MyFuturesTradeTimeRange - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -74,6 +76,7 @@ class MyFuturesTradeTimeRange(object):
 
         self._trade_id = None
         self._create_time = None
+        self._create_time_us = None
         self._contract = None
         self._order_id = None
         self._size = None
@@ -89,6 +92,8 @@ class MyFuturesTradeTimeRange(object):
             self.trade_id = trade_id
         if create_time is not None:
             self.create_time = create_time
+        if create_time_us is not None:
+            self.create_time_us = create_time_us
         if contract is not None:
             self.contract = contract
         if order_id is not None:
@@ -153,6 +158,29 @@ class MyFuturesTradeTimeRange(object):
         """
 
         self._create_time = create_time
+
+    @property
+    def create_time_us(self):
+        """Gets the create_time_us of this MyFuturesTradeTimeRange.  # noqa: E501
+
+        Trade creation time, Unix timestamp in microseconds. Returned only when the header is set to `microsecond`, the account uses Futures 3.0, and the query path supports microsecond timestamps  # noqa: E501
+
+        :return: The create_time_us of this MyFuturesTradeTimeRange.  # noqa: E501
+        :rtype: int
+        """
+        return self._create_time_us
+
+    @create_time_us.setter
+    def create_time_us(self, create_time_us):
+        """Sets the create_time_us of this MyFuturesTradeTimeRange.
+
+        Trade creation time, Unix timestamp in microseconds. Returned only when the header is set to `microsecond`, the account uses Futures 3.0, and the query path supports microsecond timestamps  # noqa: E501
+
+        :param create_time_us: The create_time_us of this MyFuturesTradeTimeRange.  # noqa: E501
+        :type: int
+        """
+
+        self._create_time_us = create_time_us
 
     @property
     def contract(self):

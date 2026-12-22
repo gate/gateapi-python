@@ -261,6 +261,7 @@ class InlineResponse200(object):
     def special_fee_list(self):
         """Gets the special_fee_list of this InlineResponse200.  # noqa: E501
 
+        Special fee rates by trading pair. - Binance TradFi futures use a zero maker fee rate and half the user's futures taker fee rate. - Bybit TradFi futures use a zero maker fee rate. The taker fee rate is the user's futures taker fee rate multiplied by the configured factor. - Gate TradFi futures use the applicable VIP tier and fee configuration. Market-maker fee settings affect when the maker fee rate applies. - An entry may include `rpi_fee_rate` when the user is eligible for RPI and the trading pair supports it.  # noqa: E501
 
         :return: The special_fee_list of this InlineResponse200.  # noqa: E501
         :rtype: list[CrossexSpecialFee]
@@ -271,6 +272,7 @@ class InlineResponse200(object):
     def special_fee_list(self, special_fee_list):
         """Sets the special_fee_list of this InlineResponse200.
 
+        Special fee rates by trading pair. - Binance TradFi futures use a zero maker fee rate and half the user's futures taker fee rate. - Bybit TradFi futures use a zero maker fee rate. The taker fee rate is the user's futures taker fee rate multiplied by the configured factor. - Gate TradFi futures use the applicable VIP tier and fee configuration. Market-maker fee settings affect when the maker fee rate applies. - An entry may include `rpi_fee_rate` when the user is eligible for RPI and the trading pair supports it.  # noqa: E501
 
         :param special_fee_list: The special_fee_list of this InlineResponse200.  # noqa: E501
         :type: list[CrossexSpecialFee]

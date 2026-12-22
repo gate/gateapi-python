@@ -1646,7 +1646,6 @@ class P2pApi(object):
     def p2p_merchant_books_ads_list(self, ads_list_request, **kwargs):  # noqa: E501
         """Get Advertisement List  # noqa: E501
 
-        Project-Id-Version: GateApiTools 1.0.0 Report-Msgid-Bugs-To: EMAIL@ADDRESS POT-Creation-Date: 2025-11-12 18:14+0800 PO-Revision-Date: 2019-01-02 17:30+0800 Last-Translator: FULL NAME <EMAIL@ADDRESS> Language: en Language-Team: en <L@li.org> Plural-Forms: nplurals=2; plural=(n !=1) MIME-Version: 1.0 Content-Type: text/plain; charset=utf-8 Content-Transfer-Encoding: 8bit Generated-By: Babel 2.8.0   # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.p2p_merchant_books_ads_list(ads_list_request, async_req=True)
@@ -1671,7 +1670,6 @@ class P2pApi(object):
     def p2p_merchant_books_ads_list_with_http_info(self, ads_list_request, **kwargs):  # noqa: E501
         """Get Advertisement List  # noqa: E501
 
-        Project-Id-Version: GateApiTools 1.0.0 Report-Msgid-Bugs-To: EMAIL@ADDRESS POT-Creation-Date: 2025-11-12 18:14+0800 PO-Revision-Date: 2019-01-02 17:30+0800 Last-Translator: FULL NAME <EMAIL@ADDRESS> Language: en Language-Team: en <L@li.org> Plural-Forms: nplurals=2; plural=(n !=1) MIME-Version: 1.0 Content-Type: text/plain; charset=utf-8 Content-Transfer-Encoding: 8bit Generated-By: Babel 2.8.0   # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.p2p_merchant_books_ads_list_with_http_info(ads_list_request, async_req=True)

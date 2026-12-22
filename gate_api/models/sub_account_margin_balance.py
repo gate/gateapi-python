@@ -90,7 +90,7 @@ class SubAccountMarginBalance(object):
     def available(self):
         """Gets the available of this SubAccountMarginBalance.  # noqa: E501
 
-        Margin account balances  # noqa: E501
+        Account balance information  # noqa: E501
 
         :return: The available of this SubAccountMarginBalance.  # noqa: E501
         :rtype: list[MarginAccount]
@@ -101,7 +101,7 @@ class SubAccountMarginBalance(object):
     def available(self, available):
         """Sets the available of this SubAccountMarginBalance.
 
-        Margin account balances  # noqa: E501
+        Account balance information  # noqa: E501
 
         :param available: The available of this SubAccountMarginBalance.  # noqa: E501
         :type: list[MarginAccount]

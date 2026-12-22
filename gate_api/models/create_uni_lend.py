@@ -155,7 +155,7 @@ class CreateUniLend(object):
     def min_rate(self):
         """Gets the min_rate of this CreateUniLend.  # noqa: E501
 
-        Minimum interest rate. If set too high, lending may fail and no interest will be earned. Required for lending operations.   # noqa: E501
+        Minimum interest rate. If set too high, lending may fail and no interest will be earned. Required for lending operations.  # noqa: E501
 
         :return: The min_rate of this CreateUniLend.  # noqa: E501
         :rtype: str
@@ -166,7 +166,7 @@ class CreateUniLend(object):
     def min_rate(self, min_rate):
         """Sets the min_rate of this CreateUniLend.
 
-        Minimum interest rate. If set too high, lending may fail and no interest will be earned. Required for lending operations.   # noqa: E501
+        Minimum interest rate. If set too high, lending may fail and no interest will be earned. Required for lending operations.  # noqa: E501
 
         :param min_rate: The min_rate of this CreateUniLend.  # noqa: E501
         :type: str

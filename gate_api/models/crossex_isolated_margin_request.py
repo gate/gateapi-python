@@ -95,7 +95,7 @@ class CrossexIsolatedMarginRequest(object):
     def margin(self):
         """Gets the margin of this CrossexIsolatedMarginRequest.  # noqa: E501
 
-        Margin adjustment amount. Positive values increase margin, while negative values decrease margin. Values with more than two decimal places are truncated to two decimal places  # noqa: E501
+        Isolated margin adjustment amount. A positive value adds margin, and a negative value removes it. Values with more than two decimal places are truncated toward zero. When adding margin, the USDT equivalent of the added amount must be at most 80% of the account's available margin.  # noqa: E501
 
         :return: The margin of this CrossexIsolatedMarginRequest.  # noqa: E501
         :rtype: str
@@ -106,7 +106,7 @@ class CrossexIsolatedMarginRequest(object):
     def margin(self, margin):
         """Sets the margin of this CrossexIsolatedMarginRequest.
 
-        Margin adjustment amount. Positive values increase margin, while negative values decrease margin. Values with more than two decimal places are truncated to two decimal places  # noqa: E501
+        Isolated margin adjustment amount. A positive value adds margin, and a negative value removes it. Values with more than two decimal places are truncated toward zero. When adding margin, the USDT equivalent of the added amount must be at most 80% of the account's available margin.  # noqa: E501
 
         :param margin: The margin of this CrossexIsolatedMarginRequest.  # noqa: E501
         :type: str
@@ -120,7 +120,7 @@ class CrossexIsolatedMarginRequest(object):
     def position_side(self):
         """Gets the position_side of this CrossexIsolatedMarginRequest.  # noqa: E501
 
-        Position side (NONE/LONG/SHORT). Defaults to NONE for one-way positions if omitted  # noqa: E501
+        Position side. In one-way mode (`SINGLE`), omitting this field uses `NONE`. In hedge mode (`DUAL`), specify `LONG` or `SHORT`.  # noqa: E501
 
         :return: The position_side of this CrossexIsolatedMarginRequest.  # noqa: E501
         :rtype: str
@@ -131,7 +131,7 @@ class CrossexIsolatedMarginRequest(object):
     def position_side(self, position_side):
         """Sets the position_side of this CrossexIsolatedMarginRequest.
 
-        Position side (NONE/LONG/SHORT). Defaults to NONE for one-way positions if omitted  # noqa: E501
+        Position side. In one-way mode (`SINGLE`), omitting this field uses `NONE`. In hedge mode (`DUAL`), specify `LONG` or `SHORT`.  # noqa: E501
 
         :param position_side: The position_side of this CrossexIsolatedMarginRequest.  # noqa: E501
         :type: str

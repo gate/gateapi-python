@@ -39,7 +39,7 @@ class CrossExApi(object):
     def list_crossex_rule_symbols(self, **kwargs):  # noqa: E501
         """Query symbol information  # noqa: E501
 
-        List trading pair information. Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`, for example `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, or `US_ETF_SPY_USDT`.  # noqa: E501
+        Query trading symbols and their rules.  Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`. Examples include `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, and `US_ETF_SPY_USDT`.  Aster futures symbols use `ASTER_FUTURE_{Base}_{Counter}`.  Hyperliquid HIP-3 (builder-deployed perpetual) symbols can include a DEX prefix. For example, the `xyz:` prefix is part of `HYPERLIQUID_FUTURE_xyz:XYZ100_USDC`. Use the full `symbol` returned by this endpoint for order placement, queries, and subscriptions.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_rule_symbols(async_req=True)
@@ -64,7 +64,7 @@ class CrossExApi(object):
     def list_crossex_rule_symbols_with_http_info(self, **kwargs):  # noqa: E501
         """Query symbol information  # noqa: E501
 
-        List trading pair information. Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`, for example `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, or `US_ETF_SPY_USDT`.  # noqa: E501
+        Query trading symbols and their rules.  Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`. Examples include `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, and `US_ETF_SPY_USDT`.  Aster futures symbols use `ASTER_FUTURE_{Base}_{Counter}`.  Hyperliquid HIP-3 (builder-deployed perpetual) symbols can include a DEX prefix. For example, the `xyz:` prefix is part of `HYPERLIQUID_FUTURE_xyz:XYZ100_USDC`. Use the full `symbol` returned by this endpoint for order placement, queries, and subscriptions.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_rule_symbols_with_http_info(async_req=True)
@@ -478,7 +478,7 @@ class CrossExApi(object):
     def list_crossex_transfers(self, **kwargs):  # noqa: E501
         """Query Fund Transfer History  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 1,200 requests per 60 seconds.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_transfers(async_req=True)
@@ -486,6 +486,7 @@ class CrossExApi(object):
 
         :param bool async_req: execute request asynchronously
         :param str coin: Query by specified currency name
+        :param str status: Filter by transfer status
         :param str order_id: Supports querying by the order ID returned when creating an order (tx_id), as well as a user-defined custom ID specified at creation (text)
         :param int _from: Start timestamp for the query
         :param int to: End timestamp for the query, defaults to current time if not specified
@@ -508,7 +509,7 @@ class CrossExApi(object):
     def list_crossex_transfers_with_http_info(self, **kwargs):  # noqa: E501
         """Query Fund Transfer History  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 1,200 requests per 60 seconds.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_transfers_with_http_info(async_req=True)
@@ -516,6 +517,7 @@ class CrossExApi(object):
 
         :param bool async_req: execute request asynchronously
         :param str coin: Query by specified currency name
+        :param str status: Filter by transfer status
         :param str order_id: Supports querying by the order ID returned when creating an order (tx_id), as well as a user-defined custom ID specified at creation (text)
         :param int _from: Start timestamp for the query
         :param int to: End timestamp for the query, defaults to current time if not specified
@@ -539,6 +541,7 @@ class CrossExApi(object):
 
         all_params = [
             'coin',
+            'status',
             'order_id',
             '_from',
             'to',
@@ -570,6 +573,8 @@ class CrossExApi(object):
         query_params = []
         if 'coin' in local_var_params and local_var_params['coin'] is not None:  # noqa: E501
             query_params.append(('coin', local_var_params['coin']))  # noqa: E501
+        if 'status' in local_var_params and local_var_params['status'] is not None:  # noqa: E501
+            query_params.append(('status', local_var_params['status']))  # noqa: E501
         if 'order_id' in local_var_params and local_var_params['order_id'] is not None:  # noqa: E501
             query_params.append(('order_id', local_var_params['order_id']))  # noqa: E501
         if '_from' in local_var_params and local_var_params['_from'] is not None:  # noqa: E501
@@ -613,7 +618,7 @@ class CrossExApi(object):
     def create_crossex_transfer(self, **kwargs):  # noqa: E501
         """Fund Transfer  # noqa: E501
 
-        Rate limit: 10 requests per 10 seconds - In cross-exchange mode, when transferring USDT, either `from` or `to` must be `SPOT`, and the other side must be `CROSSEX`.   If `CROSSEX_${exchange_type}` (e.g. `CROSSEX_GATE`) is provided, it will be automatically treated as `CROSSEX`. - In isolated exchange mode, when transferring USDT, either `from` or `to` must be `CROSSEX_${exchange_type}`, and the other side must be `SPOT` or `CROSSEX_${exchange_type}`.   If `CROSSEX` is provided, it will be automatically treated as `CROSSEX_GATE`. - When transferring non-USDT assets to or from CrossEx, neither `from` nor `to` can be `CROSSEX`; `CROSSEX_${exchange_type}` must be explicitly specified. - When transferring non-USDT assets, transfers between `CROSSEX_{exchange_type}` accounts are supported, for example: from = `CROSSEX_BINANCE`, to = `CROSSEX_GATE` - When either side of the transfer is `CROSSEX_KRAKEN`, only USDT is supported for now. - When either side of the transfer is `CROSSEX_DERIBIT`, only USDC is currently supported. - When either side of the transfer is `CROSSEX_HYPERLIQUID`, the other side must be `SPOT`, and only USDC is supported. - When either side of the transfer is `CROSSEX_LIGHTER`, the other side must be `SPOT`, and only USDC is supported.  # noqa: E501
+        Rate limit: 10 requests per 10 seconds.  - USDT in cross-exchange account mode (`CROSS_EXCHANGE`): one of `from` or `to` must be `SPOT`, and the other must be `CROSSEX`. The API treats a venue-specific account such as `CROSSEX_GATE` as `CROSSEX` in this mode. - USDT in exchange-specific account mode (`ISOLATED_EXCHANGE`): specify `CROSSEX_${exchange_type}` on one side and `SPOT` or a `CROSSEX_${exchange_type}` account on the other. If you specify `CROSSEX`, the API treats it as `CROSSEX_GATE`. - Currencies other than USDT: specify a venue-specific account (`CROSSEX_${exchange_type}`) for any CrossEx side. Transfers can also be made between venue-specific accounts, for example from `CROSSEX_BINANCE` to `CROSSEX_GATE`. - If either account is `CROSSEX_KRAKEN`, only USDT is supported. - If either account is `CROSSEX_DERIBIT`, only USDC is supported. - For `CROSSEX_HYPERLIQUID` or `CROSSEX_LIGHTER`, only USDC transfers to or from `SPOT` are supported. - For `CROSSEX_ASTER`, only USDT transfers to or from `SPOT` are supported.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_crossex_transfer(async_req=True)
@@ -638,7 +643,7 @@ class CrossExApi(object):
     def create_crossex_transfer_with_http_info(self, **kwargs):  # noqa: E501
         """Fund Transfer  # noqa: E501
 
-        Rate limit: 10 requests per 10 seconds - In cross-exchange mode, when transferring USDT, either `from` or `to` must be `SPOT`, and the other side must be `CROSSEX`.   If `CROSSEX_${exchange_type}` (e.g. `CROSSEX_GATE`) is provided, it will be automatically treated as `CROSSEX`. - In isolated exchange mode, when transferring USDT, either `from` or `to` must be `CROSSEX_${exchange_type}`, and the other side must be `SPOT` or `CROSSEX_${exchange_type}`.   If `CROSSEX` is provided, it will be automatically treated as `CROSSEX_GATE`. - When transferring non-USDT assets to or from CrossEx, neither `from` nor `to` can be `CROSSEX`; `CROSSEX_${exchange_type}` must be explicitly specified. - When transferring non-USDT assets, transfers between `CROSSEX_{exchange_type}` accounts are supported, for example: from = `CROSSEX_BINANCE`, to = `CROSSEX_GATE` - When either side of the transfer is `CROSSEX_KRAKEN`, only USDT is supported for now. - When either side of the transfer is `CROSSEX_DERIBIT`, only USDC is currently supported. - When either side of the transfer is `CROSSEX_HYPERLIQUID`, the other side must be `SPOT`, and only USDC is supported. - When either side of the transfer is `CROSSEX_LIGHTER`, the other side must be `SPOT`, and only USDC is supported.  # noqa: E501
+        Rate limit: 10 requests per 10 seconds.  - USDT in cross-exchange account mode (`CROSS_EXCHANGE`): one of `from` or `to` must be `SPOT`, and the other must be `CROSSEX`. The API treats a venue-specific account such as `CROSSEX_GATE` as `CROSSEX` in this mode. - USDT in exchange-specific account mode (`ISOLATED_EXCHANGE`): specify `CROSSEX_${exchange_type}` on one side and `SPOT` or a `CROSSEX_${exchange_type}` account on the other. If you specify `CROSSEX`, the API treats it as `CROSSEX_GATE`. - Currencies other than USDT: specify a venue-specific account (`CROSSEX_${exchange_type}`) for any CrossEx side. Transfers can also be made between venue-specific accounts, for example from `CROSSEX_BINANCE` to `CROSSEX_GATE`. - If either account is `CROSSEX_KRAKEN`, only USDT is supported. - If either account is `CROSSEX_DERIBIT`, only USDC is supported. - For `CROSSEX_HYPERLIQUID` or `CROSSEX_LIGHTER`, only USDC transfers to or from `SPOT` are supported. - For `CROSSEX_ASTER`, only USDT transfers to or from `SPOT` are supported.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_crossex_transfer_with_http_info(async_req=True)
@@ -727,7 +732,7 @@ class CrossExApi(object):
     def create_crossex_order(self, **kwargs):  # noqa: E501
         """Create order  # noqa: E501
 
-        Rate limit: 100 requests per 10 seconds; each user may have up to 1,000 open orders. Stocks and ETFs have an additional per-user limit of one request per second and support only cross-exchange account mode and GTC. Stock and ETF orders must use qty; quote_qty is not supported. Stock and ETF order prices use the listing market currency: USD for US markets, HKD for Hong Kong, KRW for South Korea, and JPY for Japan.  # noqa: E501
+        Rate limit: 100 requests per 10 seconds. Each user can have at most 1,000 open orders.  Stock and ETF orders have an additional per-user limit of one request per second. Use cross-exchange account mode (`CROSS_EXCHANGE`), `GTC`, and `qty`. These orders do not support `quote_qty`. Prices use the listing market's quote currency (`USD` for US, `HKD` for Hong Kong, `KRW` for South Korea, and `JPY` for Japan).  For a stock or ETF buy order, CrossEx uses the order price and the current market exchange rate to calculate how much USDT to reserve for the purchase. The API returns `COMMON_FAIL_ORDER_ERROR` if the exchange rate is unavailable or if a market buy lacks the latest price it needs.  A stock or ETF order in exchange-specific account mode returns `SECURITY_ORDER_NOT_SUPPORT`. A stock or ETF order with a time-in-force other than `GTC` returns `SECURITY_ORDER_ONLY_SUPPORT_GTC`.  Hyperliquid, Lighter, and Aster futures do not support `FOK`.  Once a futures contract begins its position adjustment (rebase), order placement returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_crossex_order(async_req=True)
@@ -752,7 +757,7 @@ class CrossExApi(object):
     def create_crossex_order_with_http_info(self, **kwargs):  # noqa: E501
         """Create order  # noqa: E501
 
-        Rate limit: 100 requests per 10 seconds; each user may have up to 1,000 open orders. Stocks and ETFs have an additional per-user limit of one request per second and support only cross-exchange account mode and GTC. Stock and ETF orders must use qty; quote_qty is not supported. Stock and ETF order prices use the listing market currency: USD for US markets, HKD for Hong Kong, KRW for South Korea, and JPY for Japan.  # noqa: E501
+        Rate limit: 100 requests per 10 seconds. Each user can have at most 1,000 open orders.  Stock and ETF orders have an additional per-user limit of one request per second. Use cross-exchange account mode (`CROSS_EXCHANGE`), `GTC`, and `qty`. These orders do not support `quote_qty`. Prices use the listing market's quote currency (`USD` for US, `HKD` for Hong Kong, `KRW` for South Korea, and `JPY` for Japan).  For a stock or ETF buy order, CrossEx uses the order price and the current market exchange rate to calculate how much USDT to reserve for the purchase. The API returns `COMMON_FAIL_ORDER_ERROR` if the exchange rate is unavailable or if a market buy lacks the latest price it needs.  A stock or ETF order in exchange-specific account mode returns `SECURITY_ORDER_NOT_SUPPORT`. A stock or ETF order with a time-in-force other than `GTC` returns `SECURITY_ORDER_ONLY_SUPPORT_GTC`.  Hyperliquid, Lighter, and Aster futures do not support `FOK`.  Once a futures contract begins its position adjustment (rebase), order placement returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_crossex_order_with_http_info(async_req=True)
@@ -1073,7 +1078,7 @@ class CrossExApi(object):
     def update_crossex_order(self, order_id, **kwargs):  # noqa: E501
         """Modify Order  # noqa: E501
 
-        Rate Limit: 100 requests per 10 seconds  # noqa: E501
+        Rate limit: 100 requests per 10 seconds.  You can amend the quantity, the price, or both. Provide at least one new positive value. Omit `qty` or `price`, or send `\"0\"` for that field, to keep its current value.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_order(order_id, async_req=True)
@@ -1099,7 +1104,7 @@ class CrossExApi(object):
     def update_crossex_order_with_http_info(self, order_id, **kwargs):  # noqa: E501
         """Modify Order  # noqa: E501
 
-        Rate Limit: 100 requests per 10 seconds  # noqa: E501
+        Rate limit: 100 requests per 10 seconds.  You can amend the quantity, the price, or both. Provide at least one new positive value. Omit `qty` or `price`, or send `\"0\"` for that field, to keep its current value.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_order_with_http_info(order_id, async_req=True)
@@ -1545,7 +1550,7 @@ class CrossExApi(object):
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str exchange_type: Trading venue identifier. Omit in cross-exchange mode; required in isolated-per-venue mode (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN` / `HYPERLIQUID` / `DERIBIT` / `LIGHTER`).
+        :param str exchange_type: Trading venue identifier. Omit this parameter in cross-exchange account mode (`CROSS_EXCHANGE`). In exchange-specific account mode (`ISOLATED_EXCHANGE`), specify one of `BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -1570,7 +1575,7 @@ class CrossExApi(object):
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str exchange_type: Trading venue identifier. Omit in cross-exchange mode; required in isolated-per-venue mode (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN` / `HYPERLIQUID` / `DERIBIT` / `LIGHTER`).
+        :param str exchange_type: Trading venue identifier. Omit this parameter in cross-exchange account mode (`CROSS_EXCHANGE`). In exchange-specific account mode (`ISOLATED_EXCHANGE`), specify one of `BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -1872,7 +1877,7 @@ class CrossExApi(object):
     def update_crossex_positions_leverage(self, **kwargs):  # noqa: E501
         """Modify Contract Trading Pair Leverage Multiplier  # noqa: E501
 
-        Rate Limit: 100 requests per 10 seconds  # noqa: E501
+        Rate limit: 100 requests per 10 seconds.  Once the contract begins its position adjustment (rebase), a request to change leverage returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_positions_leverage(async_req=True)
@@ -1897,7 +1902,7 @@ class CrossExApi(object):
     def update_crossex_positions_leverage_with_http_info(self, **kwargs):  # noqa: E501
         """Modify Contract Trading Pair Leverage Multiplier  # noqa: E501
 
-        Rate Limit: 100 requests per 10 seconds  # noqa: E501
+        Rate limit: 100 requests per 10 seconds.  Once the contract begins its position adjustment (rebase), a request to change leverage returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_positions_leverage_with_http_info(async_req=True)
@@ -2210,7 +2215,7 @@ class CrossExApi(object):
     def close_crossex_position(self, **kwargs):  # noqa: E501
         """Close a position in full.  # noqa: E501
 
-        Rate limit: 100 requests per day. Automatic position-closing rules. FUTURE and MARGIN positions are supported.  Before using this endpoint, ensure that the following prerequisite is met: - There are no open orders for the symbol in the current account. - Once the prerequisite is met, the system checks whether the position meets either of the following conditions: - Less than the minimum notional amount (minNotional) - Less than the minimum order size (minSize)  When either condition is met, the system automatically creates a closing order and immediately closes the entire position. This endpoint prevents positions that are too small to be submitted to an exchange from becoming stranded and ensures that small positions can be closed when they fall below the threshold.  # noqa: E501
+        Rate limit: 100 requests per day. This endpoint fully closes small futures (`FUTURE`) or margin (`MARGIN`) positions.  The account must have no open orders for the `symbol`. If the position's notional value is below `minNotional` or its size is below `minSize`, the system submits an order to close the entire position immediately. This handles positions that are too small to close through a regular order on the venue.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.close_crossex_position(async_req=True)
@@ -2235,7 +2240,7 @@ class CrossExApi(object):
     def close_crossex_position_with_http_info(self, **kwargs):  # noqa: E501
         """Close a position in full.  # noqa: E501
 
-        Rate limit: 100 requests per day. Automatic position-closing rules. FUTURE and MARGIN positions are supported.  Before using this endpoint, ensure that the following prerequisite is met: - There are no open orders for the symbol in the current account. - Once the prerequisite is met, the system checks whether the position meets either of the following conditions: - Less than the minimum notional amount (minNotional) - Less than the minimum order size (minSize)  When either condition is met, the system automatically creates a closing order and immediately closes the entire position. This endpoint prevents positions that are too small to be submitted to an exchange from becoming stranded and ensures that small positions can be closed when they fall below the threshold.  # noqa: E501
+        Rate limit: 100 requests per day. This endpoint fully closes small futures (`FUTURE`) or margin (`MARGIN`) positions.  The account must have no open orders for the `symbol`. If the position's notional value is below `minNotional` or its size is below `minSize`, the system submits an order to close the entire position immediately. This handles positions that are too small to close through a regular order on the venue.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.close_crossex_position_with_http_info(async_req=True)
@@ -2552,7 +2557,7 @@ class CrossExApi(object):
     def update_crossex_positions_margin(self, **kwargs):  # noqa: E501
         """Increase or decrease isolated margin  # noqa: E501
 
-        Rate limit: 100 requests per 10 seconds. Only Hyperliquid isolated futures positions are supported. Positive values increase margin, while negative values decrease margin  # noqa: E501
+        Rate limit: 100 requests per 10 seconds. This endpoint adjusts isolated margin on Hyperliquid futures positions only.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_positions_margin(async_req=True)
@@ -2577,7 +2582,7 @@ class CrossExApi(object):
     def update_crossex_positions_margin_with_http_info(self, **kwargs):  # noqa: E501
         """Increase or decrease isolated margin  # noqa: E501
 
-        Rate limit: 100 requests per 10 seconds. Only Hyperliquid isolated futures positions are supported. Positive values increase margin, while negative values decrease margin  # noqa: E501
+        Rate limit: 100 requests per 10 seconds. This endpoint adjusts isolated margin on Hyperliquid futures positions only.  Once the contract begins its position adjustment (rebase), this endpoint returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.update_crossex_positions_margin_with_http_info(async_req=True)
@@ -2886,7 +2891,7 @@ class CrossExApi(object):
     def list_crossex_positions(self, **kwargs):  # noqa: E501
         """Query Contract Positions  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 200 requests per 10 seconds.  While the contract's position adjustment (rebase) is in progress, recalculation of mark price, position value, and unrealized PnL is paused. The response may still show the last calculated values.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_positions(async_req=True)
@@ -2912,7 +2917,7 @@ class CrossExApi(object):
     def list_crossex_positions_with_http_info(self, **kwargs):  # noqa: E501
         """Query Contract Positions  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 200 requests per 10 seconds.  While the contract's position adjustment (rebase) is in progress, recalculation of mark price, position value, and unrealized PnL is paused. The response may still show the last calculated values.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_positions_with_http_info(async_req=True)
@@ -3477,7 +3482,9 @@ class CrossExApi(object):
         :param str symbol: Currency pair
         :param int _from: Start Millisecond Timestamp
         :param int to: End Millisecond Timestamp
-        :param str attributes: Order attributes (`COMMON` normal / `LIQ` liquidation takeover / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT` delisting settlement). Multiple values, comma-separated.
+        :param str attributes: Filter by order attribute. Separate multiple values with commas. Supported values are `COMMON` (regular order), `LIQ` (liquidation takeover order), `REDUCE` (position reduction during liquidation), `ADL` (auto-deleveraging order), `SETTLEMENT` (delisting settlement order), and `REBASE` (system-generated rebase order).
+        :param int order_id: Filter by exact platform order ID. If `text` is also provided, records must match both filters.
+        :param str text: Filter by an exact match on the client order ID (`text`).
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -3507,7 +3514,9 @@ class CrossExApi(object):
         :param str symbol: Currency pair
         :param int _from: Start Millisecond Timestamp
         :param int to: End Millisecond Timestamp
-        :param str attributes: Order attributes (`COMMON` normal / `LIQ` liquidation takeover / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT` delisting settlement). Multiple values, comma-separated.
+        :param str attributes: Filter by order attribute. Separate multiple values with commas. Supported values are `COMMON` (regular order), `LIQ` (liquidation takeover order), `REDUCE` (position reduction during liquidation), `ADL` (auto-deleveraging order), `SETTLEMENT` (delisting settlement order), and `REBASE` (system-generated rebase order).
+        :param int order_id: Filter by exact platform order ID. If `text` is also provided, records must match both filters.
+        :param str text: Filter by an exact match on the client order ID (`text`).
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -3530,7 +3539,9 @@ class CrossExApi(object):
             'symbol',
             '_from',
             'to',
-            'attributes'
+            'attributes',
+            'order_id',
+            'text'
         ]
         all_params.extend(
             [
@@ -3567,6 +3578,10 @@ class CrossExApi(object):
             query_params.append(('to', local_var_params['to']))  # noqa: E501
         if 'attributes' in local_var_params and local_var_params['attributes'] is not None:  # noqa: E501
             query_params.append(('attributes', local_var_params['attributes']))  # noqa: E501
+        if 'order_id' in local_var_params and local_var_params['order_id'] is not None:  # noqa: E501
+            query_params.append(('order_id', local_var_params['order_id']))  # noqa: E501
+        if 'text' in local_var_params and local_var_params['text'] is not None:  # noqa: E501
+            query_params.append(('text', local_var_params['text']))  # noqa: E501
 
         header_params = {}
 
@@ -3995,7 +4010,7 @@ class CrossExApi(object):
     def list_crossex_history_trades(self, **kwargs):  # noqa: E501
         """Query filled history  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 200 requests per 10 seconds.  For stock and ETF fills, `price` is in the listing market's quote currency. Calculate the trade value in USDT before fees as `qty × price × fx_rate`. The response reports the fee amount in `fee` and the fee currency in `fee_coin`.  Trade history also includes system-generated fills from futures position adjustments (rebase). Use `order_id` to retrieve fills for a specific order.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_history_trades(async_req=True)
@@ -4007,6 +4022,7 @@ class CrossExApi(object):
         :param str symbol: Currency pair
         :param int _from: Start Millisecond Timestamp
         :param int to: End Millisecond Timestamp
+        :param int order_id: Return fills for the specified platform order ID.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -4024,7 +4040,7 @@ class CrossExApi(object):
     def list_crossex_history_trades_with_http_info(self, **kwargs):  # noqa: E501
         """Query filled history  # noqa: E501
 
-        Rate Limit: 200 requests per 10 seconds  # noqa: E501
+        Rate limit: 200 requests per 10 seconds.  For stock and ETF fills, `price` is in the listing market's quote currency. Calculate the trade value in USDT before fees as `qty × price × fx_rate`. The response reports the fee amount in `fee` and the fee currency in `fee_coin`.  Trade history also includes system-generated fills from futures position adjustments (rebase). Use `order_id` to retrieve fills for a specific order.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_crossex_history_trades_with_http_info(async_req=True)
@@ -4036,6 +4052,7 @@ class CrossExApi(object):
         :param str symbol: Currency pair
         :param int _from: Start Millisecond Timestamp
         :param int to: End Millisecond Timestamp
+        :param int order_id: Return fills for the specified platform order ID.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -4057,7 +4074,8 @@ class CrossExApi(object):
             'limit',
             'symbol',
             '_from',
-            'to'
+            'to',
+            'order_id'
         ]
         all_params.extend(
             [
@@ -4077,6 +4095,8 @@ class CrossExApi(object):
             local_var_params[k] = v
         del local_var_params['kwargs']
 
+        if self.api_client.client_side_validation and 'order_id' in local_var_params and local_var_params['order_id'] < 0:  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `order_id` when calling `list_crossex_history_trades`, must be a value greater than or equal to `0`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -4092,6 +4112,8 @@ class CrossExApi(object):
             query_params.append(('from', local_var_params['_from']))  # noqa: E501
         if 'to' in local_var_params and local_var_params['to'] is not None:  # noqa: E501
             query_params.append(('to', local_var_params['to']))  # noqa: E501
+        if 'order_id' in local_var_params and local_var_params['order_id'] is not None:  # noqa: E501
+            query_params.append(('order_id', local_var_params['order_id']))  # noqa: E501
 
         header_params = {}
 

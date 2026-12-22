@@ -5,8 +5,8 @@ info:
     APIv4 provides operations related to spot, margin, and contract trading, including
     public interfaces for querying market data and authenticated private interfaces
     for implementing API-based automated trading.'
-  version: v4.106.184
-  x-betaNum: 1
+  version: v4.106.195
+  x-betaNum: 2
   title: Gate API
   contact:
     name: Gate API support
@@ -250,9 +250,7 @@ components:
 
             - `>=`: triggered when market price is greater than or equal to `price`
 
-            - `<=`: triggered when market price is less than or equal to `price`
-
-            '
+            - `<=`: triggered when market price is less than or equal to `price`'
           enum:
           - '>='
           - <=
@@ -309,9 +307,7 @@ components:
 
             - margin: margin trading
 
-            - unified: unified account
-
-            '
+            - unified: unified account'
           enum:
           - normal
           - margin
@@ -324,9 +320,7 @@ components:
 
             - gtc: GoodTillCancelled
 
-            - ioc: ImmediateOrCancelled, taker only
-
-            '
+            - ioc: ImmediateOrCancelled, taker only'
           enum:
           - gtc
           - ioc
@@ -1448,6 +1442,31 @@ components:
         tpsl_sl_bbo_type:
           type: string
           description: Stop loss BBO type
+    CreateFuturesOrder:
+      type: object
+      description: Futures order creation request body
+      allOf:
+      - $ref: '#/components/schemas/FuturesOrder'
+      - type: object
+        properties:
+          rpi_taker_access:
+            type: boolean
+            description: 'Whether to request RPI taker eligibility for this order
+              through Speed Bump.
+
+              Only orders with `tif=ioc` or `tif=fok` are supported; market orders
+              (`price=0`) must use `ioc`. A limit order defaults to `gtc` when `tif`
+              is omitted and cannot use true.
+
+              true: accept the platform wait to obtain RPI taker eligibility for this
+              order; false or omitted: preserve existing order behavior.
+
+              The platform sets the wait, initially 20 ms. This is not total request
+              latency and does not guarantee a fill.
+
+              Single orders only. See [RPI liquidity access (Speed Bump)](/apiv4/en/#rpi-taker-access).'
+            default: false
+            writeOnly: true
     FuturesOrderTimerange:
       type: object
       description: Futures order details
@@ -1919,6 +1938,23 @@ components:
           format: int64
           description: Position ID
           writeOnly: true
+        rpi_taker_access:
+          type: boolean
+          description: 'Whether to request RPI taker eligibility for this order through
+            Speed Bump.
+
+            Only BBO orders with `tif=ioc` or `tif=fok` are supported. Omitting `tif`
+            defaults to `gtc`, which cannot use true.
+
+            true: accept the platform wait to obtain RPI taker eligibility for this
+            order; false or omitted: preserve existing order behavior.
+
+            The platform sets the wait, initially 20 ms. This is not total request
+            latency and does not guarantee a fill.
+
+            Single orders only. See [RPI liquidity access (Speed Bump)](/apiv4/en/#rpi-taker-access).'
+          default: false
+          writeOnly: true
     BatchAmendOrderReq:
       type: object
       description: Modify contract order parameters
@@ -2095,7 +2131,7 @@ components:
                   description: Custom field
                 reduce_only:
                   type: boolean
-                  description: Reduce Position Only
+                  description: Reduce only
                 position_related:
                   type: boolean
                   description: Whether bound to position
@@ -2261,7 +2297,8 @@ components:
             buy, negative for sell. Cannot be 0
         price_limit:
           type: string
-          description: 最高追逐价，合法十进制字符串；未设置限价时请传 "0"
+          description: Maximum chase price as a valid decimal string. Pass "0" when
+            no price limit is set.
         offset_limit:
           type: string
           description: Maximum chasing distance from the best price, mutually exclusive
@@ -4836,14 +4873,15 @@ components:
           example: '2'
           type: string
         receive_type:
-          description: 'Name used for the remittance. Allowed values depend on the
-            user type:
+          description: 'Optional remittance designation. If provided, choose a value
+            for your account type:
 
-            Corporate users: YOU (remit in your company''s name), GATE (remit in Gate''s
-            name), RECIPIENT (remit in the recipient''s name);
+            Corporate accounts: `YOU` (remit in your company''s name), `GATE` (remit
+            in Gate''s name), `RECIPIENT` (remit in the recipient''s name), or `VA`
+            (remit via a virtual account).
 
-            Individual users: GATE (remit in Gate''s name), PERSON (remit in the user''s
-            own name).'
+            Individual accounts: `GATE` (remit in Gate''s name), `PERSON` (remit in
+            your own name), or `VA` (remit via a virtual account).'
           example: GATE
           type: string
           enum:
@@ -4851,6 +4889,7 @@ components:
           - GATE
           - RECIPIENT
           - PERSON
+          - VA
       required:
       - type
       - side
@@ -5275,6 +5314,28 @@ components:
       - code
       - message
       - data
+    OtcStableCoinOrderDetailResponse:
+      title: OtcStableCoinOrderDetailResponse
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 0 means success, 10010400 means an invalid parameter, and 71100008
+            means the order lookup failed
+        message:
+          type: string
+          description: Response message
+        data:
+          $ref: '#/components/schemas/OtcStableCoinOrderDetail'
+        timestamp:
+          type: integer
+          format: int64
+          description: Response timestamp (in seconds)
+      required:
+      - code
+      - message
+      - data
+      - timestamp
     OtcOrderDetailResponse:
       title: OtcOrderDetailResponse
       type: object
@@ -5614,6 +5675,97 @@ components:
       - url
       - fields
       - expires_in
+    OtcStableCoinOrderDetail:
+      title: OtcStableCoinOrderDetail
+      type: object
+      description: Online stablecoin order details with amounts and exchange rate
+        scaled by 10^8
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Order ID
+        uid:
+          type: integer
+          format: int64
+          description: User ID
+        trade_no:
+          type: string
+          description: Transaction reference number
+        source:
+          type: string
+          description: Order Origin
+        pay_coin:
+          type: string
+          description: Payment currency
+        get_coin:
+          type: string
+          description: Received currency
+        pay_amount:
+          type: string
+          description: Payment amount as a string scaled by 10^8
+        get_amount:
+          type: string
+          description: Receive amount as a string scaled by 10^8
+        actual_get_amount:
+          type: string
+          nullable: true
+          description: Actual amount delivered as a string scaled by 10^8. May be
+            null before delivery.
+        rate:
+          type: string
+          description: Exchange rate as a string scaled by 10^8. The rate is pay_amount
+            / get_amount.
+        status:
+          type: string
+          description: 'Order display status: PROCESSING (in progress), DONE (completed),
+            or FAILED (failed)'
+          enum:
+          - PROCESSING
+          - DONE
+          - FAILED
+        transfer_status:
+          type: string
+          nullable: true
+          description: Raw transfer status, such as DONE or TRANSFER_REFUND
+        client_order_id:
+          type: string
+          nullable: true
+          description: Conversion order ID
+        paid_time:
+          type: string
+          nullable: true
+          description: User payment time in YYYY-MM-DD HH:mm:ss format. May be null
+            before payment.
+        create_time:
+          type: string
+          description: Creation time in YYYY-MM-DD HH:mm:ss format
+        update_time:
+          type: string
+          nullable: true
+          description: Last update time in YYYY-MM-DD HH:mm:ss format. May be null.
+        order_type:
+          type: string
+          description: Order type. Always the string 1 for online orders.
+          enum:
+          - '1'
+        order_type_text:
+          type: string
+          description: Order type label. Always Online for online orders.
+          enum:
+          - Online
+      required:
+      - id
+      - trade_no
+      - pay_coin
+      - get_coin
+      - pay_amount
+      - get_amount
+      - rate
+      - status
+      - create_time
+      - order_type
+      - order_type_text
     OtcBankSupplementChecklistItem:
       type: object
       description: Supplementary document item
@@ -7154,7 +7306,7 @@ components:
       properties:
         symbol:
           type: string
-          title: 交易对
+          title: Currency pair
           description: 'Unique trading pair identifier in the format ExchangeType_BusinessType_Base_Counter.
 
             Stocks and ETFs use the market as ExchangeType (US/HK/KR/JP) and STOCK
@@ -7162,46 +7314,47 @@ components:
             or US_ETF_SPY_USDT.'
         exchange_type:
           type: string
-          title: 交易所
-          description: Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID
-            / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US /
-            HK / KR / JP)
+          title: Exchange
+          description: Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`,
+            `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs,
+            returns the listing market (`US`, `HK`, `KR`, or `JP`).
         business_type:
           type: string
-          title: 业务类型
+          title: Business Type
           description: 'Business type (SPOT: spot / FUTURE: futures / MARGIN: margin
             / STOCK: stocks / ETF: exchange-traded funds)'
         state:
           type: string
-          title: 可用状态
-          description: Status (`live` running / `suspend` paused).
+          title: Availability status
+          description: 'Trading status (`live`: active, `suspend`: suspended, `rebase`:
+            contract position adjustment has started)'
         min_size:
           type: string
-          title: 最小下单数量
+          title: Minimum order quantity
           description: Minimum order quantity
         min_notional:
           type: string
-          title: 最小下单价值
+          title: Minimum Order Value
           description: Minimum Order Value
         lot_size:
           type: string
-          title: 数量步长
+          title: Quantity Step
           description: Quantity Step
         tick_size:
           type: string
-          title: 价格步长
+          title: Price Step
           description: Price Step
         max_num_orders:
           type: string
-          title: 最大挂单数量
-          description: maximumopen orderamount
+          title: Maximum number of open orders
+          description: Maximum number of open orders
         max_market_size:
           type: string
-          title: 市价最大下单数量
+          title: Maximum Market Order Quantity
           description: Maximum Market Order Quantity
         max_limit_size:
           type: string
-          title: 限价最大下单数量
+          title: Maximum Limit Order Quantity
           description: Maximum order quantity for limit orders.
         contract_size:
           type: string
@@ -7209,25 +7362,25 @@ components:
           description: Contract multiplier (deprecated; quantity is used uniformly)
         liquidation_fee:
           type: string
-          title: 清算费率
+          title: Liquidation Fee Rate
           description: Liquidation Fee Rate
         delist_time:
           type: string
-          title: 下架时间
+          title: Delisting Time
           description: Millisecond timestamp; `0` means not delisted.
         support_rpi:
           type: string
-          title: 是否支持rpi下单
+          title: Whether RPI order placement is supported
           description: Whether RPI order placement is supported (true if supported;
             false otherwise)
         support_cross:
           type: string
-          title: 是否支持全仓下单
+          title: Whether cross-margin order placement is supported
           description: Whether cross-margin order placement is supported (true if
             supported; false otherwise)
         tag:
           type: string
-          title: 标签
+          title: Tag
           description: Tag information. Hyperliquid returns DEX information, stocks
             and ETFs return the security description, and other businesses return
             an empty string
@@ -7247,25 +7400,39 @@ components:
       - liquidation_fee
       - delist_time
       - tag
+    CrossexPositionRiskLimit:
+      type: object
+      properties:
+        symbol:
+          type: string
+          description: Position symbol
+        tiers:
+          type: array
+          description: Risk limit tiers for this position
+          items:
+            $ref: '#/components/schemas/CrossexPositionRiskLimitTier'
+      required:
+      - symbol
+      - tiers
     CrossexOrder:
       title: CrossexOrder
       type: object
       properties:
         user_id:
           type: string
-          title: 用户id
+          title: User ID
           description: User ID
         order_id:
           type: string
-          title: 订单号
+          title: Order ID
           description: Order ID
         text:
           type: string
-          title: 客户订单号
+          title: Client Order ID
           description: Client-defined order ID.
         state:
           type: string
-          title: 订单状态
+          title: Order status
           description: 'Order status:
 
             `NEW`: validated locally, pending submission to the exchange
@@ -7283,113 +7450,126 @@ components:
             `CANCELLED`: cancelled'
         symbol:
           type: string
-          title: 交易对
+          title: Currency pair
           description: 'Unique trading pair identifiers, e.g.
 
             `BINANCE_SPOT_BTC_USDT`, `BINANCE_FUTURE_BTC_USDT`.'
         side:
           type: string
-          title: 方向
+          title: Direction
           description: Side (`BUY` buy / `SELL` sell).
         type:
           type: string
-          title: 类型
+          title: Type
           description: Order type (`LIMIT` limit / `MARKET` market).
         attribute:
           type: string
-          title: '属性COMMON: 普通单 LIQ: 强平接管单 REDUCE: 强平减仓单 ADL:自动减仓'
-          description: Order attributes (`COMMON` normal / `LIQ` liquidation takeover
-            / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT`
-            delisting settlement).
+          title: Order attribute
+          description: 'Order attribute (`COMMON`: regular order, `LIQ`: liquidation
+            takeover order, `REDUCE`: position reduction during liquidation, `ADL`:
+            auto-deleveraging order, `SETTLEMENT`: delisting settlement order, `REBASE`:
+            system-generated rebase order).
+
+
+            When a contract rebase converts a position, the system creates one order
+            that closes the original position and one that opens the adjusted position.
+            Both orders have status `FILLED` and attribute `REBASE`.
+
+
+            If the venue''s rules only allow the original position to be closed, CrossEx
+            does not open a replacement position automatically. The closing order
+            has status `FILLED` and attribute `SETTLEMENT`.'
         exchange_type:
           type: string
-          title: 交易所
-          description: Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID
-            / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US /
-            HK / KR / JP)
+          title: Exchange
+          description: Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`,
+            `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs,
+            returns the listing market (`US`, `HK`, `KR`, or `JP`).
         business_type:
           type: string
-          title: 业务类型
+          title: Business Type
           description: 'Business type (SPOT: spot / FUTURE: futures / MARGIN: margin
             / CONVERT: flash swap / STOCK: stocks / ETF: exchange-traded funds)'
         qty:
           type: string
-          title: 基础货币数量
+          title: Base Currency Quantity
           description: Order quantity in the base currency.
         quote_qty:
           type: string
-          title: 报价币种数量
+          title: Quote Currency Quantity
           description: Order quantity in the quote currency.
         price:
           type: string
-          title: 价格
+          title: Price
           description: Order price. Stocks and ETFs use the listing market currency
             (USD/HKD/KRW/JPY)
         time_in_force:
           type: string
-          title: Time in force 策略
+          title: Time in force
           description: 'Time-in-force policy (default: GTC; allowed values: GTC, IOC,
             FOK, POC, and RPI)'
         executed_qty:
           type: string
-          title: 已成交数量
+          title: Filled quantity
           description: Filled base amount.
         executed_amount:
           type: string
-          title: 已成交金额
+          title: Filled Amount
           description: Filled amount in the quote currency. Stocks and ETFs use the
             listing market currency (USD/HKD/KRW/JPY)
         executed_avg_price:
           type: string
-          title: 已成交均价
+          title: Average Filled Price
           description: Average fill price. Stocks and ETFs use the listing market
             currency (USD/HKD/KRW/JPY)
         fee_coin:
           type: string
-          title: 手续费币种
+          title: Fee currency
           description: Fee currency
         fee:
           type: string
-          title: 手续费
+          title: Fee
           description: Fee amount.
         reduce_only:
           type: string
-          title: 只减仓
+          title: Reduce only
           description: Reduce-only order (`"true"` or `"false"`).
         leverage:
           type: string
-          title: 杠杆
+          title: Leverage
           description: Order leverage multiplier.
         reason:
           type: string
-          title: 原因
-          description: Failure reason description.
+          title: Reason
+          description: Reason for an order failure or cancellation. A system-generated
+            `REBASE` order uses this field for the position adjustment ratio, such
+            as `POSITION_REBASE_RATIO=10`.
         last_executed_qty:
           type: string
-          title: 最新已成交量
+          title: Latest Filled Quantity
           description: Base quantity of the latest fill.
         last_executed_price:
           type: string
-          title: 最新已成交价
+          title: Latest Filled Price
           description: Price of the latest fill. Stocks and ETFs use the listing market
             currency (USD/HKD/KRW/JPY)
         last_executed_amount:
           type: string
-          title: 最新已成交金额
+          title: Latest Filled Amount
           description: Amount of the latest fill. Stocks and ETFs use the listing
             market currency (USD/HKD/KRW/JPY)
         position_side:
           type: string
-          title: 仓位方向
+          title: Position Direction
           description: Position side (`NONE` one-way position / `LONG` long / `SHORT`
             short)
         create_time:
           type: string
-          title: 创建时间
+          title: Created time
           description: Created time
         update_time:
           type: string
-          title: 更新时间
+          title: Update time
           description: Update time
       required:
       - user_id
@@ -7531,14 +7711,14 @@ components:
           description: Transfer amount
         from:
           type: string
-          description: '`from` debit account (funds withdrawn from): `CROSSEX_BINANCE`,
-            `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`,
-            `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`'
+          description: 'Source account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
+            CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER,
+            CROSSEX_ASTER, CROSSEX, SPOT'
         to:
           type: string
-          description: '`to` receiving account (`CROSSEX_BINANCE`, `CROSSEX_OKX`,
-            `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`, `CROSSEX_HYPERLIQUID`,
-            `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`, `CROSSEX`, `SPOT`).'
+          description: 'Destination account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
+            CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER,
+            CROSSEX_ASTER, CROSSEX, SPOT'
         text:
           type: string
           description: User-defined ID
@@ -7557,37 +7737,37 @@ components:
             symbols (-, _) only
         symbol:
           type: string
-          description: 'Unique identifier Exchange_Business_Base_Counter
+          description: 'Unique symbol in `Exchange_Business_Base_Counter` format.
 
             Examples:
 
-            To place a spot order for ADA/USDT on BINANCE, use `BINANCE_SPOT_ADA_USDT`;
+            - Binance ADA/USDT spot: `BINANCE_SPOT_ADA_USDT`
 
-            To place a USDT-margined perpetual futures order for ADA/USDT on OKX,
-            use `OKX_FUTURE_ADA_USDT`;
+            - OKX ADA/USDT USDT-margined perpetual: `OKX_FUTURE_ADA_USDT`
 
-            To place a spot margin order for ADA/USDT on GATE, use `GATE_MARGIN_ADA_USDT`;
+            - Gate ADA/USDT spot margin: `GATE_MARGIN_ADA_USDT`
 
-            To place a spot order for ADA/USDT on BYBIT, use `BYBIT_SPOT_ADA_USDT`;
+            - Bybit ADA/USDT spot: `BYBIT_SPOT_ADA_USDT`
 
-            To place a futures order for ADA/USD on KRAKEN, use `KRAKEN_FUTURE_ADA_USD`;
+            - Kraken ADA/USD futures: `KRAKEN_FUTURE_ADA_USD`
 
-            To place a futures order for ADA/USDC on HYPERLIQUID, use `HYPERLIQUID_FUTURE_ADA_USDC`;
+            - Hyperliquid ADA/USDC futures: `HYPERLIQUID_FUTURE_ADA_USDC`
 
-            To place a futures order for ADA/USDC on DERIBIT, use `DERIBIT_FUTURE_ADA_USDC`;
+            - Deribit ADA/USDC futures: `DERIBIT_FUTURE_ADA_USDC`
 
-            To place a futures order for ADA/USDC on LIGHTER, use `LIGHTER_FUTURE_ADA_USDC`;
+            - Lighter ADA/USDC futures: `LIGHTER_FUTURE_ADA_USDC`
 
-            To trade US stock AAPL, use `US_STOCK_AAPL_USDT`;
+            - US stock AAPL: `US_STOCK_AAPL_USDT`
 
-            To trade Hong Kong stock 00700, use `HK_STOCK_00700_USDT`;
+            - Hong Kong stock 00700: `HK_STOCK_00700_USDT`
 
-            To trade US ETF SPY, use `US_ETF_SPY_USDT`;
+            - US ETF SPY: `US_ETF_SPY_USDT`
 
-            Spot, USDT-margined perpetual futures, spot margin, stock, and ETF orders
-            are supported. BYBIT/DERIBIT do not currently support spot margin orders.
-            KRAKEN, HYPERLIQUID, and LIGHTER do not currently support spot or margin
-            orders. Stocks and ETFs support only cross-exchange account mode'
+            CrossEx supports spot, USDT-margined perpetual futures, spot margin, stock,
+            and ETF orders. Bybit and Deribit do not currently support spot margin.
+            Kraken, Hyperliquid, Lighter, and Aster do not currently support spot
+            or spot margin. Stocks and ETFs are available only in cross-exchange account
+            mode.'
         side:
           type: string
           description: BUY, SELL
@@ -7603,20 +7783,22 @@ components:
           default: LIMIT
         time_in_force:
           type: string
-          description: 'Defaults to GTC. Supported values: `GTC`, `IOC`, `FOK`, `POC`,
-            `RPI`
+          description: 'Time-in-force policy. Defaults to `GTC`.
 
-            `GTC`: GoodTillCancelled
 
-            `IOC`: ImmediateOrCancelled
+            - `GTC`: Good Till Cancelled
 
-            `FOK`: FillOrKill
+            - `IOC`: Immediate Or Cancel
 
-            `POC`: PendingOrCancelled or PostOnly
+            - `FOK`: Fill Or Kill
 
-            `RPI`: RPI
+            - `POC`: Post Only (Pending or Cancelled)
 
-            Stocks and ETFs support only `GTC`'
+            - `RPI`: Retail Price Improvement
+
+
+            Stock and ETF orders support only `GTC`. Hyperliquid, Lighter, and Aster
+            futures do not support `FOK`.'
           enum:
           - GTC
           - IOC
@@ -7660,10 +7842,12 @@ components:
       properties:
         qty:
           type: string
-          description: modify amount
+          description: New quantity. Omit this field or send `"0"` to keep the current
+            quantity.
         price:
           type: string
-          description: modify price
+          description: New price. Omit this field or send `"0"` to keep the current
+            price.
     CrossexConvertQuoteRequest:
       type: object
       description: Flash Swap Quote Request Body
@@ -7719,10 +7903,10 @@ components:
           description: 'Account mode (CROSS_EXCHANGE/ISOLATED_EXCHANGE, default: CROSS_EXCHANGE)'
         exchange_type:
           type: string
-          description: Exchange (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN` /
-            `HYPERLIQUID` / `DERIBIT` / `LIGHTER` / `CROSSEX`). When account mode
-            is `ISOLATED_EXCHANGE`, the exchange must be specified to adjust futures
-            position mode.
+          description: Exchange whose futures position mode to change (`BINANCE`,
+            `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`,
+            `ASTER`, or `CROSSEX`). This field is required for a position-mode change
+            when the current account mode is `ISOLATED_EXCHANGE`.
     CrossexLeverageRequest:
       type: object
       description: Change Leverage Request Body (for futures/margin)
@@ -7761,13 +7945,14 @@ components:
           description: Hyperliquid futures trading pair
         margin:
           type: string
-          description: Margin adjustment amount. Positive values increase margin,
-            while negative values decrease margin. Values with more than two decimal
-            places are truncated to two decimal places
+          description: Isolated margin adjustment amount. A positive value adds margin,
+            and a negative value removes it. Values with more than two decimal places
+            are truncated toward zero. When adding margin, the USDT equivalent of
+            the added amount must be at most 80% of the account's available margin.
         position_side:
           type: string
-          description: Position side (NONE/LONG/SHORT). Defaults to NONE for one-way
-            positions if omitted
+          description: Position side. In one-way mode (`SINGLE`), omitting this field
+            uses `NONE`. In hedge mode (`DUAL`), specify `LONG` or `SHORT`.
           enum:
           - NONE
           - LONG
@@ -7917,6 +8102,11 @@ components:
               exchange_type:
                 type: string
                 description: Exchange
+              price:
+                type: string
+                description: Asset valuation price in USDT. Returns `"1"` for USDT.
+                  For other assets, returns the index price if available, or the latest
+                  price for the corresponding spot pair if no index price is available.
               balance:
                 type: string
                 description: Balance
@@ -7978,10 +8168,501 @@ components:
             default: CROSS_EXCHANGE)'
         exchange_type:
           type: string
-          description: Exchange targeted by the requested change (`BINANCE` / `OKX`
-            / `GATE` / `BYBIT` / `KRAKEN` / `HYPERLIQUID` / `DERIBIT` / `LIGHTER`
-            / `CROSSEX`). When account mode is `ISOLATED_EXCHANGE`, the exchange must
-            be specified to change futures position mode.
+          description: Exchange specified in the update request (`BINANCE`, `OKX`,
+            `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, `ASTER`,
+            or `CROSSEX`). The request must specify this exchange when changing the
+            futures position mode of an account in `ISOLATED_EXCHANGE` mode.
+    CrossexPredictionOrderRequest:
+      title: CrossexPredictionOrderRequest
+      type: object
+      properties:
+        symbol:
+          type: string
+          description: Market symbol returned by the prediction market trading rules
+            endpoint.
+        outcome:
+          type: string
+          description: Outcome. YES and NO correspond to yes_outcome and no_outcome
+            in the trading rules, respectively.
+          enum:
+          - 'YES'
+          - 'NO'
+        side:
+          type: string
+          description: Order side. BUY to buy or SELL to sell.
+          enum:
+          - BUY
+          - SELL
+        type:
+          type: string
+          description: Order type. LIMIT for a limit order or MARKET for a market
+            order.
+          enum:
+          - LIMIT
+          - MARKET
+          default: LIMIT
+        time_in_force:
+          type: string
+          description: Limit orders support GTC (good till canceled) and POC (post
+            only). Market orders support IOC (immediate or cancel) and FOK (fill or
+            kill).
+          enum:
+          - GTC
+          - POC
+          - IOC
+          - FOK
+        qty:
+          type: string
+          description: Number of shares. Required for limit orders and market sells.
+            Must be greater than 0, at most 1,000,000, and comply with min_size and
+            lot_size. Ignored for market buys.
+        quote_qty:
+          type: string
+          description: USDC amount required for market buys. Must not exceed 1,000,000
+            and must remain positive after truncation to one decimal place.
+        price:
+          type: string
+          description: Limit price per share. Required for limit orders. Must be greater
+            than 0, less than 1, and a multiple of tick_size. Ignored for market orders.
+        text:
+          type: string
+          description: Client order ID. Use only ASCII letters, digits, underscores,
+            and hyphens. Leave blank to use the system order ID.
+          maxLength: 64
+          pattern: ^[a-zA-Z0-9_-]*$
+      required:
+      - symbol
+      - outcome
+      - side
+      - time_in_force
+    CrossexPredictionSymbolInfo:
+      title: CrossexPredictionSymbolInfo
+      type: object
+      properties:
+        symbol:
+          type: string
+          description: Market symbol
+        exchange_type:
+          type: string
+          description: Exchange
+        market_id:
+          type: string
+          description: Market ID
+        title:
+          type: string
+          description: Event title
+        question:
+          type: string
+          description: Market question
+        slug:
+          type: string
+          description: Market slug
+        yes_outcome:
+          type: string
+          description: Outcome name for YES
+        no_outcome:
+          type: string
+          description: Outcome name for NO
+        yes_asset_id:
+          type: string
+          description: Asset ID for YES
+        no_asset_id:
+          type: string
+          description: Asset ID for NO
+        state:
+          type: string
+          description: Market Status
+        min_size:
+          type: string
+          description: Minimum order size in shares
+        min_notional:
+          type: string
+          description: Minimum order value in USDC
+        lot_size:
+          type: string
+          description: Quantity Step
+        tick_size:
+          type: string
+          description: Price Step
+        taker_rate:
+          type: string
+          description: Taker fee
+        maker_rate:
+          type: string
+          description: Maker rebate rate
+        fee_type:
+          type: string
+          description: Fee type
+        start_time:
+          type: integer
+          format: int64
+          description: Market start time in milliseconds
+        end_time:
+          type: integer
+          format: int64
+          description: Market end time in milliseconds
+    CrossexPredictionOrder:
+      title: CrossexPredictionOrder
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        order_id:
+          type: integer
+          format: int64
+          description: Order ID
+        text:
+          type: string
+          description: User-defined Order ID
+        symbol:
+          type: string
+          description: Market symbol
+        outcome:
+          type: string
+          description: Outcome (YES or NO)
+        side:
+          type: string
+          description: Order side (BUY or SELL)
+        type:
+          type: string
+          description: Order type (LIMIT or MARKET)
+        attribute:
+          type: string
+          description: Order attribute (COMMON for a regular order or PREDICTION_SETTLEMENT
+            for a settlement order)
+        qty:
+          type: string
+          description: Number of shares ordered
+        quote_qty:
+          type: string
+          description: Market buy amount
+        price:
+          type: string
+          description: Order price
+        executed_qty:
+          type: string
+          description: Total shares filled
+        executed_avg_price:
+          type: string
+          description: Average fill price
+        executed_amount:
+          type: string
+          description: Total value of fills
+        time_in_force:
+          type: string
+          description: Time in force
+        state:
+          type: string
+          description: Order status (NEW, OPEN, PARTIALLY_FILLED, FILLED, CANCELLED,
+            REJECT, or FAIL)
+        reason:
+          type: string
+          description: Reason for the order status
+        last_executed_qty:
+          type: string
+          description: Shares in the most recent fill
+        last_executed_price:
+          type: string
+          description: Price of the most recent fill
+        last_executed_amount:
+          type: string
+          description: Value of the most recent fill
+        fee:
+          type: string
+          description: Fee
+        fee_coin:
+          type: string
+          description: Fee currency
+        create_time:
+          type: integer
+          format: int64
+          description: Creation time in milliseconds
+        update_time:
+          type: integer
+          format: int64
+          description: Last update time in milliseconds
+    CrossexPredictionTransaction:
+      title: CrossexPredictionTransaction
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        transaction_id:
+          type: integer
+          format: int64
+          description: Trade ID
+        order_id:
+          type: integer
+          format: int64
+          description: Order ID
+        text:
+          type: string
+          description: User-defined Order ID
+        exchange_type:
+          type: string
+          description: Exchange
+        symbol:
+          type: string
+          description: Market symbol
+        outcome:
+          type: string
+          description: Outcome
+        side:
+          type: string
+          description: Buy/Sell Direction
+        qty:
+          type: string
+          description: Number of shares filled
+        price:
+          type: string
+          description: Fill Price
+        fee_coin:
+          type: string
+          description: Fee currency
+        fee:
+          type: string
+          description: Fee
+        fee_rate:
+          type: string
+          description: Fee Rate
+        match_role:
+          type: string
+          description: Liquidity role (MAKER or TAKER)
+        rpnl:
+          type: string
+          description: Realized PnL
+        create_time:
+          type: integer
+          format: int64
+          description: Trade time in milliseconds
+    CrossexPredictionPosition:
+      title: CrossexPredictionPosition
+      type: object
+      properties:
+        position_id:
+          type: integer
+          format: int64
+          description: Position ID
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        symbol:
+          type: string
+          description: Market symbol
+        outcome:
+          type: string
+          description: Outcome
+        asset_id:
+          type: string
+          description: Outcome asset ID
+        position_qty:
+          type: string
+          description: Number of shares held
+        position_value:
+          type: string
+          description: Position value
+        upnl:
+          type: string
+          description: Unrealized PNL
+        upnl_rate:
+          type: string
+          description: Unrealized PnL ratio
+        entry_price:
+          type: string
+          description: Average Opening Price
+        last_price:
+          type: string
+          description: Latest price
+        fee:
+          type: string
+          description: Fee
+        closed_pnl:
+          type: string
+          description: PnL on closed shares
+        closed_pnl_rate:
+          type: string
+          description: PnL ratio on closed shares
+        closed_avg_price:
+          type: string
+          description: Average Close Price
+        max_position_qty:
+          type: string
+          description: Maximum number of shares held
+        closed_qty:
+          type: string
+          description: Number of shares closed
+        closed_value:
+          type: string
+          description: Value of closed shares
+        create_time:
+          type: integer
+          format: int64
+          description: Creation time in milliseconds
+        update_time:
+          type: integer
+          format: int64
+          description: Last update time in milliseconds
+    CrossexPredictionPositionHistory:
+      title: CrossexPredictionPositionHistory
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        position_id:
+          type: integer
+          format: int64
+          description: Position ID
+        symbol:
+          type: string
+          description: Market symbol
+        outcome:
+          type: string
+          description: Outcome
+        closed_type:
+          type: string
+          description: Closure type (PARTIAL_CLOSED for a partial close or COMPLETE_CLOSED
+            for a full close)
+        closed_pnl:
+          type: string
+          description: PnL on closed shares
+        closed_pnl_rate:
+          type: string
+          description: PnL ratio on closed shares
+        open_avg_price:
+          type: string
+          description: Average Opening Price
+        closed_avg_price:
+          type: string
+          description: Average Close Price
+        max_position_qty:
+          type: string
+          description: Maximum number of shares held
+        closed_qty:
+          type: string
+          description: Number of shares closed in this transaction
+        fee:
+          type: string
+          description: Fee
+        create_time:
+          type: integer
+          format: int64
+          description: Creation time in milliseconds
+        update_time:
+          type: integer
+          format: int64
+          description: Last update time in milliseconds
+        closed_value:
+          type: string
+          description: Value of shares closed in this transaction
+    CrossexFundAccount:
+      title: CrossexFundAccount
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossexFundAsset'
+        create_time:
+          type: integer
+          format: int64
+          description: Creation time in milliseconds
+        update_time:
+          type: integer
+          format: int64
+          description: Last update time in milliseconds
+    CrossexFundAccountBook:
+      title: CrossexFundAccountBook
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        id:
+          type: string
+          description: Account entry ID
+        business_id:
+          type: string
+          description: Related business ID
+        coin:
+          type: string
+          description: Currency
+        symbol:
+          type: string
+          description: Market symbol
+        statement_type:
+          type: string
+          description: Transaction type
+        exchange_type:
+          type: string
+          description: Exchange
+        balance:
+          type: string
+          description: Balance after change
+        change:
+          type: string
+          description: Balance change
+        create_time:
+          type: integer
+          format: int64
+          description: Creation time in milliseconds
+    CrossexPositionRiskLimitTier:
+      type: object
+      properties:
+        min_risk_limit_value:
+          type: string
+          description: Lower bound on the position's notional value for this tier
+        max_risk_limit_value:
+          type: string
+          description: Upper bound on the position's notional value for this tier
+        quick_cal_amount:
+          type: string
+          description: Amount deducted when calculating maintenance margin for this
+            tier
+        leverage_max:
+          type: string
+          description: Maximum leverage for this tier
+        maintenance_rate:
+          type: string
+          description: Maintenance margin rate for this tier
+        tier:
+          type: string
+          description: Tier number
+      required:
+      - min_risk_limit_value
+      - max_risk_limit_value
+      - quick_cal_amount
+      - leverage_max
+      - maintenance_rate
+      - tier
+    CrossexFundAsset:
+      title: CrossexFundAsset
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+          description: User ID
+        coin:
+          type: string
+          description: Currency
+        available_balance:
+          type: string
+          description: Available Balance
+        balance:
+          type: string
+          description: Total balance
     AIHubDiscoverSuccessResponse:
       description: Get the response body when the strategy recommendation is successful.
       type: object
@@ -10125,7 +10806,7 @@ components:
           description: Response status code, 0 means success
         message:
           type: string
-          description: 响应消息，成功时为 "success"
+          description: Response message. Returns "success" on success.
         data:
           type: object
           description: Activity entry data
@@ -10172,7 +10853,7 @@ components:
           description: Response status code, 0 means success
         message:
           type: string
-          description: 响应消息，成功时为 "success"
+          description: Response message. Returns "success" on success.
         data:
           type: object
           description: Activity list data
@@ -10305,7 +10986,7 @@ components:
           description: Response status code, 0 means success
         message:
           type: string
-          description: 响应消息，成功时为 "success"
+          description: Response message. Returns "success" on success.
         data:
           type: object
           description: Activity type data
@@ -11708,9 +12389,7 @@ components:
 
             - REQUEST: Request in Progress
 
-            - REVIEW: Under Review
-
-            '
+            - REVIEW: Under Review'
           readOnly: true
         chain:
           type: string
@@ -11811,10 +12490,8 @@ components:
           readOnly: true
         withdraw_order_id:
           type: string
-          description: 'Client order id, up to 32 length and can only include 0-9,
+          description: Client order id, up to 32 length and can only include 0-9,
             A-Z, a-z, underscore(_), hyphen(-) or dot(.)
-
-            '
         timestamp:
           type: string
           description: Operation time
@@ -11824,7 +12501,7 @@ components:
           description: Token amount
         fee:
           type: string
-          description: fee
+          description: Fee
           readOnly: true
         currency:
           type: string
@@ -11877,9 +12554,7 @@ components:
 
             - REQUEST: Request in Progress
 
-            - REVIEW: Under Review
-
-            '
+            - REVIEW: Under Review'
           readOnly: true
         chain:
           type: string
@@ -12290,7 +12965,7 @@ components:
           description: User ID
         available:
           type: array
-          description: Margin account balances
+          description: Account balance information
           items:
             $ref: '#/components/schemas/MarginAccount'
     MarginAccount:
@@ -12320,10 +12995,10 @@ components:
           description: Current Maintenance Margin Rate of the account
         base:
           $ref: '#/components/schemas/MarginAccountCurrency'
-          description: 交易货币账户信息
+          description: Base currency account information
         quote:
           $ref: '#/components/schemas/MarginAccountCurrency'
-          description: 计价货币账户信息
+          description: Quote currency account information
     MarginAccountCurrency:
       description: Currency account information
       type: object
@@ -12518,7 +13193,7 @@ components:
         available:
           $ref: '#/components/schemas/SubCrossMarginAccount'
           type: object
-          description: 账户余额信息
+          description: Account balance information
     SubCrossMarginAccount:
       type: object
       properties:
@@ -12674,7 +13349,7 @@ components:
       properties:
         total:
           $ref: '#/components/schemas/AccountBalance'
-          description: 换算成目标币种的账户总额
+          description: Total account balance converted to the target currency
         details:
           type: object
           description: 'Total Balances of All Accounts
@@ -12707,7 +13382,7 @@ components:
             $ref: '#/components/schemas/AccountBalance'
     AccountBalance:
       type: object
-      description: Total balances calculated with specified currency unit
+      description: Total account balance converted to the target currency
       properties:
         amount:
           type: string
@@ -13577,7 +14252,7 @@ components:
         max_loss:
           $ref: '#/components/schemas/ProfitLossRange'
           type: object
-          description: 最大损失
+          description: Maximum loss
         mr1:
           type: string
           description: Stress testing
@@ -14071,6 +14746,28 @@ components:
         market_cap:
           type: string
           description: Market cap
+        tokenized_security_info:
+          type: object
+          title: tokenizedSecurityInfo
+          description: Tokenized security information
+          properties:
+            underlying:
+              type: string
+              description: Underlying stock symbol for the stock token
+            current_multiplier:
+              type: string
+              description: 'Latest split multiplier for the stock token. This field
+                applies only to stock tokens that have undergone a split.
+
+                For example, `current_multiplier = 2` for AAPLX means the underlying
+                stock underwent a 2-for-1 split. Two AAPLX tokens on Gate equal two
+                AAPL shares or one on-chain AAPLX token.'
+            isin:
+              type: string
+              description: ISIN of the underlying stock
+            token_isin:
+              type: string
+              description: ISIN of the stock token
         category:
           type: array
           items:
@@ -14449,8 +15146,7 @@ components:
             type encoding)
         code:
           type: string
-          description: Account change code, see [Asset Record Code] (Asset Record
-            Code)
+          description: Account change code. See [Account book codes](https://www.gate.com/docs/developers/apiv4/en/#accountbook-code).
         text:
           type: string
           description: Additional information
@@ -14839,9 +15535,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
         succeeded:
           type: boolean
           description: Request execution result
@@ -15162,9 +15856,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
         currency_pair:
           type: string
           description: Currency pair
@@ -15188,6 +15880,32 @@ components:
             `RESULT`: No liquidation information
 
             `FULL`: Full mode (default)'
+    CreateSpotOrder:
+      type: object
+      description: Single spot order request body
+      x-go-preserve-null: true
+      allOf:
+      - $ref: '#/components/schemas/Order'
+      - type: object
+        properties:
+          rpi_taker_access:
+            type: boolean
+            description: 'Whether to request RPI taker eligibility for this order
+              through Speed Bump.
+
+              Only orders with an effective `time_in_force` of `ioc` or `fok` are
+              supported. An omitted value defaults to `ioc` for market orders and
+              `gtc` for limit orders; the latter cannot use true.
+
+              true: accept the platform wait to obtain RPI taker eligibility for this
+              order; false or omitted: preserve existing order behavior.
+
+              The platform sets the wait, initially 20 ms. This is not total request
+              latency and does not guarantee a fill.
+
+              Single orders only. See [RPI liquidity access (Speed Bump)](/apiv4/en/#rpi-taker-access).'
+            default: false
+            writeOnly: true
     OrderCancel:
       type: object
       description: Spot order details
@@ -15462,9 +16180,7 @@ components:
 
             - ioc: time in force is `IOC`, finish immediately
 
-            - stp: cancelled because self trade prevention
-
-            '
+            - stp: cancelled because self trade prevention'
           enum:
           - open
           - filled
@@ -15984,6 +16700,11 @@ components:
           type: number
           format: double
           description: Trade time, with millisecond precision to 3 decimal places
+        create_time_us:
+          type: integer
+          format: int64
+          description: Trade time as a Unix timestamp in microseconds. Returned only
+            when the `timeUnit` request header is `microsecond`; otherwise omitted
         contract:
           type: string
           description: Futures contract
@@ -16559,9 +17280,7 @@ components:
 
             - liquidation: from liquidation
 
-            - insurance: from insurance
-
-            '
+            - insurance: from insurance'
         tkfr:
           type: string
           description: Taker fee
@@ -16637,6 +17356,12 @@ components:
           type: number
           format: double
           description: Fill Time
+        create_time_us:
+          type: integer
+          format: int64
+          description: Trade creation time, Unix timestamp in microseconds. Returned
+            only when the header is set to `microsecond`, the account uses Futures
+            3.0, and the query path supports microsecond timestamps
         contract:
           type: string
           description: Futures contract
@@ -16695,6 +17420,12 @@ components:
           type: number
           format: double
           description: Fill Time
+        create_time_us:
+          type: integer
+          format: int64
+          description: Trade creation time, Unix timestamp in microseconds. Returned
+            only when the header is set to `microsecond`, the account uses Futures
+            3.0, and the query path supports microsecond timestamps
         contract:
           type: string
           description: Futures contract
@@ -17958,7 +18689,7 @@ components:
                         description: Swap fee
                       fee:
                         type: string
-                        description: fee
+                        description: Fee
                 required:
                 - position_id
                 - symbol
@@ -18320,6 +19051,10 @@ components:
           description: Annual securities borrowing interest rate. An empty string
             indicates that no valid rate is currently available.
           example: '0.005'
+        isin:
+          type: string
+          description: International Securities Identification Number (ISIN)
+          example: US0378331005
     I18nTxt:
       type: object
       properties:
@@ -18590,6 +19325,10 @@ components:
           description: Annual securities borrowing interest rate. An empty string
             indicates that no valid rate is currently available.
           example: '0.005'
+        isin:
+          type: string
+          description: International Securities Identification Number (ISIN)
+          example: US0378331005
     OrderBook2:
       type: object
       properties:
@@ -19026,7 +19765,7 @@ components:
           example: '200.10'
         commission:
           type: string
-          description: fee
+          description: Fee
           example: '2.001'
         time_setup:
           type: integer
@@ -21995,9 +22734,7 @@ components:
 
             - liquidation: from liquidation
 
-            - insurance: from insurance
-
-            '
+            - insurance: from insurance'
         tkfr:
           type: string
           description: Taker fee
@@ -22178,10 +22915,8 @@ components:
           - redeem
         min_rate:
           type: string
-          description: 'Minimum interest rate. If set too high, lending may fail and
+          description: Minimum interest rate. If set too high, lending may fail and
             no interest will be earned. Required for lending operations.
-
-            '
     UniLend:
       type: object
       description: Loan record
@@ -22994,9 +23729,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
     PlaceDualInvestmentOrder:
       type: object
       properties:
@@ -23239,9 +23972,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
         hit_spot:
           type: integer
           description: Whether to use the spot account to fund a buy-low (put) subscription.
@@ -23496,7 +24227,7 @@ components:
                 description: Exchange rate
               fee:
                 type: string
-                description: fee
+                description: Fee
             required:
             - pid
             - coin
@@ -23550,7 +24281,7 @@ components:
                 description: Interest amount
               fee:
                 type: string
-                description: fee
+                description: Fee
               status:
                 type: integer
                 description: Status. 4 - success
@@ -24015,7 +24746,7 @@ components:
         side:
           type: integer
           format: int64
-          description: direction
+          description: Direction
         asset:
           type: string
           description: Currency
@@ -25545,9 +26276,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
     SpotPovOrder:
       type: object
       description: Spot POV order details
@@ -25651,9 +26380,7 @@ components:
 
             2. Excluding `t-`, length cannot exceed 28 bytes
 
-            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)
-
-            '
+            3. Can only contain numbers, letters, underscore(_), hyphen(-) or dot(.)'
     AccountsResponse:
       type: object
       description: Query Position Return
@@ -26043,8 +26770,14 @@ paths:
       tags:
       - withdrawal
       summary: Withdraw
-      description: If the recipient's on-chain address is also Gate, no transaction
-        fee will be charged
+      description: 'No withdrawal fee is charged if the destination on-chain address
+        is also on Gate.
+
+
+        **Note**: Gate does not issue separate announcements for changes to withdrawal
+        availability on individual networks. Before submitting a withdrawal, use [`GET
+        /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to confirm that withdrawals are enabled for the currency on the selected network.'
       operationId: withdraw
       requestBody:
         required: true
@@ -26149,8 +26882,15 @@ paths:
       - wallet
       security: []
       summary: Query chains supported for specified currency
-      description: API operations are not supported for tokens with low liquidity
+      description: 'API operations are not supported for tokens with low liquidity
         or extremely low value. Please use the Web or App interface to query and process.
+
+
+        **Note:** A currency can be enabled or disabled on a network, and deposit
+        and withdrawal availability can change. Gate does not issue separate announcements
+        for changes to the statuses returned by this endpoint. Before depositing or
+        withdrawing, use this endpoint to check the current status for the currency
+        on the selected network.'
       operationId: listCurrencyChains
       parameters:
       - name: currency
@@ -26183,6 +26923,10 @@ paths:
       tags:
       - wallet
       summary: Get a currency deposit address
+      description: '**Note**: Deposit availability can change even after you obtain
+        a deposit address. Gate does not issue separate announcements for these changes.
+        Before depositing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to confirm that deposits are enabled for the currency on the selected network.'
       operationId: getDepositAddress
       parameters:
       - name: currency
@@ -26215,7 +26959,13 @@ paths:
       tags:
       - wallet
       summary: Get withdrawal records
-      description: Record query time range cannot exceed 30 days
+      description: 'The query time range must not exceed 30 days.
+
+
+        The `status` field shows the processing status of that transaction. Use [`GET
+        /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to check current deposit or withdrawal availability for the currency on the
+        selected network.'
       operationId: listWithdrawals
       parameters:
       - name: currency
@@ -26319,7 +27069,13 @@ paths:
       tags:
       - wallet
       summary: Get deposit records
-      description: Record query time range cannot exceed 30 days
+      description: 'The query time range must not exceed 30 days.
+
+
+        The `status` field shows the processing status of that transaction. Use [`GET
+        /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to check current deposit or withdrawal availability for the currency on the
+        selected network.'
       operationId: listDeposits
       parameters:
       - name: currency
@@ -26650,8 +27406,15 @@ paths:
       tags:
       - wallet
       summary: Get currency withdrawal fees and limits, optionally filtered by currency.
-      description: API operations are not supported for tokens with low liquidity
+      description: 'API operations are not supported for tokens with low liquidity
         or extremely low value. Please use the Web or App interface to query and process.
+
+
+        Withdrawal availability on individual networks can change, and Gate does not
+        issue separate announcements for these changes. After checking fees and limits,
+        use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to confirm that withdrawals are enabled for the currency on the selected network
+        before submitting a withdrawal.'
       operationId: listWithdrawStatus
       parameters:
       - name: currency
@@ -29737,9 +30500,11 @@ paths:
       - spot
       security: []
       summary: Query all currency information
-      description: When a currency is associated with multiple blockchains, use `chains`
-        to view information about each chain, such as deposit and withdrawal status
-        and chain identifiers.
+      description: '`chains` lists the networks for the currency and the deposit and
+        withdrawal status on each network. Gate does not issue separate announcements
+        for changes to these network-level statuses. Before depositing or withdrawing,
+        use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to check current availability for the currency on the selected network.'
       operationId: listCurrencies
       responses:
         200:
@@ -29785,6 +30550,11 @@ paths:
       - spot
       security: []
       summary: Query single currency information
+      description: '`chains` lists the networks for the currency and the deposit and
+        withdrawal status on each network. Gate does not issue separate announcements
+        for changes to these network-level statuses. Before depositing or withdrawing,
+        use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains)
+        to check current availability for the currency on the selected network.'
       operationId: getCurrency
       parameters:
       - name: currency
@@ -30570,12 +31340,16 @@ paths:
       description: 'Batch order requirements:
 
 
-        1. Custom order field `text` must be specified
+        1. Set the custom order field `text` for every order.
 
-        2. Up to 4 currency pairs per request, with up to 10 orders per currency pair
+        2. Submit at most four currency pairs per request and ten orders per currency
+        pair.
 
-        3. Spot orders and margin orders cannot be mixed; all `account` fields in
-        the same request must be identical'
+        3. Use the same `account` for all orders in the request. Spot and margin orders
+        cannot be combined.
+
+
+        Batch order placement does not support `rpi_taker_access`.'
       operationId: createBatchOrders
       parameters:
       - name: x-gate-exptime
@@ -30921,48 +31695,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Order'
+              $ref: '#/components/schemas/CreateSpotOrder'
             example:
-              id: '1852454420'
-              text: t-abc123
-              amend_text: '-'
-              create_time: '1710488334'
-              update_time: '1710488334'
-              create_time_ms: 1710488334073
-              update_time_ms: 1710488334074
-              status: closed
               currency_pair: BTC_USDT
-              trade_quote: USDC
               type: limit
-              account: unified
+              account: spot
               side: buy
-              amount: '0.001'
-              price: '65000'
-              time_in_force: gtc
-              iceberg: '0'
-              left: '0'
-              filled_amount: '0.001'
-              fill_price: '63.4693'
-              filled_total: '63.4693'
-              avg_deal_price: '63469.3'
-              fee: '0.00000022'
-              fee_currency: BTC
-              point_fee: '0'
-              gt_fee: '0'
-              gt_maker_fee: '0'
-              gt_taker_fee: '0'
-              gt_discount: false
-              rebated_fee: '0'
-              rebated_fee_currency: USDT
-              finish_as: filled
-              slippage: '0.05'
-              stop_profit:
-                trigger_price: '67000'
-                order_price: '67000'
-              stop_loss:
-                trigger_price: '63000'
-                order_price: '63000'
-              use_earn: false
+              amount: '0.01'
+              price: '60000'
+              time_in_force: ioc
+              rpi_taker_access: true
       responses:
         201:
           description: Order created. The execution result depends on the time-in-force
@@ -31091,9 +31833,7 @@ paths:
 
           `open` - order is waiting to be filled
 
-          `finished` - order has been filled or cancelled
-
-          '
+          `finished` - order has been filled or cancelled'
         schema:
           type: string
         example: open
@@ -33256,9 +33996,7 @@ paths:
           and `limit` will be used to limit response items.
 
           If items between `from` and `to` are more than `limit`, only `limit` number
-          will be returned.
-
-          '
+          will be returned.'
         schema:
           type: integer
           format: int64
@@ -33271,6 +34009,23 @@ paths:
           type: integer
           format: int64
         example: 1546935600
+      - name: timeUnit
+        in: header
+        required: false
+        description: 'Set to `microsecond` to receive the `create_time_us` field in
+          trade responses when available. The field is omitted if the header is absent
+          or has another value. Personal trade endpoints return it only for Futures
+          3.0 accounts on query paths that support microsecond timestamps.
+
+
+          This header controls response timestamps only. Trade queries do not support
+          the `time_unit` query parameter. On trade endpoints that accept a time range,
+          send `from` and `to` as Unix seconds.'
+        schema:
+          type: string
+          enum:
+          - microsecond
+        example: microsecond
       responses:
         200:
           description: List retrieved successfully
@@ -33283,6 +34038,7 @@ paths:
               example:
               - id: 121234231
                 create_time: 1514764800
+                create_time_us: 1514764800123456
                 contract: BTC_USDT
                 size: '-100'
                 price: '100.123'
@@ -35574,38 +36330,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/FuturesOrder'
+              $ref: '#/components/schemas/CreateFuturesOrder'
             example:
-              id: 15675394
-              user: 100000
               contract: BTC_USDT
-              create_time: 1546569968.123456
-              update_time: 1546569970.456789
-              size: '6024'
-              iceberg: '0'
-              left: '6024'
+              size: '1'
               price: '3765'
-              fill_price: '0'
-              mkfr: '-0.00025'
-              tkfr: '0.00075'
-              tif: gtc
-              refu: 0
-              is_reduce_only: false
-              is_close: false
-              is_liq: false
-              text: t-my-custom-id
-              status: finished
-              finish_time: 1546569970.456789
-              finish_as: cancelled
-              stp_id: 0
-              stp_act: '-'
-              amend_text: '-'
-              order_value: '64112.2099000000005'
-              trade_value: '64112.2099000000005'
-              market_order_slip_ratio: '0.03'
-              pos_margin_mode: isolated
-              tpsl_tp_trigger_price: '3800'
-              tpsl_sl_trigger_price: '3700'
+              tif: ioc
+              rpi_taker_access: true
       responses:
         201:
           description: Order details
@@ -35860,6 +36591,15 @@ paths:
       tags:
       - futures
       summary: Query futures order list by time range
+      description: 'The optional `time_unit` query parameter sets the timestamp unit
+        for `from` and `to`. Use `s` for seconds, `ms` for milliseconds, or `us` for
+        microseconds. The default is Unix seconds. Other non-empty values cause a
+        parameter error.
+
+
+        Milliseconds and microseconds apply only on order query paths that support
+        them. For compatibility with all query paths, omit `time_unit` and send `from`
+        and `to` as Unix seconds.'
       operationId: getOrdersWithTimeRange
       parameters:
       - name: settle
@@ -35993,7 +36733,11 @@ paths:
       tags:
       - futures
       summary: Place batch futures orders
-      description: '- Up to 10 orders per request
+      description: '- This endpoint does not support `rpi_taker_access`. Omit it from
+        every order; a batch request does not obtain RPI taker eligibility through
+        this feature.
+
+        - Up to 10 orders per request
 
         - If any of the order''s parameters are missing or in the wrong format, all
         of them will not be executed, and a http status 400 error will be returned
@@ -36136,6 +36880,8 @@ paths:
 
         - Historical orders, by default, only data within the past 6 months is supported. '
       operationId: getFuturesOrder
+      x-group-parameters: false
+      parameters: []
       responses:
         200:
           description: Order details
@@ -36174,7 +36920,6 @@ paths:
                 pos_margin_mode: isolated
                 tpsl_tp_trigger_price: '3800'
                 tpsl_sl_trigger_price: '3700'
-      parameters: []
     delete:
       tags:
       - futures
@@ -36376,6 +37121,23 @@ paths:
         schema:
           type: string
         example: '12345'
+      - name: timeUnit
+        in: header
+        required: false
+        description: 'Set to `microsecond` to receive the `create_time_us` field in
+          trade responses when available. The field is omitted if the header is absent
+          or has another value. Personal trade endpoints return it only for Futures
+          3.0 accounts on query paths that support microsecond timestamps.
+
+
+          This header controls response timestamps only. Trade queries do not support
+          the `time_unit` query parameter. On trade endpoints that accept a time range,
+          send `from` and `to` as Unix seconds.'
+        schema:
+          type: string
+          enum:
+          - microsecond
+        example: microsecond
       responses:
         200:
           description: List retrieved successfully
@@ -36399,6 +37161,7 @@ paths:
               example:
               - id: 121234231
                 create_time: 1514764800.123
+                create_time_us: 1514764800123456
                 contract: BTC_USDT
                 order_id: '21893289839'
                 size: '100'
@@ -36486,6 +37249,23 @@ paths:
         schema:
           type: string
         example: maker
+      - name: timeUnit
+        in: header
+        required: false
+        description: 'Set to `microsecond` to receive the `create_time_us` field in
+          trade responses when available. The field is omitted if the header is absent
+          or has another value. Personal trade endpoints return it only for Futures
+          3.0 accounts on query paths that support microsecond timestamps.
+
+
+          This header controls response timestamps only. Trade queries do not support
+          the `time_unit` query parameter. On trade endpoints that accept a time range,
+          send `from` and `to` as Unix seconds.'
+        schema:
+          type: string
+          enum:
+          - microsecond
+        example: microsecond
       responses:
         200:
           description: List retrieved successfully
@@ -36509,6 +37289,7 @@ paths:
               example:
               - trade_id: '121234231'
                 create_time: 1514764800.123
+                create_time_us: 1514764800123456
                 contract: BTC_USDT
                 order_id: '21893289839'
                 size: '100'
@@ -36981,11 +37762,17 @@ paths:
                       type: string
                       description: Error description when cancellation fails, empty
                         if successful
+                    contract:
+                      type: string
+                      description: Futures contract identifier. Returned on successful
+                        cancellation. If cancellation fails, the field is empty or
+                        omitted.
               example:
               - user_id: 111
                 id: '123456'
                 succeeded: true
                 message: ''
+                contract: BTC_USDT
   /futures/{settle}/batch_amend_orders:
     parameters:
     - name: settle
@@ -37186,10 +37973,12 @@ paths:
             schema:
               $ref: '#/components/schemas/FuturesBBOOrder'
             example:
-              contract: PI_USDT
-              level: 8
-              direction: sell
+              contract: BTC_USDT
               size: 1
+              direction: buy
+              level: 1
+              tif: ioc
+              rpi_taker_access: true
       responses:
         201:
           description: Order details
@@ -37459,7 +38248,7 @@ paths:
                               description: Custom field
                             reduce_only:
                               type: boolean
-                              description: Reduce Position Only
+                              description: Reduce only
                             position_related:
                               type: boolean
                               description: Whether bound to position
@@ -37799,7 +38588,7 @@ paths:
                               description: Custom field
                             reduce_only:
                               type: boolean
-                              description: Reduce Position Only
+                              description: Reduce only
                             position_related:
                               type: boolean
                               description: Whether bound to position
@@ -40053,6 +40842,7 @@ paths:
                     short_mm: '0.5'
                     long_borrowing_rate: '0.03'
                     short_borrowing_rate: ''
+                    isin: US0378331005
                 timestamp: 1783411200000
         400:
           description: Request failed
@@ -40165,6 +40955,7 @@ paths:
                     short_mm: '0.5'
                     long_borrowing_rate: '0.03'
                     short_borrowing_rate: ''
+                    isin: US0378331005
                 timestamp: 1783411200000
         400:
           description: Request failed
@@ -40848,25 +41639,25 @@ paths:
       - name: type
         in: query
         required: false
-        description: '流水类型。
+        description: 'Transaction type.
 
-          - deposit: 资金转入，从现货账户转入到股票账户。
+          - deposit: funds transferred from the spot account to the stock account.
 
-          - withdraw: 资金转出，从股票账户转出到现货账户。
+          - withdraw: funds transferred from the stock account to the spot account.
 
-          - fee: 交易手续费。
+          - fee: trading fee.
 
-          - dividend: 分红派息。
+          - dividend: dividend payment.
 
-          - sell: 卖出股票入账。
+          - sell: stock sale credit.
 
-          - buy: 买入股票出账。
+          - buy: stock purchase debit.
 
-          - award: 空投奖励。
+          - award: airdrop reward.
 
-          - stock_transfer_in: 股票转入。
+          - stock_transfer_in: stock transfer in.
 
-          - stock_transfer_out: 股票转出。'
+          - stock_transfer_out: stock transfer out.'
         schema:
           type: string
           enum:
@@ -42429,9 +43220,7 @@ paths:
           and `limit` will be used to limit response items.
 
           If items between `from` and `to` are more than `limit`, only `limit` number
-          will be returned.
-
-          '
+          will be returned.'
         schema:
           type: integer
           format: int64
@@ -46101,31 +46890,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -46136,11 +46901,11 @@ paths:
                   properties:
                     time:
                       type: integer
-                      title: 时间戳
+                      title: Timestamp
                       format: int64
                     value:
                       type: string
-                      title: 百分比年化利率
+                      title: Annualized interest rate (%)
               example:
               - time: 1719705600
                 value: '0.01'
@@ -46154,31 +46919,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -46189,10 +46930,10 @@ paths:
                   properties:
                     currency:
                       type: string
-                      title: 币种名称
+                      title: Currency name
                     est_rate:
                       type: string
-                      title: 预估年化利率
+                      title: Estimated annualized interest rate
                       description: 'Estimated Annualized Rate, e.g., `est_rate`: `0.8014`
                         represents an annualized rate of 80.14%'
               example:
@@ -50701,6 +51442,64 @@ paths:
                     create_time: '2025-09-09 10:00:00'
           headers: {}
       x-group-parameters: true
+  /otc/stable_coin/order/detail:
+    get:
+      summary: Stablecoin order details
+      operationId: getStableCoinOrderDetail
+      deprecated: false
+      description: 'Use the `data.lists[].id` returned by the stablecoin order list
+        as `order_id` to retrieve one online stablecoin order. Only online orders
+        are supported.
+
+        `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are strings scaled
+        by 10^8. Divide each detail value by 10^8 to recover its actual value. The
+        order list returns display values.
+
+        `status` is the order display status. `PROCESSING` means in progress, `DONE`
+        means completed, and `FAILED` means failed. `transfer_status` retains the
+        raw transfer status.'
+      tags:
+      - OTC
+      parameters:
+      - name: order_id
+        in: query
+        description: Online stablecoin order ID from the order list field data.lists[].id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 1
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcStableCoinOrderDetailResponse'
+              example:
+                code: 0
+                message: success
+                data:
+                  id: 1
+                  uid: 123456
+                  trade_no: '20261202000000000001'
+                  source: global
+                  pay_coin: USDT
+                  get_coin: USDC
+                  pay_amount: '100000000000'
+                  get_amount: '99900000000'
+                  actual_get_amount: '99900000000'
+                  rate: '100100100'
+                  status: DONE
+                  transfer_status: DONE
+                  client_order_id: example-convert-order-1
+                  paid_time: '2026-12-02 08:00:01'
+                  create_time: '2026-12-02 08:00:00'
+                  update_time: '2026-12-02 08:00:02'
+                  order_type: '1'
+                  order_type_text: Online
+                timestamp: 1796198402
   /otc/order/detail:
     get:
       summary: Fiat order details
@@ -50768,31 +51567,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -50854,31 +51629,7 @@ paths:
               $ref: '#/components/schemas/GetCounterpartyUserInfoRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -50925,31 +51676,7 @@ paths:
               $ref: '#/components/schemas/GetMyselfPaymentRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51011,31 +51738,7 @@ paths:
               $ref: '#/components/schemas/SetMerchantWorkHoursRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51065,31 +51768,7 @@ paths:
               $ref: '#/components/schemas/GetPendingTransactionListRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51147,31 +51826,7 @@ paths:
               $ref: '#/components/schemas/GetCompletedTransactionListRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51231,31 +51886,7 @@ paths:
               $ref: '#/components/schemas/GetTransactionDetailsRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51334,31 +51965,7 @@ paths:
               $ref: '#/components/schemas/ConfirmPayment'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51387,31 +51994,7 @@ paths:
               $ref: '#/components/schemas/ConfirmReceipt'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51440,31 +52023,7 @@ paths:
               $ref: '#/components/schemas/CancelOrder'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51496,31 +52055,7 @@ paths:
               $ref: '#/components/schemas/PlaceBizPushOrder'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51549,31 +52084,7 @@ paths:
               $ref: '#/components/schemas/AdsUpdateStatus'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51603,31 +52114,7 @@ paths:
               $ref: '#/components/schemas/AdsDetailRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51697,31 +52184,7 @@ paths:
               $ref: '#/components/schemas/MyAdsListRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51779,31 +52242,7 @@ paths:
       summary: Get Advertisement List
       operationId: p2pMerchantBooksAdsList
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       tags:
       - p2p
       parameters: []
@@ -51815,31 +52254,7 @@ paths:
               $ref: '#/components/schemas/AdsListRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -51925,31 +52340,7 @@ paths:
               $ref: '#/components/schemas/GetChatsListRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52063,31 +52454,7 @@ paths:
               $ref: '#/components/schemas/SendChatMessageRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52124,31 +52491,7 @@ paths:
               $ref: '#/components/schemas/UploadChatFile'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52185,31 +52528,7 @@ paths:
               $ref: '#/components/schemas/PreUploadChatFileRequest'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52238,10 +52557,20 @@ paths:
       operationId: listCrossexRuleSymbols
       summary: Query symbol information
       deprecated: false
-      description: 'List trading pair information.
+      description: 'Query trading symbols and their rules.
 
-        Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`,
-        for example `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, or `US_ETF_SPY_USDT`.'
+
+        Stock and ETF symbols use `{market}_{business_type}_{security_code}_USDT`.
+        Examples include `US_STOCK_AAPL_USDT`, `HK_STOCK_00700_USDT`, and `US_ETF_SPY_USDT`.
+
+
+        Aster futures symbols use `ASTER_FUTURE_{Base}_{Counter}`.
+
+
+        Hyperliquid HIP-3 (builder-deployed perpetual) symbols can include a DEX prefix.
+        For example, the `xyz:` prefix is part of `HYPERLIQUID_FUTURE_xyz:XYZ100_USDC`.
+        Use the full `symbol` returned by this endpoint for order placement, queries,
+        and subscriptions.'
       tags:
       - CrossEx
       parameters:
@@ -52257,31 +52586,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52423,31 +52728,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52526,31 +52807,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52563,11 +52820,12 @@ paths:
                       type: string
                       description: Currency
                     min_trans_amount:
-                      type: number
-                      description: Minimum transfer amount (estimated fee included)
+                      type: string
+                      description: Minimum transfer amount, including the estimated
+                        fee, as a decimal string
                     est_fee:
-                      type: number
-                      description: Estimated Fee
+                      type: string
+                      description: Estimated fee as a decimal string
                     precision:
                       type: integer
                       description: Precision
@@ -52580,6 +52838,12 @@ paths:
                   - precision
                   - est_fee
                   - min_trans_amount
+              example:
+              - coin: USDT
+                min_trans_amount: '10.1'
+                est_fee: '0.1'
+                precision: 6
+                is_disabled: 0
           headers: {}
       security: []
       x-group-parameters: true
@@ -52588,23 +52852,29 @@ paths:
       operationId: createCrossexTransfer
       summary: Fund Transfer
       deprecated: false
-      description: "Rate limit: 10 requests per 10 seconds\n- In cross-exchange mode,\
-        \ when transferring USDT, either `from` or `to` must be `SPOT`, and the other\
-        \ side must be `CROSSEX`.\n  If `CROSSEX_${exchange_type}` (e.g. `CROSSEX_GATE`)\
-        \ is provided, it will be automatically treated as `CROSSEX`.\n- In isolated\
-        \ exchange mode, when transferring USDT, either `from` or `to` must be `CROSSEX_${exchange_type}`,\
-        \ and the other side must be `SPOT` or `CROSSEX_${exchange_type}`.\n  If `CROSSEX`\
-        \ is provided, it will be automatically treated as `CROSSEX_GATE`.\n- When\
-        \ transferring non-USDT assets to or from CrossEx, neither `from` nor `to`\
-        \ can be `CROSSEX`; `CROSSEX_${exchange_type}` must be explicitly specified.\n\
-        - When transferring non-USDT assets, transfers between `CROSSEX_{exchange_type}`\
-        \ accounts are supported, for example: from = `CROSSEX_BINANCE`, to = `CROSSEX_GATE`\n\
-        - When either side of the transfer is `CROSSEX_KRAKEN`, only USDT is supported\
-        \ for now.\n- When either side of the transfer is `CROSSEX_DERIBIT`, only\
-        \ USDC is currently supported.\n- When either side of the transfer is `CROSSEX_HYPERLIQUID`,\
-        \ the other side must be `SPOT`, and only USDC is supported.\n- When either\
-        \ side of the transfer is `CROSSEX_LIGHTER`, the other side must be `SPOT`,\
-        \ and only USDC is supported."
+      description: 'Rate limit: 10 requests per 10 seconds.
+
+
+        - USDT in cross-exchange account mode (`CROSS_EXCHANGE`): one of `from` or
+        `to` must be `SPOT`, and the other must be `CROSSEX`. The API treats a venue-specific
+        account such as `CROSSEX_GATE` as `CROSSEX` in this mode.
+
+        - USDT in exchange-specific account mode (`ISOLATED_EXCHANGE`): specify `CROSSEX_${exchange_type}`
+        on one side and `SPOT` or a `CROSSEX_${exchange_type}` account on the other.
+        If you specify `CROSSEX`, the API treats it as `CROSSEX_GATE`.
+
+        - Currencies other than USDT: specify a venue-specific account (`CROSSEX_${exchange_type}`)
+        for any CrossEx side. Transfers can also be made between venue-specific accounts,
+        for example from `CROSSEX_BINANCE` to `CROSSEX_GATE`.
+
+        - If either account is `CROSSEX_KRAKEN`, only USDT is supported.
+
+        - If either account is `CROSSEX_DERIBIT`, only USDC is supported.
+
+        - For `CROSSEX_HYPERLIQUID` or `CROSSEX_LIGHTER`, only USDC transfers to or
+        from `SPOT` are supported.
+
+        - For `CROSSEX_ASTER`, only USDT transfers to or from `SPOT` are supported.'
       tags:
       - CrossEx
       parameters: []
@@ -52637,31 +52907,7 @@ paths:
                 summary: Transfer ETH
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52674,7 +52920,7 @@ paths:
       operationId: listCrossexTransfers
       summary: Query Fund Transfer History
       deprecated: false
-      description: 'Rate Limit: 200 requests per 10 seconds'
+      description: 'Rate limit: 1,200 requests per 60 seconds.'
       tags:
       - CrossEx
       parameters:
@@ -52685,6 +52931,16 @@ paths:
         example: USDT, BTC, ETH
         schema:
           type: string
+      - name: status
+        in: query
+        description: Filter by transfer status
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - SUCCESS
+          - FAIL
       - name: order_id
         in: query
         description: Supports querying by the order ID returned when creating an order
@@ -52724,31 +52980,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -52765,16 +52997,15 @@ paths:
                       description: Client Custom ID
                     from_account_type:
                       type: string
-                      description: Source account for this operation (`from`) (`CROSSEX_BINANCE`,
-                        `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`,
-                        `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`,
-                        `CROSSEX`, `SPOT`).
+                      description: Source account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
+                        CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT,
+                        CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)
                     to_account_type:
                       type: string
-                      description: Destination account for this operation (`to`) (`CROSSEX_BINANCE`,
-                        `CROSSEX_OKX`, `CROSSEX_GATE`, `CROSSEX_BYBIT`, `CROSSEX_KRAKEN`,
-                        `CROSSEX_HYPERLIQUID`, `CROSSEX_DERIBIT`, `CROSSEX_LIGHTER`,
-                        `CROSSEX`, `SPOT`).
+                      description: Destination account (CROSSEX_BINANCE, CROSSEX_OKX,
+                        CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID,
+                        CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX,
+                        SPOT)
                     coin:
                       type: string
                       description: Currency
@@ -52844,15 +53075,32 @@ paths:
       operationId: createCrossexOrder
       summary: Create order
       deprecated: false
-      description: 'Rate limit: 100 requests per 10 seconds; each user may have up
-        to 1,000 open orders.
+      description: 'Rate limit: 100 requests per 10 seconds. Each user can have at
+        most 1,000 open orders.
 
-        Stocks and ETFs have an additional per-user limit of one request per second
-        and support only cross-exchange account mode and GTC. Stock and ETF orders
-        must use qty; quote_qty is not supported.
 
-        Stock and ETF order prices use the listing market currency: USD for US markets,
-        HKD for Hong Kong, KRW for South Korea, and JPY for Japan.'
+        Stock and ETF orders have an additional per-user limit of one request per
+        second. Use cross-exchange account mode (`CROSS_EXCHANGE`), `GTC`, and `qty`.
+        These orders do not support `quote_qty`. Prices use the listing market''s
+        quote currency (`USD` for US, `HKD` for Hong Kong, `KRW` for South Korea,
+        and `JPY` for Japan).
+
+
+        For a stock or ETF buy order, CrossEx uses the order price and the current
+        market exchange rate to calculate how much USDT to reserve for the purchase.
+        The API returns `COMMON_FAIL_ORDER_ERROR` if the exchange rate is unavailable
+        or if a market buy lacks the latest price it needs.
+
+
+        A stock or ETF order in exchange-specific account mode returns `SECURITY_ORDER_NOT_SUPPORT`.
+        A stock or ETF order with a time-in-force other than `GTC` returns `SECURITY_ORDER_ONLY_SUPPORT_GTC`.
+
+
+        Hyperliquid, Lighter, and Aster futures do not support `FOK`.
+
+
+        Once a futures contract begins its position adjustment (rebase), order placement
+        returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.'
       tags:
       - CrossEx
       parameters: []
@@ -52923,31 +53171,7 @@ paths:
                 summary: Hong Kong stock limit buy order (price in HKD)
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53016,31 +53240,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53053,7 +53253,16 @@ paths:
       operationId: updateCrossexOrder
       summary: Modify Order
       deprecated: false
-      description: 'Rate Limit: 100 requests per 10 seconds'
+      description: 'Rate limit: 100 requests per 10 seconds.
+
+
+        You can amend the quantity, the price, or both. Provide at least one new positive
+        value. Omit `qty` or `price`, or send `"0"` for that field, to keep its current
+        value.
+
+
+        Once the contract begins its position adjustment (rebase), this endpoint returns
+        HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.'
       tags:
       - CrossEx
       parameters:
@@ -53073,31 +53282,7 @@ paths:
               price: '0.65'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53126,31 +53311,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53215,31 +53376,7 @@ paths:
               from_amount: '0.00008'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53271,31 +53408,7 @@ paths:
               quote_id: '232321331'
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53325,31 +53438,7 @@ paths:
               position_mode: SINGLE
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53375,40 +53464,17 @@ paths:
       parameters:
       - name: exchange_type
         in: query
-        description: Trading venue identifier. Omit in cross-exchange mode; required
-          in isolated-per-venue mode (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN`
-          / `HYPERLIQUID` / `DERIBIT` / `LIGHTER`).
+        description: Trading venue identifier. Omit this parameter in cross-exchange
+          account mode (`CROSS_EXCHANGE`). In exchange-specific account mode (`ISOLATED_EXCHANGE`),
+          specify one of `BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`,
+          `DERIBIT`, `LIGHTER`, or `ASTER`.
         required: false
-        example: BINANCE,OKX,GATE,BYBIT,KRAKEN,HYPERLIQUID,DERIBIT,LIGHTER
+        example: ASTER
         schema:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53431,6 +53497,7 @@ paths:
                 - user_id: '123456789'
                   coin: USDT
                   exchange_type: BINANCE
+                  price: '1'
                   balance: '1000'
                   upnl: '200'
                   equity: '1200'
@@ -53447,7 +53514,11 @@ paths:
       operationId: updateCrossexPositionsLeverage
       summary: Modify Contract Trading Pair Leverage Multiplier
       deprecated: false
-      description: 'Rate Limit: 100 requests per 10 seconds'
+      description: 'Rate limit: 100 requests per 10 seconds.
+
+
+        Once the contract begins its position adjustment (rebase), a request to change
+        leverage returns HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.'
       tags:
       - CrossEx
       parameters: []
@@ -53461,31 +53532,7 @@ paths:
               leverage: '1'
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53511,31 +53558,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53569,31 +53592,7 @@ paths:
               leverage: '1'
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53616,31 +53615,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53660,28 +53635,18 @@ paths:
       operationId: closeCrossexPosition
       summary: Close a position in full.
       deprecated: false
-      description: 'Rate limit: 100 requests per day. Automatic position-closing rules.
-        FUTURE and MARGIN positions are supported.
+      description: 'Rate limit: 100 requests per day. This endpoint fully closes small
+        futures (`FUTURE`) or margin (`MARGIN`) positions.
 
 
-        Before using this endpoint, ensure that the following prerequisite is met:
-
-        - There are no open orders for the symbol in the current account.
-
-        - Once the prerequisite is met, the system checks whether the position meets
-        either of the following conditions:
-
-        - Less than the minimum notional amount (minNotional)
-
-        - Less than the minimum order size (minSize)
+        The account must have no open orders for the `symbol`. If the position''s
+        notional value is below `minNotional` or its size is below `minSize`, the
+        system submits an order to close the entire position immediately. This handles
+        positions that are too small to close through a regular order on the venue.
 
 
-        When either condition is met, the system automatically creates a closing order
-        and immediately closes the entire position.
-
-        This endpoint prevents positions that are too small to be submitted to an
-        exchange from becoming stranded and ensures that small positions can be closed
-        when they fall below the threshold.'
+        Once the contract begins its position adjustment (rebase), this endpoint returns
+        HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.'
       tags:
       - CrossEx
       parameters: []
@@ -53695,31 +53660,7 @@ paths:
               position_side: LONG
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53749,31 +53690,7 @@ paths:
               margin_mode: ISOLATED
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53799,31 +53716,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53837,9 +53730,12 @@ paths:
       operationId: updateCrossexPositionsMargin
       summary: Increase or decrease isolated margin
       deprecated: false
-      description: 'Rate limit: 100 requests per 10 seconds. Only Hyperliquid isolated
-        futures positions are supported. Positive values increase margin, while negative
-        values decrease margin'
+      description: 'Rate limit: 100 requests per 10 seconds. This endpoint adjusts
+        isolated margin on Hyperliquid futures positions only.
+
+
+        Once the contract begins its position adjustment (rebase), this endpoint returns
+        HTTP `422` with `label` set to `TRADE_REBASE_TASK_STARTED`.'
       tags:
       - CrossEx
       parameters: []
@@ -53863,31 +53759,7 @@ paths:
                 summary: Increase isolated margin for a long position in hedge mode
       responses:
         '202':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53922,31 +53794,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -53998,31 +53846,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54054,6 +53878,21 @@ paths:
                       description: Futures RPI order maker fee rate
                     special_fee_list:
                       type: array
+                      description: 'Special fee rates by trading pair.
+
+                        - Binance TradFi futures use a zero maker fee rate and half
+                        the user''s futures taker fee rate.
+
+                        - Bybit TradFi futures use a zero maker fee rate. The taker
+                        fee rate is the user''s futures taker fee rate multiplied
+                        by the configured factor.
+
+                        - Gate TradFi futures use the applicable VIP tier and fee
+                        configuration. Market-maker fee settings affect when the maker
+                        fee rate applies.
+
+                        - An entry may include `rpi_fee_rate` when the user is eligible
+                        for RPI and the trading pair supports it.'
                       items:
                         title: CrossexSpecialFee
                         type: object
@@ -54153,7 +53992,12 @@ paths:
       operationId: listCrossexPositions
       summary: Query Contract Positions
       deprecated: false
-      description: 'Rate Limit: 200 requests per 10 seconds'
+      description: 'Rate limit: 200 requests per 10 seconds.
+
+
+        While the contract''s position adjustment (rebase) is in progress, recalculation
+        of mark price, position value, and unrealized PnL is paused. The response
+        may still show the last calculated values.'
       tags:
       - CrossEx
       parameters:
@@ -54168,36 +54012,12 @@ paths:
         in: query
         description: Exchange
         required: false
-        example: BINANCE,OKX,GATE,BYBIT,KRAKEN,HYPERLIQUID,DERIBIT,LIGHTER
+        example: ASTER
         schema:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54283,6 +54103,14 @@ paths:
                     closed_pnl:
                       type: string
                       description: Realized PnL
+                    risk_limits:
+                      type: array
+                      description: Position-specific risk limits. An empty array indicates
+                        that no position-specific tiers apply. When tiers apply, the
+                        array contains one object with the position's `symbol` and
+                        its `tiers`.
+                      items:
+                        $ref: '#/components/schemas/CrossexPositionRiskLimit'
               example:
               - user_id: '10001004'
                 position_id: '20062926505289216'
@@ -54308,6 +54136,15 @@ paths:
                 create_time: '1750682334273'
                 update_time: '1750730699867'
                 closed_pnl: '12'
+                risk_limits:
+                - symbol: OKX_FUTURE_ADA_USDT
+                  tiers:
+                  - min_risk_limit_value: '0'
+                    max_risk_limit_value: '50000'
+                    quick_cal_amount: '0'
+                    leverage_max: '18'
+                    maintenance_rate: '0.01'
+                    tier: '1'
           headers: {}
       x-group-parameters: true
   /crossex/security_positions:
@@ -54340,31 +54177,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54443,31 +54256,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54603,31 +54392,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54702,31 +54467,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54805,39 +54546,32 @@ paths:
           type: integer
       - name: attributes
         in: query
-        description: Order attributes (`COMMON` normal / `LIQ` liquidation takeover
-          / `REDUCE` liquidation reduction / `ADL` auto-deleverage / `SETTLEMENT`
-          delisting settlement). Multiple values, comma-separated.
+        description: Filter by order attribute. Separate multiple values with commas.
+          Supported values are `COMMON` (regular order), `LIQ` (liquidation takeover
+          order), `REDUCE` (position reduction during liquidation), `ADL` (auto-deleveraging
+          order), `SETTLEMENT` (delisting settlement order), and `REBASE` (system-generated
+          rebase order).
+        required: false
+        schema:
+          type: string
+      - name: order_id
+        in: query
+        description: Filter by exact platform order ID. If `text` is also provided,
+          records must match both filters.
+        required: false
+        schema:
+          type: integer
+          format: int64
+          x-is-bigint: true
+      - name: text
+        in: query
+        description: Filter by an exact match on the client order ID (`text`).
         required: false
         schema:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -54916,31 +54650,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55079,31 +54789,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55238,31 +54924,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55355,7 +55017,16 @@ paths:
       operationId: listCrossexHistoryTrades
       summary: Query filled history
       deprecated: false
-      description: 'Rate Limit: 200 requests per 10 seconds'
+      description: 'Rate limit: 200 requests per 10 seconds.
+
+
+        For stock and ETF fills, `price` is in the listing market''s quote currency.
+        Calculate the trade value in USDT before fees as `qty × price × fx_rate`.
+        The response reports the fee amount in `fee` and the fee currency in `fee_coin`.
+
+
+        Trade history also includes system-generated fills from futures position adjustments
+        (rebase). Use `order_id` to retrieve fills for a specific order.'
       tags:
       - CrossEx
       parameters:
@@ -55389,33 +55060,18 @@ paths:
         required: false
         schema:
           type: integer
+      - name: order_id
+        in: query
+        description: Return fills for the specified platform order ID.
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+          x-is-bigint: true
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55441,10 +55097,12 @@ paths:
                       description: Currency pair
                     exchange_type:
                       type: string
-                      description: Exchange
+                      description: Trading venue. For a stock or ETF fill, returns
+                        the listing market (`US`, `HK`, `KR`, or `JP`).
                     business_type:
                       type: string
-                      description: Business Type
+                      description: Business type. The value is `STOCK` for a stock
+                        or `ETF` for an ETF.
                     side:
                       type: string
                       description: Buy/Sell Direction
@@ -55455,9 +55113,15 @@ paths:
                       type: string
                       description: Fill price. Stocks and ETFs use the listing market
                         currency (USD/HKD/KRW/JPY)
+                    fx_rate:
+                      type: string
+                      description: Settlement exchange rate used for this stock or
+                        ETF fill, as a decimal string. The value is the amount of
+                        USDT per unit of the listing market's quote currency. This
+                        field may be absent from older fills.
                     fee:
                       type: string
-                      description: fee
+                      description: Fee
                     fee_coin:
                       type: string
                       description: Fee currency
@@ -55498,6 +55162,25 @@ paths:
                 position_mode: DUAL
                 position_side: LONG
                 create_time: '1750941402661'
+              - user_id: '3511316454450547'
+                transaction_id: '2069614605858560'
+                order_id: '2069614605857536'
+                text: stock-buy-1
+                symbol: HK_STOCK_00700_USDT
+                exchange_type: HK
+                business_type: STOCK
+                side: BUY
+                qty: '2'
+                price: '100'
+                fx_rate: '0.127'
+                fee: '0.0254'
+                fee_coin: USDT
+                fee_rate: '0.001'
+                match_role: TAKER
+                rpnl: '0'
+                position_mode: SINGLE
+                position_side: NONE
+                create_time: '1795392000000'
           headers: {}
       x-group-parameters: true
   /crossex/account_book:
@@ -55548,31 +55231,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55701,31 +55360,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55801,31 +55436,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55919,31 +55530,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 'Project-Id-Version: GateApiTools 1.0.0
-
-            Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-            POT-Creation-Date: 2025-11-12 18:14+0800
-
-            PO-Revision-Date: 2019-01-02 17:30+0800
-
-            Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-            Language: en
-
-            Language-Team: en <L@li.org>
-
-            Plural-Forms: nplurals=2; plural=(n !=1)
-
-            MIME-Version: 1.0
-
-            Content-Type: text/plain; charset=utf-8
-
-            Content-Transfer-Encoding: 8bit
-
-            Generated-By: Babel 2.8.0
-
-            '
+          description: ''
           content:
             application/json:
               schema:
@@ -55989,6 +55576,688 @@ paths:
                 funding_rate: '0.00008708'
                 funding_time: '1785168000000'
                 funding_interval: '28800'
+          headers: {}
+      x-group-parameters: true
+  /crossex/prediction/rule/symbols:
+    get:
+      operationId: listCrossexPredictionRuleSymbols
+      summary: List prediction market trading rules
+      deprecated: false
+      description: 'Returns the market question, outcome names, asset IDs, trading
+        increments, and minimum order requirements. Use the full symbol returned here
+        when placing an order. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbols
+        in: query
+        description: Comma-separated list of market symbols. Omit this parameter to
+          return all markets.
+        required: false
+        schema:
+          type: string
+          example: POLYMARKET_123456
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionSymbolInfo'
+              example:
+              - symbol: POLYMARKET_123456
+                exchange_type: POLYMARKET
+                market_id: '123456'
+                title: Bitcoin price prediction
+                question: Will Bitcoin exceed $100,000 before the specified date?
+                slug: btc-above-100000
+                yes_outcome: 'Yes'
+                no_outcome: 'No'
+                yes_asset_id: '12345678901'
+                no_asset_id: '12345678902'
+                state: live
+                min_size: '5'
+                min_notional: '1'
+                lot_size: '0.01'
+                tick_size: '0.01'
+                taker_rate: '0.03'
+                maker_rate: '0'
+                fee_type: crypto
+                start_time: 1796083200000
+                end_time: 1798761600000
+          headers: {}
+      security: []
+      x-group-parameters: true
+  /crossex/fund_accounts:
+    get:
+      operationId: getCrossexFundAccount
+      summary: Get prediction market account balances
+      deprecated: false
+      description: 'Returns the total and available balances for each currency in
+        the current account. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters: []
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossexFundAccount'
+              example:
+                user_id: 10001
+                assets:
+                - user_id: 10001
+                  coin: USDC
+                  available_balance: '94.8'
+                  balance: '94.8'
+                create_time: 1797292800000
+                update_time: 1797292801000
+          headers: {}
+  /crossex/prediction/orders:
+    post:
+      operationId: createCrossexPredictionOrder
+      summary: Place a prediction market order
+      deprecated: false
+      description: 'For a limit order, specify qty and price. The order value must
+        be at least min_notional. For a market buy, specify the USDC amount in quote_qty.
+        For a market sell, specify the number of shares in qty. After receiving the
+        order ID, query the order to check its fill status. Rate limit: 100 requests
+        per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrossexPredictionOrderRequest'
+            examples:
+              '1':
+                summary: Buy YES with a limit order
+                value:
+                  symbol: POLYMARKET_123456
+                  outcome: 'YES'
+                  side: BUY
+                  type: LIMIT
+                  time_in_force: GTC
+                  qty: '10'
+                  price: '0.52'
+                  text: prediction-001
+              '2':
+                summary: Buy YES at market price by USDC amount
+                value:
+                  symbol: POLYMARKET_123456
+                  outcome: 'YES'
+                  side: BUY
+                  type: MARKET
+                  time_in_force: IOC
+                  quote_qty: '10'
+              '3':
+                summary: Sell YES at market price by number of shares
+                value:
+                  symbol: POLYMARKET_123456
+                  outcome: 'YES'
+                  side: SELL
+                  type: MARKET
+                  time_in_force: FOK
+                  qty: '10'
+      responses:
+        '200':
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossexOrderActionResponse'
+              example:
+                order_id: '123456789'
+                text: prediction-001
+          headers: {}
+  /crossex/prediction/orders/{order_id}:
+    delete:
+      operationId: cancelCrossexPredictionOrder
+      summary: Cancel a prediction market order
+      deprecated: false
+      description: 'Cancel an order that has not reached a final state. After the
+        cancellation request is accepted, query the order to confirm its final status.
+        Rate limit: 100 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: order_id
+        in: path
+        description: System order ID or client order ID (text)
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+      responses:
+        '200':
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossexOrderActionResponse'
+              example:
+                order_id: '123456789'
+                text: prediction-001
+          headers: {}
+    get:
+      operationId: getCrossexPredictionOrder
+      summary: Get a prediction market order
+      deprecated: false
+      description: 'Look up an open or historical order by system or client order
+        ID. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: order_id
+        in: path
+        description: System order ID or client order ID (text)
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossexPredictionOrder'
+              example:
+                user_id: 10001
+                order_id: 123456789
+                text: prediction-001
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                side: BUY
+                type: LIMIT
+                attribute: COMMON
+                qty: '10'
+                quote_qty: '0'
+                price: '0.52'
+                executed_qty: '10'
+                executed_avg_price: '0.52'
+                executed_amount: '5.2'
+                time_in_force: GTC
+                state: FILLED
+                reason: ''
+                last_executed_qty: '10'
+                last_executed_price: '0.52'
+                last_executed_amount: '5.2'
+                fee: '0'
+                fee_coin: USDC
+                create_time: 1797292800000
+                update_time: 1797292801000
+          headers: {}
+  /crossex/prediction/open_orders:
+    get:
+      operationId: listCrossexPredictionOpenOrders
+      summary: List open prediction market orders
+      deprecated: false
+      description: 'Returns orders that have not reached a final state. Filter by
+        market or exchange. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbol
+        in: query
+        description: Market symbol, such as POLYMARKET_123456
+        required: false
+        schema:
+          type: string
+      - name: exchange_type
+        in: query
+        description: Exchange, such as POLYMARKET
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionOrder'
+              example:
+              - user_id: 10001
+                order_id: 123456789
+                text: prediction-001
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                side: BUY
+                type: LIMIT
+                attribute: COMMON
+                qty: '10'
+                quote_qty: '0'
+                price: '0.52'
+                executed_qty: '0'
+                executed_avg_price: '0'
+                executed_amount: '0'
+                time_in_force: GTC
+                state: OPEN
+                reason: ''
+                last_executed_qty: '0'
+                last_executed_price: '0'
+                last_executed_amount: '0'
+                fee: '0'
+                fee_coin: USDC
+                create_time: 1797292800000
+                update_time: 1797292801000
+          headers: {}
+      x-group-parameters: true
+  /crossex/prediction/positions:
+    get:
+      operationId: listCrossexPredictionPositions
+      summary: List current prediction market positions
+      deprecated: false
+      description: 'Returns only positions with a positive share balance, newest first
+        by creation time. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbol
+        in: query
+        description: Market symbol, such as POLYMARKET_123456
+        required: false
+        schema:
+          type: string
+      - name: exchange_type
+        in: query
+        description: Exchange, such as POLYMARKET
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionPosition'
+              example:
+              - position_id: 234567890
+                user_id: 10001
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                asset_id: '12345678901'
+                position_qty: '10'
+                position_value: '5.2'
+                upnl: '0'
+                upnl_rate: '0'
+                entry_price: '0.52'
+                last_price: '0.52'
+                fee: '0'
+                closed_pnl: '0'
+                closed_pnl_rate: '0'
+                closed_avg_price: '0'
+                max_position_qty: '10'
+                closed_qty: '0'
+                closed_value: '0'
+                create_time: 1797292800000
+                update_time: 1797292801000
+          headers: {}
+      x-group-parameters: true
+  /crossex/prediction/history_orders:
+    get:
+      operationId: listCrossexPredictionHistoryOrders
+      summary: List historical prediction market orders
+      deprecated: false
+      description: 'All supplied filters apply together. Results are sorted by creation
+        time, newest first. The earliest allowed time is 2025-01-01 00:00:00 UTC.
+        If both bounds are set, from must not be later than to. Rate limit: 200 requests
+        per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbol
+        in: query
+        description: Market symbol, such as POLYMARKET_123456
+        required: false
+        schema:
+          type: string
+      - name: order_id
+        in: query
+        description: System order ID
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: text
+        in: query
+        description: User-defined Order ID
+        required: false
+        schema:
+          type: string
+      - name: attributes
+        in: query
+        description: Comma-separated order attributes. COMMON denotes a regular order
+          and PREDICTION_SETTLEMENT denotes a settlement order.
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        description: Start timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: to
+        in: query
+        description: End timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: page
+        in: query
+        description: Page number, starting from 1
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        description: Records per page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionOrder'
+              example:
+              - user_id: 10001
+                order_id: 123456789
+                text: prediction-001
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                side: BUY
+                type: LIMIT
+                attribute: COMMON
+                qty: '10'
+                quote_qty: '0'
+                price: '0.52'
+                executed_qty: '10'
+                executed_avg_price: '0.52'
+                executed_amount: '5.2'
+                time_in_force: GTC
+                state: FILLED
+                reason: ''
+                last_executed_qty: '10'
+                last_executed_price: '0.52'
+                last_executed_amount: '5.2'
+                fee: '0'
+                fee_coin: USDC
+                create_time: 1797292800000
+                update_time: 1797292801000
+          headers: {}
+      x-group-parameters: true
+  /crossex/prediction/history_trades:
+    get:
+      operationId: listCrossexPredictionHistoryTrades
+      summary: List prediction market trades
+      deprecated: false
+      description: 'Returns the price, number of shares, fee, and realized PnL for
+        each fill. Results are sorted by creation time, newest first. The earliest
+        allowed time is 2025-01-01 00:00:00 UTC. If both bounds are set, from must
+        not be later than to. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbol
+        in: query
+        description: Market symbol, such as POLYMARKET_123456
+        required: false
+        schema:
+          type: string
+      - name: order_id
+        in: query
+        description: System order ID
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: from
+        in: query
+        description: Start timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: to
+        in: query
+        description: End timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: page
+        in: query
+        description: Page number, starting from 1
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        description: Records per page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionTransaction'
+              example:
+              - user_id: 10001
+                transaction_id: 345678901
+                order_id: 123456789
+                text: prediction-001
+                exchange_type: POLYMARKET
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                side: BUY
+                qty: '10'
+                price: '0.52'
+                fee_coin: USDC
+                fee: '0'
+                fee_rate: '0'
+                match_role: MAKER
+                rpnl: '0'
+                create_time: 1797292800000
+          headers: {}
+      x-group-parameters: true
+  /crossex/prediction/history_positions:
+    get:
+      operationId: listCrossexPredictionHistoryPositions
+      summary: List historical prediction market positions
+      deprecated: false
+      description: 'Returns records of partial and full position closures. Results
+        are sorted by creation time, newest first. The earliest allowed time is 2025-01-01
+        00:00:00 UTC. If both bounds are set, from must not be later than to. Rate
+        limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: symbol
+        in: query
+        description: Market symbol, such as POLYMARKET_123456
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        description: Start timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: to
+        in: query
+        description: End timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: page
+        in: query
+        description: Page number, starting from 1
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        description: Records per page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexPredictionPositionHistory'
+              example:
+              - user_id: 10001
+                position_id: 234567890
+                symbol: POLYMARKET_123456
+                outcome: 'YES'
+                closed_type: COMPLETE_CLOSED
+                closed_pnl: '0'
+                closed_pnl_rate: '0'
+                open_avg_price: '0.52'
+                closed_avg_price: '0.52'
+                max_position_qty: '10'
+                closed_qty: '10'
+                fee: '0'
+                create_time: 1797292800000
+                update_time: 1797292801000
+                closed_value: '5.2'
+          headers: {}
+      x-group-parameters: true
+  /crossex/fund_account_book:
+    get:
+      operationId: listCrossexFundAccountBook
+      summary: List prediction market account entries
+      deprecated: false
+      description: 'Returns the balance change and resulting balance for each entry.
+        Results are sorted by creation time, newest first. The earliest allowed time
+        is 2025-01-01 00:00:00 UTC. If both bounds are set, from must not be later
+        than to. Rate limit: 200 requests per 10 seconds.'
+      tags:
+      - CrossExPrediction
+      parameters:
+      - name: coin
+        in: query
+        description: Currency, such as USDC
+        required: false
+        schema:
+          type: string
+      - name: statement_type
+        in: query
+        description: Entry type. TRANSFER_IN and TRANSFER_OUT denote incoming and
+          outgoing transfers, TRANSACTION denotes a trade, TRADING_FEE denotes a trading
+          fee, and OTHER covers other entries.
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        description: Start timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: to
+        in: query
+        description: End timestamp in milliseconds, inclusive
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1735689600000
+      - name: page
+        in: query
+        description: Page number, starting from 1
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limit
+        in: query
+        description: Records per page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: Query successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossexFundAccountBook'
+              example:
+              - user_id: 10001
+                id: '456789012'
+                business_id: '345678901'
+                coin: USDC
+                symbol: POLYMARKET_123456
+                statement_type: TRANSACTION
+                exchange_type: POLYMARKET
+                balance: '94.8'
+                change: '-5.2'
+                create_time: 1797292800000
           headers: {}
       x-group-parameters: true
   /bot/strategy/recommend:
@@ -59155,31 +59424,7 @@ paths:
     get:
       summary: Portfolio optimization — currency list
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       operationId: listAssetSwapAssets
       tags:
       - assetswap
@@ -59196,31 +59441,7 @@ paths:
     get:
       summary: Portfolio optimization — configuration
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       operationId: getAssetSwapConfig
       tags:
       - assetswap
@@ -59284,123 +59505,27 @@ paths:
     get:
       summary: Portfolio optimization — valuation
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       operationId: evaluateAssetSwap
       tags:
       - assetswap
       parameters:
       - name: max_evaluate_value
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: cursor
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: string
       - name: size
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
@@ -59509,248 +59634,56 @@ paths:
     get:
       summary: Portfolio optimization — order list
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       operationId: listAssetSwapOrdersV1
       tags:
       - assetswap
       parameters:
       - name: from
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: to
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: status
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: offset
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: size
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: sort_mode
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
           format: int32
       - name: order_by
         in: query
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: false
         schema:
           type: integer
@@ -59834,62 +59767,14 @@ paths:
     get:
       summary: Portfolio optimization — query order
       deprecated: false
-      description: 'Project-Id-Version: GateApiTools 1.0.0
-
-        Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-        POT-Creation-Date: 2025-11-12 18:14+0800
-
-        PO-Revision-Date: 2019-01-02 17:30+0800
-
-        Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-        Language: en
-
-        Language-Team: en <L@li.org>
-
-        Plural-Forms: nplurals=2; plural=(n !=1)
-
-        MIME-Version: 1.0
-
-        Content-Type: text/plain; charset=utf-8
-
-        Content-Transfer-Encoding: 8bit
-
-        Generated-By: Babel 2.8.0
-
-        '
+      description: ''
       operationId: getAssetSwapOrderV1
       tags:
       - assetswap
       parameters:
       - name: order_id
         in: path
-        description: 'Project-Id-Version: GateApiTools 1.0.0
-
-          Report-Msgid-Bugs-To: EMAIL@ADDRESS
-
-          POT-Creation-Date: 2025-11-12 18:14+0800
-
-          PO-Revision-Date: 2019-01-02 17:30+0800
-
-          Last-Translator: FULL NAME <EMAIL@ADDRESS>
-
-          Language: en
-
-          Language-Team: en <L@li.org>
-
-          Plural-Forms: nplurals=2; plural=(n !=1)
-
-          MIME-Version: 1.0
-
-          Content-Type: text/plain; charset=utf-8
-
-          Content-Transfer-Encoding: 8bit
-
-          Generated-By: Babel 2.8.0
-
-          '
+        description: ''
         required: true
         example: ''
         schema:
@@ -60945,20 +60830,28 @@ tags:
 - name: p2p
   description: P2P trading
 - name: CrossEx
-  description: 'CrossEx is a cross-exchange trading platform that allows users to
-    trade on multiple exchanges (Binance, OKX, Gate, Bybit, Kraken, Hyperliquid, Deribit,
-    and Lighter) through a unified account, with access to stocks in US, Hong Kong,
-    South Korean, and Japanese markets. The CrossEx API provides account management,
-    asset transfers, order placement, and position management across exchanges.
+  description: 'CrossEx is a cross-exchange trading platform that lets you trade through
+    one account on Binance, OKX, Gate, Bybit, Kraken, Hyperliquid, Deribit, Lighter,
+    and Aster. It also provides access to US, Hong Kong, South Korean, and Japanese
+    equities. The CrossEx API covers account management, asset transfers, order placement,
+    and position management.
 
-    - Stocks and ETFs support only cross-exchange account mode. Stock markets use
-    US, HK, KR, and JP as exchange_type, and STOCK or ETF as business_type
+    - Stocks and ETFs are available only in cross-exchange account mode (`CROSS_EXCHANGE`).
+    Use the listing market (`US`, `HK`, `KR`, or `JP`) as `exchange_type` and `STOCK`
+    or `ETF` as `business_type`.
 
-    - REST API BaseURL for live trading: `https://api.gateio.ws/api/v4`
+    - Production REST API base URL: `https://api.gateio.ws/api/v4`
 
     - [Help Center](https://www.gate.com/help/crossex/functional)
 
-    - [Cross-exchange Trading](https://www.gate.com/crossex)'
+    - [CrossEx Trading](https://www.gate.com/crossex)'
+- name: CrossExPrediction
+  description: 'Prediction markets are quoted in USDC. Check the trading rules first.
+    Use symbol to select the market, outcome to select the outcome, and side to buy
+    or sell.
+
+    For example, buying NO purchases shares in no_outcome. Selling YES sells shares
+    you already own in yes_outcome.'
 - name: bot
   description: Bot AIHub policy recommendation, creation, query and termination interface
 - name: alpha

@@ -41,18 +41,20 @@ class FutureCancelOrderResult(object):
         'id': 'str',
         'user_id': 'int',
         'succeeded': 'bool',
-        'message': 'str'
+        'message': 'str',
+        'contract': 'str'
     }
 
     attribute_map = {
         'id': 'id',
         'user_id': 'user_id',
         'succeeded': 'succeeded',
-        'message': 'message'
+        'message': 'message',
+        'contract': 'contract'
     }
 
-    def __init__(self, id=None, user_id=None, succeeded=None, message=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, int, bool, str, Configuration) -> None
+    def __init__(self, id=None, user_id=None, succeeded=None, message=None, contract=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, int, bool, str, str, Configuration) -> None
         """FutureCancelOrderResult - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -62,6 +64,7 @@ class FutureCancelOrderResult(object):
         self._user_id = None
         self._succeeded = None
         self._message = None
+        self._contract = None
         self.discriminator = None
 
         if id is not None:
@@ -72,6 +75,8 @@ class FutureCancelOrderResult(object):
             self.succeeded = succeeded
         if message is not None:
             self.message = message
+        if contract is not None:
+            self.contract = contract
 
     @property
     def id(self):
@@ -164,6 +169,29 @@ class FutureCancelOrderResult(object):
         """
 
         self._message = message
+
+    @property
+    def contract(self):
+        """Gets the contract of this FutureCancelOrderResult.  # noqa: E501
+
+        Futures contract identifier. Returned on successful cancellation. If cancellation fails, the field is empty or omitted.  # noqa: E501
+
+        :return: The contract of this FutureCancelOrderResult.  # noqa: E501
+        :rtype: str
+        """
+        return self._contract
+
+    @contract.setter
+    def contract(self, contract):
+        """Sets the contract of this FutureCancelOrderResult.
+
+        Futures contract identifier. Returned on successful cancellation. If cancellation fails, the field is empty or omitted.  # noqa: E501
+
+        :param contract: The contract of this FutureCancelOrderResult.  # noqa: E501
+        :type: str
+        """
+
+        self._contract = contract
 
     def to_dict(self):
         """Returns the model properties as a dict"""

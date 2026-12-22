@@ -39,7 +39,7 @@ class WithdrawalApi(object):
     def withdraw(self, ledger_record, **kwargs):  # noqa: E501
         """Withdraw  # noqa: E501
 
-        If the recipient's on-chain address is also Gate, no transaction fee will be charged  # noqa: E501
+        No withdrawal fee is charged if the destination on-chain address is also on Gate.  **Note**: Gate does not issue separate announcements for changes to withdrawal availability on individual networks. Before submitting a withdrawal, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that withdrawals are enabled for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.withdraw(ledger_record, async_req=True)
@@ -64,7 +64,7 @@ class WithdrawalApi(object):
     def withdraw_with_http_info(self, ledger_record, **kwargs):  # noqa: E501
         """Withdraw  # noqa: E501
 
-        If the recipient's on-chain address is also Gate, no transaction fee will be charged  # noqa: E501
+        No withdrawal fee is charged if the destination on-chain address is also on Gate.  **Note**: Gate does not issue separate announcements for changes to withdrawal availability on individual networks. Before submitting a withdrawal, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that withdrawals are enabled for the currency on the selected network.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.withdraw_with_http_info(ledger_record, async_req=True)

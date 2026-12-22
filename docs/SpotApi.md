@@ -49,7 +49,7 @@ Method | HTTP request | Description
 
 Query all currency information
 
-When a currency is associated with multiple blockchains, use `chains` to view information about each chain, such as deposit and withdrawal status and chain identifiers.
+`chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.
 
 ### Example
 
@@ -104,6 +104,8 @@ No authorization required
 > Currency get_currency(currency)
 
 Query single currency information
+
+`chains` lists the networks for the currency and the deposit and withdrawal status on each network. Gate does not issue separate announcements for changes to these network-level statuses. Before depositing or withdrawing, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to check current availability for the currency on the selected network.
 
 ### Example
 
@@ -893,7 +895,7 @@ Name | Type | Description  | Notes
 
 Batch place orders
 
-Batch order requirements:  1. Custom order field `text` must be specified 2. Up to 4 currency pairs per request, with up to 10 orders per currency pair 3. Spot orders and margin orders cannot be mixed; all `account` fields in the same request must be identical
+Batch order requirements:  1. Set the custom order field `text` for every order. 2. Submit at most four currency pairs per request and ten orders per currency pair. 3. Use the same `account` for all orders in the request. Spot and margin orders cannot be combined.  Batch order placement does not support `rpi_taker_access`.
 
 ### Example
 
@@ -1133,7 +1135,7 @@ api_client = gate_api.ApiClient(configuration)
 # Create an instance of the API class
 api_instance = gate_api.SpotApi(api_client)
 currency_pair = 'BTC_USDT' # str | Query by specified currency pair. Required for open orders, optional for filled orders
-status = 'open' # str | List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled 
+status = 'open' # str | List orders based on status  `open` - order is waiting to be filled `finished` - order has been filled or cancelled
 page = 1 # int | Page number (optional) (default to 1)
 limit = 100 # int | Maximum number of records to be returned. If `status` is `open`, maximum of `limit` is 100 (optional) (default to 100)
 account = 'spot' # str | Specify query account (optional)
@@ -1156,7 +1158,7 @@ except ApiException as e:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **currency_pair** | **str**| Query by specified currency pair. Required for open orders, optional for filled orders | 
- **status** | **str**| List orders based on status  &#x60;open&#x60; - order is waiting to be filled &#x60;finished&#x60; - order has been filled or cancelled  | 
+ **status** | **str**| List orders based on status  &#x60;open&#x60; - order is waiting to be filled &#x60;finished&#x60; - order has been filled or cancelled | 
  **page** | **int**| Page number | [optional] [default to 1]
  **limit** | **int**| Maximum number of records to be returned. If &#x60;status&#x60; is &#x60;open&#x60;, maximum of &#x60;limit&#x60; is 100 | [optional] [default to 100]
  **account** | **str**| Specify query account | [optional] 
@@ -1185,7 +1187,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **create_order**
-> Order create_order(order, x_gate_exptime=x_gate_exptime)
+> Order create_order(create_spot_order, x_gate_exptime=x_gate_exptime)
 
 Create order
 
@@ -1215,12 +1217,12 @@ configuration = gate_api.Configuration(
 api_client = gate_api.ApiClient(configuration)
 # Create an instance of the API class
 api_instance = gate_api.SpotApi(api_client)
-order = gate_api.Order() # Order | 
+create_spot_order = gate_api.CreateSpotOrder() # CreateSpotOrder | 
 x_gate_exptime = '1689560679123' # str | Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected (optional)
 
 try:
     # Create order
-    api_response = api_instance.create_order(order, x_gate_exptime=x_gate_exptime)
+    api_response = api_instance.create_order(create_spot_order, x_gate_exptime=x_gate_exptime)
     print(api_response)
 except GateApiException as ex:
     print("Gate api exception, label: %s, message: %s\n" % (ex.label, ex.message))
@@ -1232,7 +1234,7 @@ except ApiException as e:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **order** | [**Order**](Order.md)|  | 
+ **create_spot_order** | [**CreateSpotOrder**](CreateSpotOrder.md)|  | 
  **x_gate_exptime** | **str**| Specify the expiration time (milliseconds); if the GATE receives the request time greater than the expiration time, the request will be rejected | [optional] 
 
 ### Return type

@@ -138,7 +138,7 @@ class MockMarginResult(object):
     def max_loss(self):
         """Gets the max_loss of this MockMarginResult.  # noqa: E501
 
-        最大损失  # noqa: E501
+        Maximum loss  # noqa: E501
 
         :return: The max_loss of this MockMarginResult.  # noqa: E501
         :rtype: ProfitLossRange
@@ -149,7 +149,7 @@ class MockMarginResult(object):
     def max_loss(self, max_loss):
         """Sets the max_loss of this MockMarginResult.
 
-        最大损失  # noqa: E501
+        Maximum loss  # noqa: E501
 
         :param max_loss: The max_loss of this MockMarginResult.  # noqa: E501
         :type: ProfitLossRange

@@ -322,7 +322,7 @@ class OtcOrderRequest(object):
     def receive_type(self):
         """Gets the receive_type of this OtcOrderRequest.  # noqa: E501
 
-        Name used for the remittance. Allowed values depend on the user type: Corporate users: YOU (remit in your company's name), GATE (remit in Gate's name), RECIPIENT (remit in the recipient's name); Individual users: GATE (remit in Gate's name), PERSON (remit in the user's own name).  # noqa: E501
+        Optional remittance designation. If provided, choose a value for your account type: Corporate accounts: `YOU` (remit in your company's name), `GATE` (remit in Gate's name), `RECIPIENT` (remit in the recipient's name), or `VA` (remit via a virtual account). Individual accounts: `GATE` (remit in Gate's name), `PERSON` (remit in your own name), or `VA` (remit via a virtual account).  # noqa: E501
 
         :return: The receive_type of this OtcOrderRequest.  # noqa: E501
         :rtype: str
@@ -333,12 +333,12 @@ class OtcOrderRequest(object):
     def receive_type(self, receive_type):
         """Sets the receive_type of this OtcOrderRequest.
 
-        Name used for the remittance. Allowed values depend on the user type: Corporate users: YOU (remit in your company's name), GATE (remit in Gate's name), RECIPIENT (remit in the recipient's name); Individual users: GATE (remit in Gate's name), PERSON (remit in the user's own name).  # noqa: E501
+        Optional remittance designation. If provided, choose a value for your account type: Corporate accounts: `YOU` (remit in your company's name), `GATE` (remit in Gate's name), `RECIPIENT` (remit in the recipient's name), or `VA` (remit via a virtual account). Individual accounts: `GATE` (remit in Gate's name), `PERSON` (remit in your own name), or `VA` (remit via a virtual account).  # noqa: E501
 
         :param receive_type: The receive_type of this OtcOrderRequest.  # noqa: E501
         :type: str
         """
-        allowed_values = ["YOU", "GATE", "RECIPIENT", "PERSON"]  # noqa: E501
+        allowed_values = ["YOU", "GATE", "RECIPIENT", "PERSON", "VA"]  # noqa: E501
         if self.local_vars_configuration.client_side_validation and receive_type not in allowed_values:  # noqa: E501
             raise ValueError(
                 "Invalid value for `receive_type` ({0}), must be one of {1}"  # noqa: E501

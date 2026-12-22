@@ -4,8 +4,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **coin** | **str** | Currency | 
-**min_trans_amount** | **float** | Minimum transfer amount (estimated fee included) | 
-**est_fee** | **float** | Estimated Fee | 
+**min_trans_amount** | **str** | Minimum transfer amount, including the estimated fee, as a decimal string | 
+**est_fee** | **str** | Estimated fee as a decimal string | 
 **precision** | **int** | Precision | 
 **is_disabled** | **int** | If it is disabled. 0 means NOT being disabled | 
 

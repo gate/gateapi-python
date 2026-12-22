@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **contract** | **str** | Contract name; server-side converted to uppercase | 
 **settle** | **str** | Settle currency, overridden by the path parameter and converted to lowercase | [optional] 
 **amount** | **str** | Total order size in contracts, decimal string. Positive for buy, negative for sell. Cannot be 0 | 
-**price_limit** | **str** | 最高追逐价，合法十进制字符串；未设置限价时请传 \&quot;0\&quot; | 
+**price_limit** | **str** | Maximum chase price as a valid decimal string. Pass \&quot;0\&quot; when no price limit is set. | 
 **offset_limit** | **str** | Maximum chasing distance from the best price, mutually exclusive with price_limit | [optional] 
 **reduce_only** | **bool** | Whether reduce only | [optional] 
 **text** | **str** | Optional custom tag | [optional] 

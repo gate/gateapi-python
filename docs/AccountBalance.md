@@ -1,6 +1,6 @@
 # AccountBalance
 
-Total balances calculated with specified currency unit
+Total account balance converted to the target currency
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------

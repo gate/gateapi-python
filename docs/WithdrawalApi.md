@@ -14,7 +14,7 @@ Method | HTTP request | Description
 
 Withdraw
 
-If the recipient's on-chain address is also Gate, no transaction fee will be charged
+No withdrawal fee is charged if the destination on-chain address is also on Gate.  **Note**: Gate does not issue separate announcements for changes to withdrawal availability on individual networks. Before submitting a withdrawal, use [`GET /wallet/currency_chains`](https://www.gate.com/docs/developers/apiv4/en/wallet/#opIdlistCurrencyChains) to confirm that withdrawals are enabled for the currency on the selected network.
 
 ### Example
 

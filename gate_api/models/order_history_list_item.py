@@ -580,7 +580,7 @@ class OrderHistoryListItem(object):
     def commission(self):
         """Gets the commission of this OrderHistoryListItem.  # noqa: E501
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :return: The commission of this OrderHistoryListItem.  # noqa: E501
         :rtype: str
@@ -591,7 +591,7 @@ class OrderHistoryListItem(object):
     def commission(self, commission):
         """Sets the commission of this OrderHistoryListItem.
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :param commission: The commission of this OrderHistoryListItem.  # noqa: E501
         :type: str

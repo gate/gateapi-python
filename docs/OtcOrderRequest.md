@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 **promotion_code** | **str** | Promotion code | [optional] 
 **quote_token** | **str** | Parameter returned by the quote API | 
 **bank_id** | **str** | Bank card ID used to place the order. Select one from the list returned by &#x60;GET /otc/bank/list&#x60;; the default card has &#x60;is_default&#x3D;1&#x60;. | 
-**receive_type** | **str** | Name used for the remittance. Allowed values depend on the user type: Corporate users: YOU (remit in your company&#39;s name), GATE (remit in Gate&#39;s name), RECIPIENT (remit in the recipient&#39;s name); Individual users: GATE (remit in Gate&#39;s name), PERSON (remit in the user&#39;s own name). | [optional] 
+**receive_type** | **str** | Optional remittance designation. If provided, choose a value for your account type: Corporate accounts: &#x60;YOU&#x60; (remit in your company&#39;s name), &#x60;GATE&#x60; (remit in Gate&#39;s name), &#x60;RECIPIENT&#x60; (remit in the recipient&#39;s name), or &#x60;VA&#x60; (remit via a virtual account). Individual accounts: &#x60;GATE&#x60; (remit in Gate&#39;s name), &#x60;PERSON&#x60; (remit in your own name), or &#x60;VA&#x60; (remit via a virtual account). | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -41,6 +41,7 @@ class FuturesTrade(object):
         'id': 'int',
         'create_time': 'float',
         'create_time_ms': 'float',
+        'create_time_us': 'int',
         'contract': 'str',
         'size': 'str',
         'price': 'str',
@@ -51,14 +52,15 @@ class FuturesTrade(object):
         'id': 'id',
         'create_time': 'create_time',
         'create_time_ms': 'create_time_ms',
+        'create_time_us': 'create_time_us',
         'contract': 'contract',
         'size': 'size',
         'price': 'price',
         'is_internal': 'is_internal'
     }
 
-    def __init__(self, id=None, create_time=None, create_time_ms=None, contract=None, size=None, price=None, is_internal=None, local_vars_configuration=None):  # noqa: E501
-        # type: (int, float, float, str, str, str, bool, Configuration) -> None
+    def __init__(self, id=None, create_time=None, create_time_ms=None, create_time_us=None, contract=None, size=None, price=None, is_internal=None, local_vars_configuration=None):  # noqa: E501
+        # type: (int, float, float, int, str, str, str, bool, Configuration) -> None
         """FuturesTrade - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -67,6 +69,7 @@ class FuturesTrade(object):
         self._id = None
         self._create_time = None
         self._create_time_ms = None
+        self._create_time_us = None
         self._contract = None
         self._size = None
         self._price = None
@@ -79,6 +82,8 @@ class FuturesTrade(object):
             self.create_time = create_time
         if create_time_ms is not None:
             self.create_time_ms = create_time_ms
+        if create_time_us is not None:
+            self.create_time_us = create_time_us
         if contract is not None:
             self.contract = contract
         if size is not None:
@@ -156,6 +161,29 @@ class FuturesTrade(object):
         """
 
         self._create_time_ms = create_time_ms
+
+    @property
+    def create_time_us(self):
+        """Gets the create_time_us of this FuturesTrade.  # noqa: E501
+
+        Trade time as a Unix timestamp in microseconds. Returned only when the `timeUnit` request header is `microsecond`; otherwise omitted  # noqa: E501
+
+        :return: The create_time_us of this FuturesTrade.  # noqa: E501
+        :rtype: int
+        """
+        return self._create_time_us
+
+    @create_time_us.setter
+    def create_time_us(self, create_time_us):
+        """Sets the create_time_us of this FuturesTrade.
+
+        Trade time as a Unix timestamp in microseconds. Returned only when the `timeUnit` request header is `microsecond`; otherwise omitted  # noqa: E501
+
+        :param create_time_us: The create_time_us of this FuturesTrade.  # noqa: E501
+        :type: int
+        """
+
+        self._create_time_us = create_time_us
 
     @property
     def contract(self):

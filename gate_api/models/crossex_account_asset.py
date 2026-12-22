@@ -41,6 +41,7 @@ class CrossexAccountAsset(object):
         'user_id': 'str',
         'coin': 'str',
         'exchange_type': 'str',
+        'price': 'str',
         'balance': 'str',
         'upnl': 'str',
         'equity': 'str',
@@ -56,6 +57,7 @@ class CrossexAccountAsset(object):
         'user_id': 'user_id',
         'coin': 'coin',
         'exchange_type': 'exchange_type',
+        'price': 'price',
         'balance': 'balance',
         'upnl': 'upnl',
         'equity': 'equity',
@@ -67,8 +69,8 @@ class CrossexAccountAsset(object):
         'liability': 'liability'
     }
 
-    def __init__(self, user_id=None, coin=None, exchange_type=None, balance=None, upnl=None, equity=None, futures_initial_margin=None, futures_maintenance_margin=None, borrowing_initial_margin=None, borrowing_maintenance_margin=None, available_balance=None, liability=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, user_id=None, coin=None, exchange_type=None, price=None, balance=None, upnl=None, equity=None, futures_initial_margin=None, futures_maintenance_margin=None, borrowing_initial_margin=None, borrowing_maintenance_margin=None, available_balance=None, liability=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """CrossexAccountAsset - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -77,6 +79,7 @@ class CrossexAccountAsset(object):
         self._user_id = None
         self._coin = None
         self._exchange_type = None
+        self._price = None
         self._balance = None
         self._upnl = None
         self._equity = None
@@ -94,6 +97,8 @@ class CrossexAccountAsset(object):
             self.coin = coin
         if exchange_type is not None:
             self.exchange_type = exchange_type
+        if price is not None:
+            self.price = price
         if balance is not None:
             self.balance = balance
         if upnl is not None:
@@ -179,6 +184,29 @@ class CrossexAccountAsset(object):
         """
 
         self._exchange_type = exchange_type
+
+    @property
+    def price(self):
+        """Gets the price of this CrossexAccountAsset.  # noqa: E501
+
+        Asset valuation price in USDT. Returns `\"1\"` for USDT. For other assets, returns the index price if available, or the latest price for the corresponding spot pair if no index price is available.  # noqa: E501
+
+        :return: The price of this CrossexAccountAsset.  # noqa: E501
+        :rtype: str
+        """
+        return self._price
+
+    @price.setter
+    def price(self, price):
+        """Sets the price of this CrossexAccountAsset.
+
+        Asset valuation price in USDT. Returns `\"1\"` for USDT. For other assets, returns the index price if available, or the latest price for the corresponding spot pair if no index price is available.  # noqa: E501
+
+        :param price: The price of this CrossexAccountAsset.  # noqa: E501
+        :type: str
+        """
+
+        self._price = price
 
     @property
     def balance(self):

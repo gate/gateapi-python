@@ -118,7 +118,7 @@ class CrossexAccountUpdateResponse(object):
     def exchange_type(self):
         """Gets the exchange_type of this CrossexAccountUpdateResponse.  # noqa: E501
 
-        Exchange targeted by the requested change (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN` / `HYPERLIQUID` / `DERIBIT` / `LIGHTER` / `CROSSEX`). When account mode is `ISOLATED_EXCHANGE`, the exchange must be specified to change futures position mode.  # noqa: E501
+        Exchange specified in the update request (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, `ASTER`, or `CROSSEX`). The request must specify this exchange when changing the futures position mode of an account in `ISOLATED_EXCHANGE` mode.  # noqa: E501
 
         :return: The exchange_type of this CrossexAccountUpdateResponse.  # noqa: E501
         :rtype: str
@@ -129,7 +129,7 @@ class CrossexAccountUpdateResponse(object):
     def exchange_type(self, exchange_type):
         """Sets the exchange_type of this CrossexAccountUpdateResponse.
 
-        Exchange targeted by the requested change (`BINANCE` / `OKX` / `GATE` / `BYBIT` / `KRAKEN` / `HYPERLIQUID` / `DERIBIT` / `LIGHTER` / `CROSSEX`). When account mode is `ISOLATED_EXCHANGE`, the exchange must be specified to change futures position mode.  # noqa: E501
+        Exchange specified in the update request (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, `ASTER`, or `CROSSEX`). The request must specify this exchange when changing the futures position mode of an account in `ISOLATED_EXCHANGE` mode.  # noqa: E501
 
         :param exchange_type: The exchange_type of this CrossexAccountUpdateResponse.  # noqa: E501
         :type: str

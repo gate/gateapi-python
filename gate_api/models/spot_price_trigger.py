@@ -95,7 +95,7 @@ class SpotPriceTrigger(object):
     def rule(self):
         """Gets the rule of this SpotPriceTrigger.  # noqa: E501
 
-        Price trigger condition  - `>=`: triggered when market price is greater than or equal to `price` - `<=`: triggered when market price is less than or equal to `price`   # noqa: E501
+        Price trigger condition  - `>=`: triggered when market price is greater than or equal to `price` - `<=`: triggered when market price is less than or equal to `price`  # noqa: E501
 
         :return: The rule of this SpotPriceTrigger.  # noqa: E501
         :rtype: str
@@ -106,7 +106,7 @@ class SpotPriceTrigger(object):
     def rule(self, rule):
         """Sets the rule of this SpotPriceTrigger.
 
-        Price trigger condition  - `>=`: triggered when market price is greater than or equal to `price` - `<=`: triggered when market price is less than or equal to `price`   # noqa: E501
+        Price trigger condition  - `>=`: triggered when market price is greater than or equal to `price` - `<=`: triggered when market price is less than or equal to `price`  # noqa: E501
 
         :param rule: The rule of this SpotPriceTrigger.  # noqa: E501
         :type: str

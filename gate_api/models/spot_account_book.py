@@ -235,7 +235,7 @@ class SpotAccountBook(object):
     def code(self):
         """Gets the code of this SpotAccountBook.  # noqa: E501
 
-        Account change code, see [Asset Record Code] (Asset Record Code)  # noqa: E501
+        Account change code. See [Account book codes](https://www.gate.com/docs/developers/apiv4/en/#accountbook-code).  # noqa: E501
 
         :return: The code of this SpotAccountBook.  # noqa: E501
         :rtype: str
@@ -246,7 +246,7 @@ class SpotAccountBook(object):
     def code(self, code):
         """Sets the code of this SpotAccountBook.
 
-        Account change code, see [Asset Record Code] (Asset Record Code)  # noqa: E501
+        Account change code. See [Account book codes](https://www.gate.com/docs/developers/apiv4/en/#accountbook-code).  # noqa: E501
 
         :param code: The code of this SpotAccountBook.  # noqa: E501
         :type: str

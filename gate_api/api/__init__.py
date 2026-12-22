@@ -6,6 +6,7 @@ from __future__ import absolute_import
 from gate_api.api.activity_api import ActivityApi
 from gate_api.api.cfd_api import CFDApi
 from gate_api.api.cross_ex_api import CrossExApi
+from gate_api.api.cross_ex_prediction_api import CrossExPredictionApi
 from gate_api.api.earn_uni_api import EarnUniApi
 from gate_api.api.margin_uni_api import MarginUniApi
 from gate_api.api.otc_api import OTCApi

@@ -3,7 +3,7 @@
 import logging
 from decimal import Decimal as D
 
-from gate_api import ApiClient, Configuration, Order, SpotApi
+from gate_api import ApiClient, Configuration, CreateSpotOrder, SpotApi
 
 from config import RunConfig
 
@@ -38,7 +38,8 @@ def spot_demo(run_config):
         logger.error("Account balance not enough")
         return
 
-    order = Order(amount=str(order_amount), price=last_price, side='buy', currency_pair=currency_pair)
+    # Single-order inputs use the request model; the API still returns Order.
+    order = CreateSpotOrder(amount=str(order_amount), price=last_price, side='buy', currency_pair=currency_pair)
     logger.info("place a spot %s order in %s with amount %s and price %s", order.side, order.currency_pair,
                 order.amount, order.price)
     created = spot_api.create_order(order)

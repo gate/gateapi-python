@@ -152,7 +152,7 @@ class Symbol(object):
     def exchange_type(self):
         """Gets the exchange_type of this Symbol.  # noqa: E501
 
-        Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US / HK / KR / JP)  # noqa: E501
+        Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :return: The exchange_type of this Symbol.  # noqa: E501
         :rtype: str
@@ -163,7 +163,7 @@ class Symbol(object):
     def exchange_type(self, exchange_type):
         """Sets the exchange_type of this Symbol.
 
-        Exchange type (BINANCE / OKX / GATE / BYBIT / KRAKEN / HYPERLIQUID / DERIBIT / LIGHTER). Stocks and ETFs return the listing market (US / HK / KR / JP)  # noqa: E501
+        Trading venue (`BINANCE`, `OKX`, `GATE`, `BYBIT`, `KRAKEN`, `HYPERLIQUID`, `DERIBIT`, `LIGHTER`, or `ASTER`). For stocks and ETFs, returns the listing market (`US`, `HK`, `KR`, or `JP`).  # noqa: E501
 
         :param exchange_type: The exchange_type of this Symbol.  # noqa: E501
         :type: str
@@ -202,7 +202,7 @@ class Symbol(object):
     def state(self):
         """Gets the state of this Symbol.  # noqa: E501
 
-        Status (`live` running / `suspend` paused).  # noqa: E501
+        Trading status (`live`: active, `suspend`: suspended, `rebase`: contract position adjustment has started)  # noqa: E501
 
         :return: The state of this Symbol.  # noqa: E501
         :rtype: str
@@ -213,7 +213,7 @@ class Symbol(object):
     def state(self, state):
         """Sets the state of this Symbol.
 
-        Status (`live` running / `suspend` paused).  # noqa: E501
+        Trading status (`live`: active, `suspend`: suspended, `rebase`: contract position adjustment has started)  # noqa: E501
 
         :param state: The state of this Symbol.  # noqa: E501
         :type: str
@@ -327,7 +327,7 @@ class Symbol(object):
     def max_num_orders(self):
         """Gets the max_num_orders of this Symbol.  # noqa: E501
 
-        maximumopen orderamount  # noqa: E501
+        Maximum number of open orders  # noqa: E501
 
         :return: The max_num_orders of this Symbol.  # noqa: E501
         :rtype: str
@@ -338,7 +338,7 @@ class Symbol(object):
     def max_num_orders(self, max_num_orders):
         """Sets the max_num_orders of this Symbol.
 
-        maximumopen orderamount  # noqa: E501
+        Maximum number of open orders  # noqa: E501
 
         :param max_num_orders: The max_num_orders of this Symbol.  # noqa: E501
         :type: str

@@ -4,7 +4,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **code** | **int** | Response status code, 0 means success | 
-**message** | **str** | 响应消息，成功时为 \&quot;success\&quot; | 
+**message** | **str** | Response message. Returns \&quot;success\&quot; on success. | 
 **data** | [**ListActivityTypesResponseData**](ListActivityTypesResponseData.md) |  | 
 **timestamp** | **int** | Server timestamp (milliseconds) | 
 

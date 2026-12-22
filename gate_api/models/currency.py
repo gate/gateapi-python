@@ -50,6 +50,7 @@ class Currency(object):
         'chains': 'list[SpotCurrencyChain]',
         'total_supply': 'str',
         'market_cap': 'str',
+        'tokenized_security_info': 'TokenizedSecurityInfo',
         'category': 'list[str]'
     }
 
@@ -66,11 +67,12 @@ class Currency(object):
         'chains': 'chains',
         'total_supply': 'total_supply',
         'market_cap': 'market_cap',
+        'tokenized_security_info': 'tokenized_security_info',
         'category': 'category'
     }
 
-    def __init__(self, currency=None, name=None, delisted=None, withdraw_disabled=None, withdraw_delayed=None, deposit_disabled=None, trade_disabled=None, fixed_rate=None, chain=None, chains=None, total_supply=None, market_cap=None, category=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, bool, bool, bool, bool, bool, str, str, list[SpotCurrencyChain], str, str, list[str], Configuration) -> None
+    def __init__(self, currency=None, name=None, delisted=None, withdraw_disabled=None, withdraw_delayed=None, deposit_disabled=None, trade_disabled=None, fixed_rate=None, chain=None, chains=None, total_supply=None, market_cap=None, tokenized_security_info=None, category=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, bool, bool, bool, bool, bool, str, str, list[SpotCurrencyChain], str, str, TokenizedSecurityInfo, list[str], Configuration) -> None
         """Currency - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -88,6 +90,7 @@ class Currency(object):
         self._chains = None
         self._total_supply = None
         self._market_cap = None
+        self._tokenized_security_info = None
         self._category = None
         self.discriminator = None
 
@@ -115,6 +118,8 @@ class Currency(object):
             self.total_supply = total_supply
         if market_cap is not None:
             self.market_cap = market_cap
+        if tokenized_security_info is not None:
+            self.tokenized_security_info = tokenized_security_info
         if category is not None:
             self.category = category
 
@@ -393,6 +398,27 @@ class Currency(object):
         """
 
         self._market_cap = market_cap
+
+    @property
+    def tokenized_security_info(self):
+        """Gets the tokenized_security_info of this Currency.  # noqa: E501
+
+
+        :return: The tokenized_security_info of this Currency.  # noqa: E501
+        :rtype: TokenizedSecurityInfo
+        """
+        return self._tokenized_security_info
+
+    @tokenized_security_info.setter
+    def tokenized_security_info(self, tokenized_security_info):
+        """Sets the tokenized_security_info of this Currency.
+
+
+        :param tokenized_security_info: The tokenized_security_info of this Currency.  # noqa: E501
+        :type: TokenizedSecurityInfo
+        """
+
+        self._tokenized_security_info = tokenized_security_info
 
     @property
     def category(self):

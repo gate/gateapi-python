@@ -118,7 +118,7 @@ class PositionHistoryListDataRealizedPnlDetail(object):
     def fee(self):
         """Gets the fee of this PositionHistoryListDataRealizedPnlDetail.  # noqa: E501
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :return: The fee of this PositionHistoryListDataRealizedPnlDetail.  # noqa: E501
         :rtype: str
@@ -129,7 +129,7 @@ class PositionHistoryListDataRealizedPnlDetail(object):
     def fee(self, fee):
         """Sets the fee of this PositionHistoryListDataRealizedPnlDetail.
 
-        fee  # noqa: E501
+        Fee  # noqa: E501
 
         :param fee: The fee of this PositionHistoryListDataRealizedPnlDetail.  # noqa: E501
         :type: str

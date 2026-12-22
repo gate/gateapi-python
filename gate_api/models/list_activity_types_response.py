@@ -98,7 +98,7 @@ class ListActivityTypesResponse(object):
     def message(self):
         """Gets the message of this ListActivityTypesResponse.  # noqa: E501
 
-        响应消息，成功时为 \"success\"  # noqa: E501
+        Response message. Returns \"success\" on success.  # noqa: E501
 
         :return: The message of this ListActivityTypesResponse.  # noqa: E501
         :rtype: str
@@ -109,7 +109,7 @@ class ListActivityTypesResponse(object):
     def message(self, message):
         """Sets the message of this ListActivityTypesResponse.
 
-        响应消息，成功时为 \"success\"  # noqa: E501
+        Response message. Returns \"success\" on success.  # noqa: E501
 
         :param message: The message of this ListActivityTypesResponse.  # noqa: E501
         :type: str

@@ -37,6 +37,7 @@ Name | Type | Description | Notes
 **short_mm** | **str** | Maintenance margin ratio for short positions | [optional] 
 **long_borrowing_rate** | **str** | Annual margin financing interest rate. An empty string indicates that no valid rate is currently available. | [optional] 
 **short_borrowing_rate** | **str** | Annual securities borrowing interest rate. An empty string indicates that no valid rate is currently available. | [optional] 
+**isin** | **str** | International Securities Identification Number (ISIN) | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

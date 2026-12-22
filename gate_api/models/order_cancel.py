@@ -1136,7 +1136,7 @@ class OrderCancel(object):
     def finish_as(self):
         """Gets the finish_as of this OrderCancel.  # noqa: E501
 
-        How the order was finished.  - open: processing - filled: filled totally - cancelled: manually cancelled - ioc: time in force is `IOC`, finish immediately - stp: cancelled because self trade prevention   # noqa: E501
+        How the order was finished.  - open: processing - filled: filled totally - cancelled: manually cancelled - ioc: time in force is `IOC`, finish immediately - stp: cancelled because self trade prevention  # noqa: E501
 
         :return: The finish_as of this OrderCancel.  # noqa: E501
         :rtype: str
@@ -1147,7 +1147,7 @@ class OrderCancel(object):
     def finish_as(self, finish_as):
         """Sets the finish_as of this OrderCancel.
 
-        How the order was finished.  - open: processing - filled: filled totally - cancelled: manually cancelled - ioc: time in force is `IOC`, finish immediately - stp: cancelled because self trade prevention   # noqa: E501
+        How the order was finished.  - open: processing - filled: filled totally - cancelled: manually cancelled - ioc: time in force is `IOC`, finish immediately - stp: cancelled because self trade prevention  # noqa: E501
 
         :param finish_as: The finish_as of this OrderCancel.  # noqa: E501
         :type: str

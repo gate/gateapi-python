@@ -128,7 +128,7 @@ class CrossexOrderRequest(object):
     def symbol(self):
         """Gets the symbol of this CrossexOrderRequest.  # noqa: E501
 
-        Unique identifier Exchange_Business_Base_Counter Examples: To place a spot order for ADA/USDT on BINANCE, use `BINANCE_SPOT_ADA_USDT`; To place a USDT-margined perpetual futures order for ADA/USDT on OKX, use `OKX_FUTURE_ADA_USDT`; To place a spot margin order for ADA/USDT on GATE, use `GATE_MARGIN_ADA_USDT`; To place a spot order for ADA/USDT on BYBIT, use `BYBIT_SPOT_ADA_USDT`; To place a futures order for ADA/USD on KRAKEN, use `KRAKEN_FUTURE_ADA_USD`; To place a futures order for ADA/USDC on HYPERLIQUID, use `HYPERLIQUID_FUTURE_ADA_USDC`; To place a futures order for ADA/USDC on DERIBIT, use `DERIBIT_FUTURE_ADA_USDC`; To place a futures order for ADA/USDC on LIGHTER, use `LIGHTER_FUTURE_ADA_USDC`; To trade US stock AAPL, use `US_STOCK_AAPL_USDT`; To trade Hong Kong stock 00700, use `HK_STOCK_00700_USDT`; To trade US ETF SPY, use `US_ETF_SPY_USDT`; Spot, USDT-margined perpetual futures, spot margin, stock, and ETF orders are supported. BYBIT/DERIBIT do not currently support spot margin orders. KRAKEN, HYPERLIQUID, and LIGHTER do not currently support spot or margin orders. Stocks and ETFs support only cross-exchange account mode  # noqa: E501
+        Unique symbol in `Exchange_Business_Base_Counter` format. Examples: - Binance ADA/USDT spot: `BINANCE_SPOT_ADA_USDT` - OKX ADA/USDT USDT-margined perpetual: `OKX_FUTURE_ADA_USDT` - Gate ADA/USDT spot margin: `GATE_MARGIN_ADA_USDT` - Bybit ADA/USDT spot: `BYBIT_SPOT_ADA_USDT` - Kraken ADA/USD futures: `KRAKEN_FUTURE_ADA_USD` - Hyperliquid ADA/USDC futures: `HYPERLIQUID_FUTURE_ADA_USDC` - Deribit ADA/USDC futures: `DERIBIT_FUTURE_ADA_USDC` - Lighter ADA/USDC futures: `LIGHTER_FUTURE_ADA_USDC` - US stock AAPL: `US_STOCK_AAPL_USDT` - Hong Kong stock 00700: `HK_STOCK_00700_USDT` - US ETF SPY: `US_ETF_SPY_USDT` CrossEx supports spot, USDT-margined perpetual futures, spot margin, stock, and ETF orders. Bybit and Deribit do not currently support spot margin. Kraken, Hyperliquid, Lighter, and Aster do not currently support spot or spot margin. Stocks and ETFs are available only in cross-exchange account mode.  # noqa: E501
 
         :return: The symbol of this CrossexOrderRequest.  # noqa: E501
         :rtype: str
@@ -139,7 +139,7 @@ class CrossexOrderRequest(object):
     def symbol(self, symbol):
         """Sets the symbol of this CrossexOrderRequest.
 
-        Unique identifier Exchange_Business_Base_Counter Examples: To place a spot order for ADA/USDT on BINANCE, use `BINANCE_SPOT_ADA_USDT`; To place a USDT-margined perpetual futures order for ADA/USDT on OKX, use `OKX_FUTURE_ADA_USDT`; To place a spot margin order for ADA/USDT on GATE, use `GATE_MARGIN_ADA_USDT`; To place a spot order for ADA/USDT on BYBIT, use `BYBIT_SPOT_ADA_USDT`; To place a futures order for ADA/USD on KRAKEN, use `KRAKEN_FUTURE_ADA_USD`; To place a futures order for ADA/USDC on HYPERLIQUID, use `HYPERLIQUID_FUTURE_ADA_USDC`; To place a futures order for ADA/USDC on DERIBIT, use `DERIBIT_FUTURE_ADA_USDC`; To place a futures order for ADA/USDC on LIGHTER, use `LIGHTER_FUTURE_ADA_USDC`; To trade US stock AAPL, use `US_STOCK_AAPL_USDT`; To trade Hong Kong stock 00700, use `HK_STOCK_00700_USDT`; To trade US ETF SPY, use `US_ETF_SPY_USDT`; Spot, USDT-margined perpetual futures, spot margin, stock, and ETF orders are supported. BYBIT/DERIBIT do not currently support spot margin orders. KRAKEN, HYPERLIQUID, and LIGHTER do not currently support spot or margin orders. Stocks and ETFs support only cross-exchange account mode  # noqa: E501
+        Unique symbol in `Exchange_Business_Base_Counter` format. Examples: - Binance ADA/USDT spot: `BINANCE_SPOT_ADA_USDT` - OKX ADA/USDT USDT-margined perpetual: `OKX_FUTURE_ADA_USDT` - Gate ADA/USDT spot margin: `GATE_MARGIN_ADA_USDT` - Bybit ADA/USDT spot: `BYBIT_SPOT_ADA_USDT` - Kraken ADA/USD futures: `KRAKEN_FUTURE_ADA_USD` - Hyperliquid ADA/USDC futures: `HYPERLIQUID_FUTURE_ADA_USDC` - Deribit ADA/USDC futures: `DERIBIT_FUTURE_ADA_USDC` - Lighter ADA/USDC futures: `LIGHTER_FUTURE_ADA_USDC` - US stock AAPL: `US_STOCK_AAPL_USDT` - Hong Kong stock 00700: `HK_STOCK_00700_USDT` - US ETF SPY: `US_ETF_SPY_USDT` CrossEx supports spot, USDT-margined perpetual futures, spot margin, stock, and ETF orders. Bybit and Deribit do not currently support spot margin. Kraken, Hyperliquid, Lighter, and Aster do not currently support spot or spot margin. Stocks and ETFs are available only in cross-exchange account mode.  # noqa: E501
 
         :param symbol: The symbol of this CrossexOrderRequest.  # noqa: E501
         :type: str
@@ -213,7 +213,7 @@ class CrossexOrderRequest(object):
     def time_in_force(self):
         """Gets the time_in_force of this CrossexOrderRequest.  # noqa: E501
 
-        Defaults to GTC. Supported values: `GTC`, `IOC`, `FOK`, `POC`, `RPI` `GTC`: GoodTillCancelled `IOC`: ImmediateOrCancelled `FOK`: FillOrKill `POC`: PendingOrCancelled or PostOnly `RPI`: RPI Stocks and ETFs support only `GTC`  # noqa: E501
+        Time-in-force policy. Defaults to `GTC`.  - `GTC`: Good Till Cancelled - `IOC`: Immediate Or Cancel - `FOK`: Fill Or Kill - `POC`: Post Only (Pending or Cancelled) - `RPI`: Retail Price Improvement  Stock and ETF orders support only `GTC`. Hyperliquid, Lighter, and Aster futures do not support `FOK`.  # noqa: E501
 
         :return: The time_in_force of this CrossexOrderRequest.  # noqa: E501
         :rtype: str
@@ -224,7 +224,7 @@ class CrossexOrderRequest(object):
     def time_in_force(self, time_in_force):
         """Sets the time_in_force of this CrossexOrderRequest.
 
-        Defaults to GTC. Supported values: `GTC`, `IOC`, `FOK`, `POC`, `RPI` `GTC`: GoodTillCancelled `IOC`: ImmediateOrCancelled `FOK`: FillOrKill `POC`: PendingOrCancelled or PostOnly `RPI`: RPI Stocks and ETFs support only `GTC`  # noqa: E501
+        Time-in-force policy. Defaults to `GTC`.  - `GTC`: Good Till Cancelled - `IOC`: Immediate Or Cancel - `FOK`: Fill Or Kill - `POC`: Post Only (Pending or Cancelled) - `RPI`: Retail Price Improvement  Stock and ETF orders support only `GTC`. Hyperliquid, Lighter, and Aster futures do not support `FOK`.  # noqa: E501
 
         :param time_in_force: The time_in_force of this CrossexOrderRequest.  # noqa: E501
         :type: str

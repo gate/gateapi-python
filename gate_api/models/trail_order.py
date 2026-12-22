@@ -511,7 +511,7 @@ class TrailOrder(object):
     def reduce_only(self):
         """Gets the reduce_only of this TrailOrder.  # noqa: E501
 
-        Reduce Position Only  # noqa: E501
+        Reduce only  # noqa: E501
 
         :return: The reduce_only of this TrailOrder.  # noqa: E501
         :rtype: bool
@@ -522,7 +522,7 @@ class TrailOrder(object):
     def reduce_only(self, reduce_only):
         """Sets the reduce_only of this TrailOrder.
 
-        Reduce Position Only  # noqa: E501
+        Reduce only  # noqa: E501
 
         :param reduce_only: The reduce_only of this TrailOrder.  # noqa: E501
         :type: bool

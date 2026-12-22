@@ -61,7 +61,8 @@ class CrossexPosition(object):
         'funding_time': 'str',
         'create_time': 'str',
         'update_time': 'str',
-        'closed_pnl': 'str'
+        'closed_pnl': 'str',
+        'risk_limits': 'list[CrossexPositionRiskLimit]'
     }
 
     attribute_map = {
@@ -88,11 +89,12 @@ class CrossexPosition(object):
         'funding_time': 'funding_time',
         'create_time': 'create_time',
         'update_time': 'update_time',
-        'closed_pnl': 'closed_pnl'
+        'closed_pnl': 'closed_pnl',
+        'risk_limits': 'risk_limits'
     }
 
-    def __init__(self, user_id=None, position_id=None, symbol=None, position_side=None, initial_margin=None, isolated_margin=None, margin_mode=None, maintenance_margin=None, position_qty=None, position_value=None, upnl=None, upnl_rate=None, entry_price=None, liq_price=None, mark_price=None, leverage=None, max_leverage=None, risk_limit=None, fee=None, funding_fee=None, funding_time=None, create_time=None, update_time=None, closed_pnl=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, user_id=None, position_id=None, symbol=None, position_side=None, initial_margin=None, isolated_margin=None, margin_mode=None, maintenance_margin=None, position_qty=None, position_value=None, upnl=None, upnl_rate=None, entry_price=None, liq_price=None, mark_price=None, leverage=None, max_leverage=None, risk_limit=None, fee=None, funding_fee=None, funding_time=None, create_time=None, update_time=None, closed_pnl=None, risk_limits=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, list[CrossexPositionRiskLimit], Configuration) -> None
         """CrossexPosition - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -122,6 +124,7 @@ class CrossexPosition(object):
         self._create_time = None
         self._update_time = None
         self._closed_pnl = None
+        self._risk_limits = None
         self.discriminator = None
 
         if user_id is not None:
@@ -172,6 +175,8 @@ class CrossexPosition(object):
             self.update_time = update_time
         if closed_pnl is not None:
             self.closed_pnl = closed_pnl
+        if risk_limits is not None:
+            self.risk_limits = risk_limits
 
     @property
     def user_id(self):
@@ -724,6 +729,29 @@ class CrossexPosition(object):
         """
 
         self._closed_pnl = closed_pnl
+
+    @property
+    def risk_limits(self):
+        """Gets the risk_limits of this CrossexPosition.  # noqa: E501
+
+        Position-specific risk limits. An empty array indicates that no position-specific tiers apply. When tiers apply, the array contains one object with the position's `symbol` and its `tiers`.  # noqa: E501
+
+        :return: The risk_limits of this CrossexPosition.  # noqa: E501
+        :rtype: list[CrossexPositionRiskLimit]
+        """
+        return self._risk_limits
+
+    @risk_limits.setter
+    def risk_limits(self, risk_limits):
+        """Sets the risk_limits of this CrossexPosition.
+
+        Position-specific risk limits. An empty array indicates that no position-specific tiers apply. When tiers apply, the array contains one object with the position's `symbol` and its `tiers`.  # noqa: E501
+
+        :param risk_limits: The risk_limits of this CrossexPosition.  # noqa: E501
+        :type: list[CrossexPositionRiskLimit]
+        """
+
+        self._risk_limits = risk_limits
 
     def to_dict(self):
         """Returns the model properties as a dict"""

@@ -65,7 +65,8 @@ class SymbolListItem(object):
         'short_im': 'str',
         'short_mm': 'str',
         'long_borrowing_rate': 'str',
-        'short_borrowing_rate': 'str'
+        'short_borrowing_rate': 'str',
+        'isin': 'str'
     }
 
     attribute_map = {
@@ -96,11 +97,12 @@ class SymbolListItem(object):
         'short_im': 'short_im',
         'short_mm': 'short_mm',
         'long_borrowing_rate': 'long_borrowing_rate',
-        'short_borrowing_rate': 'short_borrowing_rate'
+        'short_borrowing_rate': 'short_borrowing_rate',
+        'isin': 'isin'
     }
 
-    def __init__(self, symbol=None, exchange=None, exchange_desc=None, quote_currency=None, quote_currency_precision=None, fx_rate=None, symbol_desc=None, category=None, asset_type=None, trade_status=None, trade_mode=None, order_fill_timing=None, icon_link=None, quote_currency_symbol=None, price_precision=None, volume_precision=None, is_ipo=None, ipo_price=None, sell_price_protection=None, buy_price_protection=None, symbol_descs=None, margin_mode=None, long_im=None, long_mm=None, short_im=None, short_mm=None, long_borrowing_rate=None, short_borrowing_rate=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, int, str, str, str, str, str, int, int, str, str, int, int, bool, str, str, str, list[I18nTxt], int, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, symbol=None, exchange=None, exchange_desc=None, quote_currency=None, quote_currency_precision=None, fx_rate=None, symbol_desc=None, category=None, asset_type=None, trade_status=None, trade_mode=None, order_fill_timing=None, icon_link=None, quote_currency_symbol=None, price_precision=None, volume_precision=None, is_ipo=None, ipo_price=None, sell_price_protection=None, buy_price_protection=None, symbol_descs=None, margin_mode=None, long_im=None, long_mm=None, short_im=None, short_mm=None, long_borrowing_rate=None, short_borrowing_rate=None, isin=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, int, str, str, str, str, str, int, int, str, str, int, int, bool, str, str, str, list[I18nTxt], int, str, str, str, str, str, str, str, Configuration) -> None
         """SymbolListItem - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -134,6 +136,7 @@ class SymbolListItem(object):
         self._short_mm = None
         self._long_borrowing_rate = None
         self._short_borrowing_rate = None
+        self._isin = None
         self.discriminator = None
 
         if symbol is not None:
@@ -192,6 +195,8 @@ class SymbolListItem(object):
             self.long_borrowing_rate = long_borrowing_rate
         if short_borrowing_rate is not None:
             self.short_borrowing_rate = short_borrowing_rate
+        if isin is not None:
+            self.isin = isin
 
     @property
     def symbol(self):
@@ -878,6 +883,29 @@ class SymbolListItem(object):
         """
 
         self._short_borrowing_rate = short_borrowing_rate
+
+    @property
+    def isin(self):
+        """Gets the isin of this SymbolListItem.  # noqa: E501
+
+        International Securities Identification Number (ISIN)  # noqa: E501
+
+        :return: The isin of this SymbolListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._isin
+
+    @isin.setter
+    def isin(self, isin):
+        """Sets the isin of this SymbolListItem.
+
+        International Securities Identification Number (ISIN)  # noqa: E501
+
+        :param isin: The isin of this SymbolListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._isin = isin
 
     def to_dict(self):
         """Returns the model properties as a dict"""

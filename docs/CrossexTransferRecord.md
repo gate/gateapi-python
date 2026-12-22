@@ -5,8 +5,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **str** | Order ID | 
 **text** | **str** | Client Custom ID | 
-**from_account_type** | **str** | Source account for this operation (&#x60;from&#x60;) (&#x60;CROSSEX_BINANCE&#x60;, &#x60;CROSSEX_OKX&#x60;, &#x60;CROSSEX_GATE&#x60;, &#x60;CROSSEX_BYBIT&#x60;, &#x60;CROSSEX_KRAKEN&#x60;, &#x60;CROSSEX_HYPERLIQUID&#x60;, &#x60;CROSSEX_DERIBIT&#x60;, &#x60;CROSSEX_LIGHTER&#x60;, &#x60;CROSSEX&#x60;, &#x60;SPOT&#x60;). | 
-**to_account_type** | **str** | Destination account for this operation (&#x60;to&#x60;) (&#x60;CROSSEX_BINANCE&#x60;, &#x60;CROSSEX_OKX&#x60;, &#x60;CROSSEX_GATE&#x60;, &#x60;CROSSEX_BYBIT&#x60;, &#x60;CROSSEX_KRAKEN&#x60;, &#x60;CROSSEX_HYPERLIQUID&#x60;, &#x60;CROSSEX_DERIBIT&#x60;, &#x60;CROSSEX_LIGHTER&#x60;, &#x60;CROSSEX&#x60;, &#x60;SPOT&#x60;). | 
+**from_account_type** | **str** | Source account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT) | 
+**to_account_type** | **str** | Destination account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT) | 
 **coin** | **str** | Currency | 
 **amount** | **str** | Transfer amount, the amount requested for the transfer | 
 **actual_receive** | **str** | Actual credited amount (has a value when status &#x3D; SUCCESS; empty for other statuses) | [optional] 

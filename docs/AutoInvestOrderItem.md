@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **type** | **str** | Type | 
 **amount** | **str** | Size | 
 **plan_id** | **int** | Plan ID | 
-**side** | **int** | direction | 
+**side** | **int** | Direction | 
 **asset** | **str** | Currency | 
 **record_id** | **int** | Record ID | 
 **total_money** | **str** | TotalAmount | 
