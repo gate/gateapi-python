@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **update_time** | **str** | Last update time in YYYY-MM-DD HH:mm:ss format. May be null. | [optional] 
 **order_type** | **str** | Order type. Always the string 1 for online orders. | 
 **order_type_text** | **str** | Order type label. Always Online for online orders. | 
+**merchant_order_id** | **str** | Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

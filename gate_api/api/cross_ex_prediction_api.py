@@ -128,7 +128,7 @@ class CrossExPredictionApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = []  # noqa: E501
+        auth_settings = ['apiv4']  # noqa: E501
 
         return self.api_client.call_api(
             '/crossex/prediction/rule/symbols', 'GET',

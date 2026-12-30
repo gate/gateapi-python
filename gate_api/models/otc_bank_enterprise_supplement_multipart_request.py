@@ -46,7 +46,15 @@ class OtcBankEnterpriseSupplementMultipartRequest(object):
         'share_holding_structure': 'str',
         'funds_statement': 'str',
         'additional': 'str',
-        'relationship_proof': 'str'
+        'relationship_proof': 'str',
+        'supplement_type': 'str',
+        'request_id': 'str',
+        'material_schema_version': 'int',
+        'binding_reason': 'str',
+        'withdrawal_relationship': 'str',
+        'agreement_version': 'str',
+        'agreement_accepted': 'bool',
+        'bank_materials': 'str'
     }
 
     attribute_map = {
@@ -58,11 +66,19 @@ class OtcBankEnterpriseSupplementMultipartRequest(object):
         'share_holding_structure': 'share_holding_structure',
         'funds_statement': 'funds_statement',
         'additional': 'additional',
-        'relationship_proof': 'relationship_proof'
+        'relationship_proof': 'relationship_proof',
+        'supplement_type': 'supplement_type',
+        'request_id': 'request_id',
+        'material_schema_version': 'material_schema_version',
+        'binding_reason': 'binding_reason',
+        'withdrawal_relationship': 'withdrawal_relationship',
+        'agreement_version': 'agreement_version',
+        'agreement_accepted': 'agreement_accepted',
+        'bank_materials': 'bank_materials'
     }
 
-    def __init__(self, uid=None, bank_id=None, certificate=None, share_holders=None, passport=None, share_holding_structure=None, funds_statement=None, additional=None, relationship_proof=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, uid=None, bank_id=None, certificate=None, share_holders=None, passport=None, share_holding_structure=None, funds_statement=None, additional=None, relationship_proof=None, supplement_type=None, request_id=None, material_schema_version=None, binding_reason=None, withdrawal_relationship=None, agreement_version=None, agreement_accepted=None, bank_materials=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, int, str, str, str, bool, str, Configuration) -> None
         """OtcBankEnterpriseSupplementMultipartRequest - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -77,6 +93,14 @@ class OtcBankEnterpriseSupplementMultipartRequest(object):
         self._funds_statement = None
         self._additional = None
         self._relationship_proof = None
+        self._supplement_type = None
+        self._request_id = None
+        self._material_schema_version = None
+        self._binding_reason = None
+        self._withdrawal_relationship = None
+        self._agreement_version = None
+        self._agreement_accepted = None
+        self._bank_materials = None
         self.discriminator = None
 
         if uid is not None:
@@ -96,6 +120,22 @@ class OtcBankEnterpriseSupplementMultipartRequest(object):
             self.additional = additional
         if relationship_proof is not None:
             self.relationship_proof = relationship_proof
+        if supplement_type is not None:
+            self.supplement_type = supplement_type
+        if request_id is not None:
+            self.request_id = request_id
+        if material_schema_version is not None:
+            self.material_schema_version = material_schema_version
+        if binding_reason is not None:
+            self.binding_reason = binding_reason
+        if withdrawal_relationship is not None:
+            self.withdrawal_relationship = withdrawal_relationship
+        if agreement_version is not None:
+            self.agreement_version = agreement_version
+        if agreement_accepted is not None:
+            self.agreement_accepted = agreement_accepted
+        if bank_materials is not None:
+            self.bank_materials = bank_materials
 
     @property
     def uid(self):
@@ -301,6 +341,217 @@ class OtcBankEnterpriseSupplementMultipartRequest(object):
         """
 
         self._relationship_proof = relationship_proof
+
+    @property
+    def supplement_type(self):
+        """Gets the supplement_type of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.  # noqa: E501
+
+        :return: The supplement_type of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._supplement_type
+
+    @supplement_type.setter
+    def supplement_type(self, supplement_type):
+        """Sets the supplement_type of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.  # noqa: E501
+
+        :param supplement_type: The supplement_type of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["material_supplement", "compliance_supplement"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and supplement_type not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `supplement_type` ({0}), must be one of {1}"  # noqa: E501
+                .format(supplement_type, allowed_values)
+            )
+
+        self._supplement_type = supplement_type
+
+    @property
+    def request_id(self):
+        """Gets the request_id of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.  # noqa: E501
+
+        :return: The request_id of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._request_id
+
+    @request_id.setter
+    def request_id(self, request_id):
+        """Sets the request_id of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.  # noqa: E501
+
+        :param request_id: The request_id of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                request_id is not None and len(request_id) > 64):
+            raise ValueError("Invalid value for `request_id`, length must be less than or equal to `64`")  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                request_id is not None and len(request_id) < 1):
+            raise ValueError("Invalid value for `request_id`, length must be greater than or equal to `1`")  # noqa: E501
+
+        self._request_id = request_id
+
+    @property
+    def material_schema_version(self):
+        """Gets the material_schema_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        2=categorized material schema.  # noqa: E501
+
+        :return: The material_schema_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: int
+        """
+        return self._material_schema_version
+
+    @material_schema_version.setter
+    def material_schema_version(self, material_schema_version):
+        """Sets the material_schema_version of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        2=categorized material schema.  # noqa: E501
+
+        :param material_schema_version: The material_schema_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [2]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and material_schema_version not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `material_schema_version` ({0}), must be one of {1}"  # noqa: E501
+                .format(material_schema_version, allowed_values)
+            )
+
+        self._material_schema_version = material_schema_version
+
+    @property
+    def binding_reason(self):
+        """Gets the binding_reason of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.  # noqa: E501
+
+        :return: The binding_reason of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._binding_reason
+
+    @binding_reason.setter
+    def binding_reason(self, binding_reason):
+        """Sets the binding_reason of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.  # noqa: E501
+
+        :param binding_reason: The binding_reason of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                binding_reason is not None and len(binding_reason) > 500):
+            raise ValueError("Invalid value for `binding_reason`, length must be less than or equal to `500`")  # noqa: E501
+
+        self._binding_reason = binding_reason
+
+    @property
+    def withdrawal_relationship(self):
+        """Gets the withdrawal_relationship of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.  # noqa: E501
+
+        :return: The withdrawal_relationship of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._withdrawal_relationship
+
+    @withdrawal_relationship.setter
+    def withdrawal_relationship(self, withdrawal_relationship):
+        """Sets the withdrawal_relationship of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.  # noqa: E501
+
+        :param withdrawal_relationship: The withdrawal_relationship of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                withdrawal_relationship is not None and len(withdrawal_relationship) > 500):
+            raise ValueError("Invalid value for `withdrawal_relationship`, length must be less than or equal to `500`")  # noqa: E501
+
+        self._withdrawal_relationship = withdrawal_relationship
+
+    @property
+    def agreement_version(self):
+        """Gets the agreement_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        Send agreement.version only when requires_confirmation=true.  # noqa: E501
+
+        :return: The agreement_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._agreement_version
+
+    @agreement_version.setter
+    def agreement_version(self, agreement_version):
+        """Sets the agreement_version of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        Send agreement.version only when requires_confirmation=true.  # noqa: E501
+
+        :param agreement_version: The agreement_version of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                agreement_version is not None and len(agreement_version) > 64):
+            raise ValueError("Invalid value for `agreement_version`, length must be less than or equal to `64`")  # noqa: E501
+
+        self._agreement_version = agreement_version
+
+    @property
+    def agreement_accepted(self):
+        """Gets the agreement_accepted of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.  # noqa: E501
+
+        :return: The agreement_accepted of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: bool
+        """
+        return self._agreement_accepted
+
+    @agreement_accepted.setter
+    def agreement_accepted(self, agreement_accepted):
+        """Sets the agreement_accepted of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.  # noqa: E501
+
+        :param agreement_accepted: The agreement_accepted of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: bool
+        """
+
+        self._agreement_accepted = agreement_accepted
+
+    @property
+    def bank_materials(self):
+        """Gets the bank_materials of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+
+        JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.  # noqa: E501
+
+        :return: The bank_materials of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._bank_materials
+
+    @bank_materials.setter
+    def bank_materials(self, bank_materials):
+        """Sets the bank_materials of this OtcBankEnterpriseSupplementMultipartRequest.
+
+        JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.  # noqa: E501
+
+        :param bank_materials: The bank_materials of this OtcBankEnterpriseSupplementMultipartRequest.  # noqa: E501
+        :type: str
+        """
+
+        self._bank_materials = bank_materials
 
     def to_dict(self):
         """Returns the model properties as a dict"""

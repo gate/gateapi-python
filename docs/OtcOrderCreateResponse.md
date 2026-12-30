@@ -1,10 +1,12 @@
-# OtcBankCreateResponseData
+# OtcOrderCreateResponse
 
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**bank_id** | **int** | Bank card primary key in otc_rds. | 
-**status** | **int** | Review status (e.g., pending review). | 
+**code** | **int** | Business code. 0 indicates success. | 
+**message** | **str** | Message | 
+**data** | [**OtcOrderCreateData**](OtcOrderCreateData.md) |  | [optional] 
+**timestamp** | **int** | Server Unix timestamp in seconds | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -326,7 +326,7 @@ class OrderListItem(object):
     def trade_status(self):
         """Gets the trade_status of this OrderListItem.  # noqa: E501
 
-        Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market.  # noqa: E501
+        Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. - night_market: Overnight trading session.  # noqa: E501
 
         :return: The trade_status of this OrderListItem.  # noqa: E501
         :rtype: str
@@ -337,12 +337,12 @@ class OrderListItem(object):
     def trade_status(self, trade_status):
         """Sets the trade_status of this OrderListItem.
 
-        Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market.  # noqa: E501
+        Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. - night_market: Overnight trading session.  # noqa: E501
 
         :param trade_status: The trade_status of this OrderListItem.  # noqa: E501
         :type: str
         """
-        allowed_values = ["pre_market", "open", "post_market"]  # noqa: E501
+        allowed_values = ["pre_market", "open", "post_market", "night_market"]  # noqa: E501
         if self.local_vars_configuration.client_side_validation and trade_status not in allowed_values:  # noqa: E501
             raise ValueError(
                 "Invalid value for `trade_status` ({0}), must be one of {1}"  # noqa: E501

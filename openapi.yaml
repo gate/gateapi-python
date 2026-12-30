@@ -5,7 +5,7 @@ info:
     APIv4 provides operations related to spot, margin, and contract trading, including
     public interfaces for querying market data and authenticated private interfaces
     for implementing API-based automated trading.'
-  version: v4.106.195
+  version: v4.106.202
   x-betaNum: 2
   title: Gate API
   contact:
@@ -3066,7 +3066,8 @@ components:
           example: '200.12'
         client_order_id:
           type: string
-          description: Client-defined order ID
+          maxLength: 30
+          description: 'Client-defined order ID. Maximum length: 30 characters.'
           example: client-202607070001
     TradFiSpotOrderUpdateRequest:
       type: object
@@ -4756,8 +4757,8 @@ components:
           example: aW1hZ2UvcG5n
         scene:
           type: string
-          description: Business scene, optional, defaults to general; determines temporary
-            path and production directory after relocation
+          description: general = payment receipt (default), bank = bank documents,
+            assessment = professional verification, credit = limit increase.
           default: general
           enum:
           - general
@@ -4890,6 +4891,15 @@ components:
           - RECIPIENT
           - PERSON
           - VA
+        merchant_order_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9._-]+$
+          description: Optional case-sensitive merchant order ID of 1 to 64 letters
+            (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse
+            an ID for a new order in the same category.
+          example: FIAT-265
       required:
       - type
       - side
@@ -4935,6 +4945,15 @@ components:
           description: Parameter returned by the quote API
           example: dsafjkdshfjdsjkfah
           type: string
+        merchant_order_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9._-]+$
+          description: Optional case-sensitive merchant order ID of 1 to 64 letters
+            (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse
+            an ID for a new order in the same category.
+          example: SC-82
       required:
       - pay_coin
       - get_coin
@@ -5049,6 +5068,25 @@ components:
       - message
       - data
       - timestamp
+    OtcOrderCreateResponse:
+      title: OtcOrderCreateResponse
+      type: object
+      properties:
+        code:
+          type: integer
+          description: Business code. 0 indicates success.
+        message:
+          type: string
+          description: Message
+        data:
+          $ref: '#/components/schemas/OtcOrderCreateData'
+        timestamp:
+          type: integer
+          description: Server Unix timestamp in seconds
+      required:
+      - code
+      - message
+      - timestamp
     OtcStableCoinOrderCreateResponse:
       title: OtcStableCoinOrderCreateResponse
       type: object
@@ -5062,6 +5100,8 @@ components:
         timestamp:
           type: integer
           description: Server Unix timestamp in seconds
+        data:
+          $ref: '#/components/schemas/OtcStableCoinOrderCreateData'
       required:
       - code
       - message
@@ -5069,6 +5109,45 @@ components:
     OtcBankListResponse:
       title: OtcBankListResponse
       type: object
+      example:
+        code: 0
+        message: success
+        data:
+          lists:
+          - id: '1001'
+            bank_id: '1001'
+            current_bank_id: '1001'
+            bank_account_name: Example Person
+            bank_name: Example Bank
+            bank_country: '71'
+            iban: EXAM********0001
+            iban_masked: EXAM********0001
+            status: '1'
+            is_default: 1
+            is_same_name_account: 1
+            is_corporate: 0
+            compliance_status: pass
+            channel_status: pass
+            supplement_source: legacy_rollout
+            supplement_status: to_submit
+            deadline_at: '2027-01-31T00:00:00Z'
+            supplement_overdue: false
+            cooling_off_remaining_seconds: 0
+            can_order: true
+            can_delete: true
+            allowed_actions:
+            - delete
+            - supplement
+          quota:
+            owner_uid: '88000001'
+            total_limit: 10
+            total_occupied_count: 1
+            active_limit: 5
+            active_count: 1
+            total_remaining: 9
+            active_remaining: 4
+          total_count: 1
+        timestamp: 1797206400
       properties:
         code:
           type: integer
@@ -5103,7 +5182,8 @@ components:
                     description: Bank address
                   iban:
                     type: string
-                    description: IBAN number
+                    description: Masked account number or IBAN. Omit it on resubmission
+                      if unchanged; submit the full account number when changed.
                   swift:
                     type: string
                     description: SWIFT code
@@ -5124,15 +5204,219 @@ components:
                     description: Update time
                   status:
                     type: string
-                    description: Status
+                    description: 'String status: 1=approved; 2=pending; 3=editing;
+                      90=invalid; 99=rejected or an old replaced record; 100=deleted.'
                   is_default:
                     type: integer
                     description: Whether it is the default bank card. 1 - Yes, 0 -
                       No
+                  bank_id:
+                    type: string
+                    description: Bank ID as a decimal string.
+                    pattern: ^[1-9][0-9]*$
+                    example: '1001'
+                  current_bank_id:
+                    type: string
+                    description: Current effective bank ID after a successful replacement.
+                    pattern: ^[1-9][0-9]*$
+                    example: '1001'
+                  bank_country_name:
+                    type: string
+                    description: Bank country or region name.
+                  iban_masked:
+                    type: string
+                    description: Masked account number, displayed consistently with
+                      iban.
+                  is_same_name_account:
+                    type: integer
+                    description: 0=non-same-name; 1=same-name, determined by the server.
+                    enum:
+                    - 0
+                    - 1
+                  is_corporate:
+                    type: integer
+                    description: 0=individual bank; 1=corporate bank.
+                    enum:
+                    - 0
+                    - 1
+                  compliance_status:
+                    type: string
+                    description: 'Compliance review: pending=awaiting review; pass=approved;
+                      reject=rejected.'
+                    enum:
+                    - pending
+                    - pass
+                    - reject
+                  channel_status:
+                    type: string
+                    description: 'Channel review: pending=awaiting review; pass=approved;
+                      reject=rejected.'
+                    enum:
+                    - pending
+                    - pass
+                    - reject
+                  channel_pending_reason:
+                    type: string
+                    description: to_authenticate=awaiting authentication; reviewing=channel
+                      review in progress; null=no applicable detail.
+                    nullable: true
+                    enum:
+                    - to_authenticate
+                    - reviewing
+                  supplement_status:
+                    type: string
+                    description: none=not required; to_submit=awaiting submission;
+                      reviewing=under review; reject=rejected; pass=approved.
+                    enum:
+                    - none
+                    - to_submit
+                    - reviewing
+                    - reject
+                    - pass
+                  review_version:
+                    type: integer
+                    description: Latest version of the rejected application for resubmission;
+                      do not increment it locally.
+                    format: int64
+                    minimum: 0
+                  submission_version:
+                    type: integer
+                    description: Server-side submission round.
+                    minimum: 0
+                  allowed_actions:
+                    type: array
+                    description: 'Server-authorized actions: delete=delete; view=details;
+                      supplement=supplement; resubmit=resubmit rejection; set_default=set
+                      default; bind_new=add a new bank.'
+                    items:
+                      type: string
+                      enum:
+                      - delete
+                      - view
+                      - supplement
+                      - resubmit
+                      - set_default
+                      - bind_new
+                  binding_reason:
+                    type: string
+                    description: Reason for binding a non-same-name bank, at most
+                      500 characters; empty if unavailable.
+                    maxLength: 500
+                  withdrawal_relationship:
+                    type: string
+                    description: Withdrawal relationship explanation, at most 500
+                      characters; empty if unavailable.
+                    maxLength: 500
+                  original_bank_id:
+                    type: string
+                    description: Bank ID as a decimal string.
+                    pattern: ^[1-9][0-9]*$
+                    example: '1001'
+                    nullable: true
+                  active_supplement_bank_id:
+                    type: string
+                    description: Bank ID as a decimal string.
+                    pattern: ^[1-9][0-9]*$
+                    example: '1001'
+                    nullable: true
+                  replaced_by_bank_id:
+                    type: string
+                    description: Bank ID as a decimal string.
+                    pattern: ^[1-9][0-9]*$
+                    example: '1001'
+                    nullable: true
+                  compliance_memo:
+                    type: string
+                    description: Compliance review notes.
+                    nullable: true
+                  channel_memo:
+                    type: string
+                    description: Channel review notes.
+                    nullable: true
+                  reject_reason:
+                    type: string
+                    description: Current rejection reason.
+                    nullable: true
+                  supplement_reject_reason:
+                    type: string
+                    description: Supplement rejection reason.
+                    nullable: true
+                  approved_at:
+                    type: string
+                    description: Approval time for the current application. UTC.
+                    format: date-time
+                    nullable: true
+                  first_approved_at:
+                    type: string
+                    description: First approval time. UTC.
+                    format: date-time
+                    nullable: true
+                  cooling_off_expire_at:
+                    type: string
+                    description: Cooling-off deadline; normally 24 hours for same-name
+                      and 48 hours for non-same-name new banks, subject to server
+                      policy. UTC.
+                    format: date-time
+                    nullable: true
+                  deadline_at:
+                    type: string
+                    description: Deadline of an active supplementation campaign; null
+                      if not configured. UTC.
+                    format: date-time
+                    nullable: true
+                  cooling_off_remaining_seconds:
+                    type: integer
+                    description: Remaining cooling-off seconds.
+                    minimum: 0
+                  can_order:
+                    type: boolean
+                    description: Whether bank lifecycle conditions allow orders; other
+                      trading admission checks still apply.
+                  can_delete:
+                    type: boolean
+                    description: Whether deletion is currently allowed.
+                  activation_pending:
+                    type: boolean
+                    description: Whether both reviews passed but quota activation
+                      is pending.
+                  supplement_overdue:
+                    type: boolean
+                    description: Whether supplementation is overdue.
+                  activation_block_reason:
+                    type: string
+                    description: BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is
+                      exhausted; null when not blocked.
+                    nullable: true
+                  trade_block_reason:
+                    type: string
+                    description: BANK_COOLING_OFF=cooling-off period; BANK_SUPPLEMENT_EXPIRED=overdue
+                      supplementation; null when not blocked.
+                    nullable: true
+                  supplement_source:
+                    type: string
+                    description: none=none; legacy_rollout=historical migration; missing_statement=missing
+                      bank statement.
+                    enum:
+                    - none
+                    - legacy_rollout
+                    - missing_statement
+                  lifecycle_reject_reason:
+                    type: string
+                    description: supplement_expired=rejected for overdue supplementation;
+                      otherwise null.
+                    nullable: true
+                    enum:
+                    - supplement_expired
                 required:
                 - id
                 - bank_account_name
                 - bank_name
+            quota:
+              $ref: '#/components/schemas/OtcBankQuota'
+            total_count:
+              type: integer
+              description: Number of matching current banks.
+              minimum: 0
           required:
           - lists
         timestamp:
@@ -5439,6 +5723,10 @@ components:
             create_time:
               type: string
               description: Created time
+            merchant_order_id:
+              type: string
+              description: Merchant order ID assigned to the online order. Both lookup
+                methods return it when assigned. Otherwise the field is omitted.
           required:
           - order_id
           - uid
@@ -5456,17 +5744,15 @@ components:
       - data
     OtcBankCreateMultipartRequest:
       type: object
-      description: 'Inner create-bank-card `multipart/form-data`. Account-opening
-        proof file (choose one):
-
-
-        - **Pre-upload**: `documentation_file_key` + `file_type` (call `POST /otc/upload/pre_upload`
-        first, `scene=bank`);
-
-        - **Multipart direct upload**: `documentation_file` file field.'
+      description: Form request for adding a bank account. In the compliance flow,
+        send bank_materials as a serialized JSON object in a single form field. When
+        submitting proof of account opening in the legacy flow, upload documentation_file
+        directly or submit both documentation_file_key and file_type from the pre-upload
+        flow. API bank creation is exempt from address-proof and liveness checks.
       properties:
         bank_account_name:
           type: string
+          description: Bank account holder name in plain UTF-8.
         bank_name:
           type: string
         bank_country:
@@ -5494,6 +5780,43 @@ components:
           type: string
           description: Required when using documentation_file_key; plaintext MIME
             or its base64
+        request_id:
+          type: string
+          description: Action idempotency key. The same key and payload replay the
+            original result; a changed payload conflicts.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        bank_materials:
+          type: string
+          description: JSON object text containing categorized key/file_type references.
+            An empty object does not clear all categories.
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
       required:
       - bank_account_name
       - bank_name
@@ -5501,15 +5824,11 @@ components:
       - bank_address
       - iban
       - swift
-      oneOf:
-      - required:
-        - documentation_file
-      - required:
-        - documentation_file_key
-        - file_type
     OtcBankCreateResponse:
       type: object
-      description: Bank card created successfully (Inner returns bank_id and status).
+      description: On success, bank_id is an integer. New same-name accounts start
+        with compliance pending, channel approved and status 2. For validation error
+        71100100, see data.errors.
       properties:
         code:
           type: integer
@@ -5520,13 +5839,39 @@ components:
           properties:
             bank_id:
               type: integer
-              description: Bank card primary key in otc_rds.
+              format: int64
+              description: New bank ID as a JSON integer, consistent across legacy
+                and compliance flows.
+              example: 1001
             status:
               type: integer
-              description: Review status (e.g., pending review).
-          required:
-          - bank_id
-          - status
+              description: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected
+                or an old replaced record; 100=deleted.
+              enum:
+              - 1
+              - 2
+              - 3
+              - 90
+              - 99
+              - 100
+            submission_version:
+              type: integer
+              description: Server-side submission round.
+              minimum: 0
+            quota:
+              $ref: '#/components/schemas/OtcBankQuota'
+            error_key:
+              type: string
+              description: Business error identifier.
+            errors:
+              type: object
+              description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+              additionalProperties:
+                type: string
+          title: OtcBankCreateResult
+          description: When code=0, contains integer bank_id and integer status. On
+            business failure, returns error_key, errors or other failure context;
+            do not decode it as a successful creation result.
         timestamp:
           type: integer
       required:
@@ -5543,10 +5888,11 @@ components:
       - bank_id
     OtcBankPersonalSupplementMultipartRequest:
       type: object
-      description: 'Personal supplement `multipart/form-data`. File field names are
-        fixed: `id_document_front`, `id_document_back`, `address_proof` (aligned with
-        the checklist `code`); the optional string field `relationship_proof` (JSON
-        text) is merged with the upload result.'
+      description: Ordinary supplementation retains the legacy file fields or relationship_proof
+        below. Compliance supplementation selects evidence from the dynamic checklist
+        and does not require legacy categories. bank_materials is a JSON object string;
+        omit it or use {} to retain evidence. Direct uploads use category or category[]
+        field names, with at most 5 files per category.
       properties:
         bank_id:
           type: string
@@ -5563,21 +5909,63 @@ components:
         relationship_proof:
           type: string
           description: Optional. JSON string of relationship_proof.
+        supplement_type:
+          type: string
+          enum:
+          - material_supplement
+          - compliance_supplement
+          description: 'material_supplement: ordinary material supplement; compliance_supplement:
+            compliance supplement for an existing bank. Omission defaults to ordinary
+            supplementation, but server-side supplement source 1 or 2 selects the
+            compliance flow automatically.'
+        request_id:
+          type: string
+          description: Supply an explicit idempotency key of 1–64 characters. If omitted,
+            the server generates an identifier for this action only; retries across
+            requests are not guaranteed to replay.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+        bank_materials:
+          type: string
+          description: JSON object string for categorized compliance evidence; categories,
+            file references and empty arrays follow OtcBankMaterials.
+          example: '{"bank_statement":[]}'
       required:
       - bank_id
-      anyOf:
-      - required:
-        - relationship_proof
-      - required:
-        - id_document_front
-        - id_document_back
-        - address_proof
     OtcBankEnterpriseSupplementMultipartRequest:
       type: object
-      description: 'Enterprise supplement `multipart/form-data`. File field names:
-        `certificate`, `share_holders`, `passport`, `share_holding_structure`; optional
-        `funds_statement`, `additional`. Optional string field `relationship_proof`
-        (JSON) is merged into the request.'
+      description: Ordinary supplementation retains the legacy file fields or relationship_proof
+        below. Compliance supplementation selects evidence from the dynamic checklist
+        and does not require legacy categories. bank_materials is a JSON object string;
+        omit it or use {} to retain evidence. Direct uploads use category or category[]
+        field names, with at most 5 files per category.
       properties:
         uid:
           type: string
@@ -5610,16 +5998,56 @@ components:
         relationship_proof:
           type: string
           description: Optional. JSON string of relationship_proof.
+        supplement_type:
+          type: string
+          enum:
+          - material_supplement
+          - compliance_supplement
+          description: 'material_supplement: ordinary material supplement; compliance_supplement:
+            compliance supplement for an existing bank. Omission defaults to ordinary
+            supplementation, but server-side supplement source 1 or 2 selects the
+            compliance flow automatically.'
+        request_id:
+          type: string
+          description: Supply an explicit idempotency key of 1–64 characters. If omitted,
+            the server generates an identifier for this action only; retries across
+            requests are not guaranteed to replay.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+        bank_materials:
+          type: string
+          description: JSON object string for categorized compliance evidence; categories,
+            file references and empty arrays follow OtcBankMaterials.
+          example: '{"bank_statement":[]}'
       required:
       - bank_id
-      anyOf:
-      - required:
-        - relationship_proof
-      - required:
-        - certificate
-        - share_holders
-        - passport
-        - share_holding_structure
     OtcBankSupplementChecklistResponse:
       title: OtcBankSupplementChecklistResponse
       type: object
@@ -5633,9 +6061,7 @@ components:
           properties:
             user_type:
               type: string
-              description: '`personal` or `enterprise`, matching the supplementary
-                document submission type; `items[].description` describes the submission
-                requirements for each item'
+              description: personal=individual; enterprise=enterprise.
               enum:
               - personal
               - enterprise
@@ -5643,6 +6069,77 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/OtcBankSupplementChecklistItem'
+            quota:
+              $ref: '#/components/schemas/OtcBankQuota'
+            is_same_name_account:
+              type: integer
+              description: 0=non-same-name; 1=same-name; null=no holder-name context.
+              nullable: true
+              enum:
+              - 0
+              - 1
+            material_rule_version:
+              type: string
+              description: Current material-rule version. A fallback version does
+                not establish submission readiness.
+              nullable: true
+            skip_material_page:
+              type: boolean
+              description: Whether document entry can be skipped. For a company account
+                in another name, both explanations are required even when documents
+                are reused, so this is false.
+            material_reuse:
+              $ref: '#/components/schemas/OtcBankMaterialReuse'
+            agreement:
+              $ref: '#/components/schemas/OtcBankAgreement'
+            readiness:
+              $ref: '#/components/schemas/OtcBankReadiness'
+            pending_dependencies:
+              type: array
+              description: Pending dependencies. items=[] does not mean that no materials
+                are required.
+              items:
+                type: string
+            kyc_pending_items:
+              type: array
+              description: Markers for new KYC dependencies; they do not change the
+                API exemptions for address proof and liveness.
+              items:
+                type: string
+            bank:
+              $ref: '#/components/schemas/OtcBankComplianceDetail'
+            error_key:
+              type: string
+              description: Business error identifier.
+            message_key:
+              type: string
+              description: Translation key.
+            message_params:
+              $ref: '#/components/schemas/OtcBankMessageParams'
+            limit:
+              type: integer
+              description: Effective limit.
+            add_bank_permission:
+              $ref: '#/components/schemas/OtcBankAddPermission'
+            errors:
+              type: object
+              description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+              additionalProperties:
+                type: string
+            current_bank_id:
+              type: string
+              description: Bank ID as a decimal string.
+              pattern: ^[1-9][0-9]*$
+              example: '1001'
+            supplement_type:
+              type: string
+              enum:
+              - material_supplement
+              - compliance_supplement
+              description: 'material_supplement: ordinary material supplement; compliance_supplement:
+                compliance supplement for an existing bank. Omission defaults to ordinary
+                supplementation, but server-side supplement source 1 or 2 selects
+                the compliance flow automatically.'
           required:
           - user_type
           - items
@@ -5652,14 +6149,388 @@ components:
       - code
       - message
       - data
+    OtcBankRequirementsResponse:
+      title: OtcBankRequirementsResponse
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 0=business success; nonzero=business failure. Always inspect
+            code first.
+        message:
+          type: string
+          description: Message in the current language.
+        data:
+          $ref: '#/components/schemas/OtcBankRequirementsData'
+        timestamp:
+          type: integer
+          description: Optional timestamp from compatibility endpoints; not guaranteed
+            for new queries.
+      required:
+      - code
+      - message
+      - data
+    OtcBankDetailResponse:
+      title: OtcBankDetailResponse
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 0=business success; nonzero=business failure. Always inspect
+            code first.
+        message:
+          type: string
+          description: Message in the current language.
+        data:
+          $ref: '#/components/schemas/OtcBankDetailData'
+        timestamp:
+          type: integer
+          description: Optional timestamp from compatibility endpoints; not guaranteed
+            for new queries.
+      required:
+      - code
+      - message
+      - data
+    OtcBankMutationResponse:
+      title: OtcBankMutationResponse
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 0=business success; nonzero=business failure. Always inspect
+            code first.
+        message:
+          type: string
+          description: Message in the current language.
+        data:
+          $ref: '#/components/schemas/OtcBankMutationData'
+        timestamp:
+          type: integer
+          description: Optional timestamp from compatibility endpoints; not guaranteed
+            for new queries.
+      required:
+      - code
+      - message
+      - data
+    OtcBankSupplementSummaryResponse:
+      title: OtcBankSupplementSummaryResponse
+      type: object
+      example:
+        code: 0
+        message: success
+        data:
+          has_pending: true
+          count: 1
+          pending_count: 1
+          deadline_at: '2027-01-31T00:00:00Z'
+          update_url: https://example.invalid/otc/bank
+      properties:
+        code:
+          type: integer
+          description: 0=business success; nonzero=business failure. Always inspect
+            code first.
+        message:
+          type: string
+          description: Message in the current language.
+        data:
+          $ref: '#/components/schemas/OtcBankSupplementSummaryData'
+        timestamp:
+          type: integer
+          description: Optional timestamp from compatibility endpoints; not guaranteed
+            for new queries.
+      required:
+      - code
+      - message
+      - data
+    OtcBankCreateRequest:
+      title: OtcBankCreateRequest
+      type: object
+      properties:
+        bank_account_name:
+          type: string
+          description: Bank account holder name in plain UTF-8.
+        bank_name:
+          type: string
+          description: Bank name
+        bank_country:
+          type: string
+          description: Bank country or region identifier.
+        bank_address:
+          type: string
+          description: Bank address
+        iban:
+          type: string
+          description: Full account number or IBAN, at least 8 characters; masked
+            values are rejected.
+          minLength: 8
+          pattern: ^[^*•]{8,}$
+        swift:
+          type: string
+          description: Bank SWIFT/BIC.
+        remittance_line_number:
+          type: string
+          description: Routing number; may be empty.
+          nullable: true
+        agent_bank_name:
+          type: string
+          description: Intermediary bank name; may be empty.
+          nullable: true
+        agent_bank_swift:
+          type: string
+          description: Intermediary bank SWIFT; may be empty.
+          nullable: true
+        request_id:
+          type: string
+          description: Action idempotency key. The same key and payload replay the
+            original result; a changed payload conflicts.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterials'
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+      description: Provide the documents listed in requirements. KYC, country restrictions
+        and limits still apply. Omit liveness_verification_id.
+      required:
+      - bank_account_name
+      - bank_name
+      - bank_country
+      - bank_address
+      - iban
+      - swift
+    OtcBankSupplementRequest:
+      title: OtcBankSupplementRequest
+      type: object
+      properties:
+        original_bank_id:
+          type: string
+          description: Current original bank ID, not the rejected application ID.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        request_id:
+          type: string
+          description: Action idempotency key. The same key and payload replay the
+            original result; a changed payload conflicts.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterials'
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+      description: Materials-only supplementation. Bank details are read-only; omit
+        the holder name, IBAN and other bank fields.
+      required:
+      - original_bank_id
+      - request_id
+    OtcBankResubmitRequest:
+      title: OtcBankResubmitRequest
+      type: object
+      properties:
+        bank_id:
+          type: string
+          description: Rejected record ID; use the rejected child application ID for
+            a rejected supplement.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        review_version:
+          type: integer
+          description: Latest version of the rejected application for resubmission;
+            do not increment it locally.
+          format: int64
+          minimum: 0
+        bank_account_name:
+          type: string
+          description: Bank account holder name in plain UTF-8.
+        bank_name:
+          type: string
+          description: Bank name
+        bank_country:
+          type: string
+          description: Bank country or region identifier.
+        bank_address:
+          type: string
+          description: Bank address
+        iban:
+          type: string
+          description: Full account number or IBAN, at least 8 characters; masked
+            values are rejected.
+          minLength: 8
+          pattern: ^[^*•]{8,}$
+        swift:
+          type: string
+          description: Bank SWIFT/BIC.
+        remittance_line_number:
+          type: string
+          description: Routing number; may be empty.
+          nullable: true
+        agent_bank_name:
+          type: string
+          description: Intermediary bank name; may be empty.
+          nullable: true
+        agent_bank_swift:
+          type: string
+          description: Intermediary bank SWIFT; may be empty.
+          nullable: true
+        request_id:
+          type: string
+          description: Action idempotency key. The same key and payload replay the
+            original result; a changed payload conflicts.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterials'
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+      description: Omit unchanged bank fields so the server retains them. Never send
+        a masked IBAN; provide the full value when changing it. Resubmission creates
+        a new review round without reopening a terminal record.
+      required:
+      - bank_id
+      - review_version
+      - request_id
+    OtcBankLegacyComplianceSupplementRequest:
+      title: OtcBankLegacyComplianceSupplementRequest
+      type: object
+      properties:
+        request_id:
+          type: string
+          description: Supply an explicit idempotency key of 1–64 characters. If omitted,
+            the server generates an identifier for this action only; retries across
+            requests are not guaranteed to replay.
+          minLength: 1
+          maxLength: 64
+        material_schema_version:
+          type: integer
+          description: 2=categorized material schema.
+          enum:
+          - 2
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterials'
+        binding_reason:
+          type: string
+          description: Binding reason; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.binding_reason.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship; always required for corporate non-same-name
+            banks, otherwise subject to material rules. UTF-8 string, at most 500
+            characters. When required, omitted, empty or whitespace-only input returns
+            71100100/data.errors.withdrawal_relationship.
+          maxLength: 500
+        agreement_version:
+          type: string
+          description: Send agreement.version only when requires_confirmation=true.
+          maxLength: 64
+        agreement_accepted:
+          type: boolean
+          description: Send true only when confirmation is required and the user explicitly
+            agrees. Otherwise omit this field.
+        bank_id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1001
+          description: Current original bank ID, not the rejected child application
+            ID. Multipart forms use its decimal string representation.
+        supplement_type:
+          type: string
+          enum:
+          - material_supplement
+          - compliance_supplement
+          description: 'material_supplement: ordinary material supplement; compliance_supplement:
+            compliance supplement for an existing bank. Omission defaults to ordinary
+            supplementation, but server-side supplement source 1 or 2 selects the
+            compliance flow automatically.'
+      description: Materials-only supplementation. Bank details are read-only; omit
+        the holder name, IBAN and other bank fields.
+      required:
+      - bank_id
     OtcUploadPreUploadData:
       type: object
       description: Pre-upload credentials and S3 direct-upload parameters
       properties:
         file_key:
           type: string
-          description: Base64 temporary object path; pass back **unchanged** on business
-            submit—do not decode
+          description: Base64 file path. Pass it unchanged for payment receipts. Decode
+            once for the key in bank_materials and relationship_proof.
         url:
           type: string
           description: S3 direct upload URL
@@ -5675,6 +6546,42 @@ components:
       - url
       - fields
       - expires_in
+    OtcOrderCreateData:
+      title: OtcOrderCreateData
+      type: object
+      description: Fiat order creation result
+      properties:
+        order_id:
+          type: integer
+          format: int64
+          description: Platform order ID
+        merchant_order_id:
+          type: string
+          description: Merchant order ID supplied at creation. Omitted if none was
+            supplied.
+        status:
+          type: string
+          description: Order status at creation
+        client_order_id:
+          type: string
+          description: Business reference ID, independent of the merchant order ID
+      required:
+      - order_id
+    OtcStableCoinOrderCreateData:
+      title: OtcStableCoinOrderCreateData
+      type: object
+      description: Stablecoin order creation result
+      properties:
+        order_id:
+          type: integer
+          format: int64
+          description: Platform order ID
+        merchant_order_id:
+          type: string
+          description: Merchant order ID supplied at creation. Omitted if none was
+            supplied.
+      required:
+      - order_id
     OtcStableCoinOrderDetail:
       title: OtcStableCoinOrderDetail
       type: object
@@ -5754,6 +6661,10 @@ components:
           description: Order type label. Always Online for online orders.
           enum:
           - Online
+        merchant_order_id:
+          type: string
+          description: Merchant order ID assigned to the online order. Both lookup
+            methods return it when assigned. Otherwise the field is omitted.
       required:
       - id
       - trade_no
@@ -5773,8 +6684,1100 @@ components:
         description:
           type: string
           description: Supplementary document submission description
+        code:
+          type: string
+          description: 'Checklist category: proof_account_opening = proof of bank
+            account opening; bank_statement = bank statements for the last three months;
+            address_proof = proof of address; certificate = business or registration
+            evidence; hk_incorporation_certificate = Hong Kong Certificate of Incorporation;
+            share_holders = director and shareholder evidence; hk_annual_return =
+            Hong Kong NAR1 or NNC1; passport = director and shareholder identity evidence;
+            share_holding_structure = ownership chart; additional = additional evidence;
+            id_document_front = legacy identity document front; id_document_back =
+            legacy identity document back; funds_statement = legacy funds evidence.
+            Do not automatically map the last three legacy categories to compliance
+            categories.'
+          enum:
+          - proof_account_opening
+          - bank_statement
+          - address_proof
+          - certificate
+          - hk_incorporation_certificate
+          - share_holders
+          - hk_annual_return
+          - passport
+          - share_holding_structure
+          - additional
+          - id_document_front
+          - id_document_back
+          - funds_statement
+        required:
+          type: boolean
+          description: true=required; false=optional; an omitted field means applicability
+            is unresolved and must not be treated as false.
+        scope:
+          type: string
+          description: bank=current bank; company=company; account=account identity.
+          enum:
+          - bank
+          - company
+          - account
+        min_files:
+          type: integer
+          description: Minimum number of files; null when applicability is unresolved.
+          minimum: 0
+          nullable: true
+        max_files:
+          type: integer
+          description: At most 5 files per category.
+          enum:
+          - 5
+        min_file_bytes:
+          type: integer
+          description: At least 1 byte per file.
+          enum:
+          - 1
+        max_file_bytes:
+          type: integer
+          description: At most 10485760 bytes (10MB) per file.
+          enum:
+          - 10485760
+        allowed_file_types:
+          type: array
+          description: File MIME types allowed for the current material category.
+            When submitting files in this category, use one of these values as the
+            plain-text file_type.
+          items:
+            type: string
+            description: File MIME type, such as application/pdf.
+            enum:
+            - image/jpeg
+            - image/png
+            - application/pdf
+        reuse_status:
+          type: string
+          description: available=reusable; unavailable=not reusable; pending=reuse
+            evidence is pending.
+          enum:
+          - available
+          - unavailable
+          - pending
+        reusable_files:
+          type: array
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        reuse_reason:
+          type: string
+          description: Reason for reuse availability or unavailability.
+        zh:
+          type: string
+          description: Chinese label for a legacy checklist item
+        en:
+          type: string
+          description: English label for a legacy checklist item
+    OtcBankMaterialViewFile:
+      title: OtcBankMaterialViewFile
+      type: object
+      properties:
+        key:
+          type: string
+          description: Controlled reference that may only be submitted within the
+            server-authorized scope.
+        file_type:
+          type: string
+          description: File MIME. An empty string indicates an unknown historical
+            type and cannot be directly submitted.
+          enum:
+          - image/jpeg
+          - image/png
+          - application/pdf
+          - ''
+        name:
+          type: string
+          description: Material category name.
+        file_name:
+          type: string
+          description: Display filename; historical files may use the object basename.
+        url:
+          type: string
+          description: Temporary preview or download URL. Do not submit it as a key;
+            an empty value means preview is unavailable.
+    OtcBankMaterials:
+      title: OtcBankMaterials
+      type: object
+      properties:
+        proof_account_opening:
+          type: array
+          description: Proof of account opening or a bank card photo containing the
+            holder name and account number.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        bank_statement:
+          type: array
+          description: Bank statements for the past three months, separate from proof
+            of account opening.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        address_proof:
+          type: array
+          description: Legacy address-proof category. API bank creation is exempt
+            from address-proof verification and does not require this category.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        certificate:
+          type: array
+          description: Business activity or company registration certificate, not
+            proof of bank account opening.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        hk_incorporation_certificate:
+          type: array
+          description: Hong Kong Certificate of Incorporation (CI), when required
+            by the applicable rules.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        share_holders:
+          type: array
+          description: Evidence identifying company directors and shareholders.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        hk_annual_return:
+          type: array
+          description: Hong Kong annual return (NAR1) or incorporation form (NNC1),
+            as applicable to the company.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        passport:
+          type: array
+          description: Identity documents for directors and shareholders; passports
+            are recommended.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        share_holding_structure:
+          type: array
+          description: Ownership structure chart with a director signature, company
+            seal and applicable ultimate beneficial owner details.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+        additional:
+          type: array
+          description: Additional documents. Historical funds_statement files are
+            displayed here and are not bank statements.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialFile'
+          maxItems: 5
+      description: Categorized files. Submissions allow at most 5 files per category,
+        each 1-10485760 bytes, in JPEG, PNG or PDF format. Omitted categories retain
+        authorized files, [] clears a category and a nonempty array replaces it. Clearing
+        a required category without a valid substitute is rejected. Displayed files
+        do not authorize reuse on another bank.
+      additionalProperties: false
+    OtcBankQuota:
+      title: OtcBankQuota
+      type: object
+      properties:
+        owner_uid:
+          type: string
+          description: Original user UID owning the quota; it is not a client-selectable
+            request parameter.
+        total_limit:
+          type: integer
+          description: Cumulative bank limit.
+          minimum: 0
+        total_occupied_count:
+          type: integer
+          description: Cumulative occupied count, including occupied pending review
+            groups.
+          minimum: 0
+        active_limit:
+          type: integer
+          description: Concurrent approved-bank limit.
+          minimum: 0
+        active_count:
+          type: integer
+          description: Current number of approved logical bank groups.
+          minimum: 0
+        total_remaining:
+          type: integer
+          description: Remaining cumulative capacity.
+          minimum: 0
+        active_remaining:
+          type: integer
+          description: Remaining concurrent capacity.
+          minimum: 0
+      description: Defaults are cumulative/concurrent limits of 10/5 for individuals
+        and 40/20 for enterprises. Effective configuration takes precedence. Valid
+        supplementation reuses the original logical group without an extra cumulative
+        slot.
+    OtcBankMessageParams:
+      title: OtcBankMessageParams
+      type: object
+      properties:
+        limit:
+          type: integer
+          description: Effective limit for this restriction.
+          minimum: 1
+    OtcBankAddPermission:
+      title: OtcBankAddPermission
+      type: object
+      properties:
+        can_add_bank:
+          type: boolean
+          description: Whether adding a bank is allowed; this does not approve materials
+            or other admission checks.
+        block_reason:
+          type: string
+          description: BANK_LIMIT_TOTAL_REACHED=cumulative limit; BANK_LIMIT_ACTIVE_REACHED=concurrent
+            limit; null=no quota block.
+          nullable: true
+          enum:
+          - BANK_LIMIT_TOTAL_REACHED
+          - BANK_LIMIT_ACTIVE_REACHED
+        message_key:
+          type: string
+          description: account_bank_limit=cumulative-limit translation key; account_bank_concurrent=concurrent-limit
+            translation key; null when not blocked.
+          nullable: true
+        message_params:
+          $ref: '#/components/schemas/OtcBankMessageParams'
+    OtcBankMaterialReuse:
+      title: OtcBankMaterialReuse
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: Approved documents meeting current requirements can be reused
+            for the same user, entity and company account name. Channel review still
+            applies.
+        source_bank_id:
+          type: string
+          description: Source bank ID; null when no source is available.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+    OtcBankAgreement:
+      title: OtcBankAgreement
+      type: object
+      properties:
+        version:
+          type: string
+          description: Null if no agreement applies. If corporate-declaration-placeholder-v1
+            has no text, omit agreement fields when linking an account or submitting
+            supplements.
+          nullable: true
+        title:
+          type: string
+          description: Agreement title in the current language; empty when configuration
+            or translation is incomplete.
+        content:
+          type: array
+          description: Ordered agreement paragraphs. An empty array does not mean
+            an agreement has been displayed.
+          items:
+            type: string
+        requires_confirmation:
+          type: boolean
+          description: A value of true means the user must explicitly accept the current
+            agreement. A value of false means the agreement cannot be accepted now.
+            Check pending_dependencies to distinguish a placeholder agreement whose
+            fields may be omitted from a formal agreement that is pending. A value
+            of null means no agreement applies.
+          nullable: true
+        pending_dependencies:
+          type: array
+          description: An untranslated placeholder agreement returns []. When this
+            list contains BANK_AGREEMENT_CONTENT_PENDING, the formal agreement is
+            pending and submission returns 10010502.
+          items:
+            type: string
+    OtcBankReadiness:
+      title: OtcBankReadiness
+      type: object
+      properties:
+        kyc:
+          type: boolean
+          description: Readiness marker for new KYC dependencies. false does not require
+            API users to perform address-proof or liveness verification.
+        material_rules:
+          type: boolean
+          description: Whether the material-rule context is ready; final submission
+            revalidates configuration.
+    OtcBankComplianceDetail:
+      title: OtcBankComplianceDetail
+      type: object
+      properties:
+        bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        current_bank_id:
+          type: string
+          description: Current effective bank ID after a successful replacement.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        bank_account_name:
+          type: string
+          description: Bank account holder name in plain UTF-8.
+        bank_name:
+          type: string
+          description: Bank name
+        bank_country:
+          type: string
+          description: Bank country or region identifier.
+        bank_country_name:
+          type: string
+          description: Bank country or region name.
+        bank_address:
+          type: string
+          description: Bank address
+        iban:
+          type: string
+          description: Masked account number or IBAN. Omit it on resubmission if unchanged;
+            submit the full account number when changed.
+        iban_masked:
+          type: string
+          description: Masked account number, displayed consistently with iban.
+        swift:
+          type: string
+          description: Bank SWIFT/BIC.
+        remittance_line_number:
+          type: string
+          description: Routing number; may be empty.
+          nullable: true
+        agent_bank_name:
+          type: string
+          description: Intermediary bank name; may be empty.
+          nullable: true
+        agent_bank_swift:
+          type: string
+          description: Intermediary bank SWIFT; may be empty.
+          nullable: true
+        status:
+          type: integer
+          description: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected or
+            an old replaced record; 100=deleted.
+          enum:
+          - 1
+          - 2
+          - 3
+          - 90
+          - 99
+          - 100
+        is_default:
+          type: integer
+          description: 0=not default; 1=default.
+          enum:
+          - 0
+          - 1
+        is_same_name_account:
+          type: integer
+          description: 0=non-same-name; 1=same-name, determined by the server.
+          enum:
+          - 0
+          - 1
+        is_corporate:
+          type: integer
+          description: 0=individual bank; 1=corporate bank.
+          enum:
+          - 0
+          - 1
+        compliance_status:
+          type: string
+          description: 'Compliance review: pending=awaiting review; pass=approved;
+            reject=rejected.'
+          enum:
+          - pending
+          - pass
+          - reject
+        channel_status:
+          type: string
+          description: 'Channel review: pending=awaiting review; pass=approved; reject=rejected.'
+          enum:
+          - pending
+          - pass
+          - reject
+        channel_pending_reason:
+          type: string
+          description: to_authenticate=awaiting authentication; reviewing=channel
+            review in progress; null=no applicable detail.
+          nullable: true
+          enum:
+          - to_authenticate
+          - reviewing
+        supplement_status:
+          type: string
+          description: none=not required; to_submit=awaiting submission; reviewing=under
+            review; reject=rejected; pass=approved.
+          enum:
+          - none
+          - to_submit
+          - reviewing
+          - reject
+          - pass
+        review_version:
+          type: integer
+          description: Latest version of the rejected application for resubmission;
+            do not increment it locally.
+          format: int64
+          minimum: 0
+        submission_version:
+          type: integer
+          description: Server-side submission round.
+          minimum: 0
+        allowed_actions:
+          type: array
+          description: 'Server-authorized actions: delete=delete; view=details; supplement=supplement;
+            resubmit=resubmit rejection; set_default=set default; bind_new=add a new
+            bank.'
+          items:
+            type: string
+            enum:
+            - delete
+            - view
+            - supplement
+            - resubmit
+            - set_default
+            - bind_new
+        binding_reason:
+          type: string
+          description: Reason for binding a non-same-name bank, at most 500 characters;
+            empty if unavailable.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship explanation, at most 500 characters;
+            empty if unavailable.
+          maxLength: 500
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterialViews'
+        quota:
+          $ref: '#/components/schemas/OtcBankQuota'
+        original_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        active_supplement_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        replaced_by_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        compliance_memo:
+          type: string
+          description: Compliance review notes.
+          nullable: true
+        channel_memo:
+          type: string
+          description: Channel review notes.
+          nullable: true
+        reject_reason:
+          type: string
+          description: Current rejection reason.
+          nullable: true
+        supplement_reject_reason:
+          type: string
+          description: Supplement rejection reason.
+          nullable: true
+        approved_at:
+          type: string
+          description: Approval time for the current application. UTC.
+          format: date-time
+          nullable: true
+        first_approved_at:
+          type: string
+          description: First approval time. UTC.
+          format: date-time
+          nullable: true
+        cooling_off_expire_at:
+          type: string
+          description: Cooling-off deadline; normally 24 hours for same-name and 48
+            hours for non-same-name new banks, subject to server policy. UTC.
+          format: date-time
+          nullable: true
+        deadline_at:
+          type: string
+          description: Deadline of an active supplementation campaign; null if not
+            configured. UTC.
+          format: date-time
+          nullable: true
+        cooling_off_remaining_seconds:
+          type: integer
+          description: Remaining cooling-off seconds.
+          minimum: 0
+        can_order:
+          type: boolean
+          description: Whether bank lifecycle conditions allow orders; other trading
+            admission checks still apply.
+        can_delete:
+          type: boolean
+          description: Whether deletion is currently allowed.
+        activation_pending:
+          type: boolean
+          description: Whether both reviews passed but quota activation is pending.
+        supplement_overdue:
+          type: boolean
+          description: Whether supplementation is overdue.
+        activation_block_reason:
+          type: string
+          description: BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is exhausted;
+            null when not blocked.
+          nullable: true
+        trade_block_reason:
+          type: string
+          description: BANK_COOLING_OFF=cooling-off period; BANK_SUPPLEMENT_EXPIRED=overdue
+            supplementation; null when not blocked.
+          nullable: true
+        supplement_source:
+          type: string
+          description: none=none; legacy_rollout=historical migration; missing_statement=missing
+            bank statement.
+          enum:
+          - none
+          - legacy_rollout
+          - missing_statement
+        lifecycle_reject_reason:
+          type: string
+          description: supplement_expired=rejected for overdue supplementation; otherwise
+            null.
+          nullable: true
+          enum:
+          - supplement_expired
       required:
-      - description
+      - bank_id
+      - status
+    OtcBankRequirementsData:
+      title: OtcBankRequirementsData
+      type: object
+      properties:
+        user_type:
+          type: string
+          description: personal=individual; enterprise=enterprise.
+          enum:
+          - personal
+          - enterprise
+        quota:
+          $ref: '#/components/schemas/OtcBankQuota'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialRequirement'
+        is_same_name_account:
+          type: integer
+          description: 0=non-same-name; 1=same-name; null=no holder-name context.
+          nullable: true
+          enum:
+          - 0
+          - 1
+        material_rule_version:
+          type: string
+          description: Current material-rule version. A fallback version does not
+            establish submission readiness.
+          nullable: true
+        skip_material_page:
+          type: boolean
+          description: Whether document entry can be skipped. For a company account
+            in another name, both explanations are required even when documents are
+            reused, so this is false.
+        material_reuse:
+          $ref: '#/components/schemas/OtcBankMaterialReuse'
+        agreement:
+          $ref: '#/components/schemas/OtcBankAgreement'
+        readiness:
+          $ref: '#/components/schemas/OtcBankReadiness'
+        pending_dependencies:
+          type: array
+          description: BANK_ACCOUNT_NAME_CONTEXT_REQUIRED = account name required,
+            NON_SAME_NAME_PERSONAL_NOT_SUPPORTED = personal accounts must match the
+            verified name, BANK_AGREEMENT_CONTENT_PENDING = non-placeholder agreement
+            unavailable.
+          items:
+            type: string
+        kyc_pending_items:
+          type: array
+          description: Markers for new KYC dependencies; they do not change the API
+            exemptions for address proof and liveness.
+          items:
+            type: string
+        bank:
+          $ref: '#/components/schemas/OtcBankComplianceDetail'
+        error_key:
+          type: string
+          description: Business error identifier.
+        message_key:
+          type: string
+          description: Translation key.
+        message_params:
+          $ref: '#/components/schemas/OtcBankMessageParams'
+        limit:
+          type: integer
+          description: Effective limit.
+        add_bank_permission:
+          $ref: '#/components/schemas/OtcBankAddPermission'
+        errors:
+          type: object
+          description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+          additionalProperties:
+            type: string
+        current_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+      description: bank may be returned with bank_id. Legacy funds_statement files
+        appear under additional. Explicit category values, including empty arrays,
+        take precedence.
+    OtcBankMutationData:
+      title: OtcBankMutationData
+      type: object
+      properties:
+        bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        original_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        current_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        previous_bank_id:
+          type: string
+          description: Previous record replaced by an ordinary rejected-bank resubmission.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        status:
+          type: integer
+          description: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected or
+            an old replaced record; 100=deleted.
+          enum:
+          - 1
+          - 2
+          - 3
+          - 90
+          - 99
+          - 100
+        submission_version:
+          type: integer
+          description: Server-side submission round.
+          minimum: 0
+        supplement_status:
+          type: string
+          description: none=not required; to_submit=awaiting submission; reviewing=under
+            review; reject=rejected; pass=approved.
+          enum:
+          - none
+          - to_submit
+          - reviewing
+          - reject
+          - pass
+        quota:
+          $ref: '#/components/schemas/OtcBankQuota'
+        activation_pending:
+          type: boolean
+          description: Whether both reviews passed but quota activation is pending.
+        activation_block_reason:
+          type: string
+          description: BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is exhausted;
+            null when not blocked.
+          nullable: true
+        default_bank_id:
+          type: string
+          description: Default bank ID after the operation; null if absent.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        has_default_bank:
+          type: boolean
+          description: Whether a default bank exists after the operation.
+        delete_target:
+          type: string
+          description: current_bank=current bank; application=supplement application;
+            replaced_alias=replaced old bank.
+          enum:
+          - current_bank
+          - application
+          - replaced_alias
+        error_key:
+          type: string
+          description: Business error identifier.
+        message_key:
+          type: string
+          description: Translation key.
+        message_params:
+          $ref: '#/components/schemas/OtcBankMessageParams'
+        limit:
+          type: integer
+          description: Effective limit.
+        add_bank_permission:
+          $ref: '#/components/schemas/OtcBankAddPermission'
+        errors:
+          type: object
+          description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+          additionalProperties:
+            type: string
+        pending_dependencies:
+          type: array
+          description: Dependencies that are not ready.
+          items:
+            type: string
+    OtcBankSupplementSummaryData:
+      title: OtcBankSupplementSummaryData
+      type: object
+      example:
+        has_pending: true
+        count: 1
+        pending_count: 1
+        deadline_at: '2027-01-31T00:00:00Z'
+        update_url: https://example.invalid/otc/bank
+      properties:
+        has_pending:
+          type: boolean
+          description: Whether supplementation currently requires user action.
+        count:
+          type: integer
+          description: Number requiring user action.
+          minimum: 0
+        pending_count:
+          type: integer
+          description: Compatibility pending count from the same source as count.
+          minimum: 0
+        deadline_at:
+          type: string
+          description: Deadline of an active supplementation campaign; null if not
+            configured. UTC.
+          format: date-time
+          nullable: true
+        update_url:
+          type: string
+          description: Bank management or supplementation entry; may be empty if not
+            configured.
+          nullable: true
+        error_key:
+          type: string
+          description: Business error identifier.
+        message_key:
+          type: string
+          description: Translation key.
+        message_params:
+          $ref: '#/components/schemas/OtcBankMessageParams'
+        limit:
+          type: integer
+          description: Effective limit.
+        quota:
+          $ref: '#/components/schemas/OtcBankQuota'
+        add_bank_permission:
+          $ref: '#/components/schemas/OtcBankAddPermission'
+        errors:
+          type: object
+          description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+          additionalProperties:
+            type: string
+        pending_dependencies:
+          type: array
+          description: Dependencies that are not ready.
+          items:
+            type: string
+        current_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+    OtcBankDetailData:
+      title: OtcBankDetailData
+      type: object
+      properties:
+        bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        current_bank_id:
+          type: string
+          description: Current effective bank ID after a successful replacement.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        bank_account_name:
+          type: string
+          description: Bank account holder name in plain UTF-8.
+        bank_name:
+          type: string
+          description: Bank name
+        bank_country:
+          type: string
+          description: Bank country or region identifier.
+        bank_country_name:
+          type: string
+          description: Bank country or region name.
+        bank_address:
+          type: string
+          description: Bank address
+        iban:
+          type: string
+          description: Masked account number or IBAN. Omit it on resubmission if unchanged;
+            submit the full account number when changed.
+        iban_masked:
+          type: string
+          description: Masked account number, displayed consistently with iban.
+        swift:
+          type: string
+          description: Bank SWIFT/BIC.
+        remittance_line_number:
+          type: string
+          description: Routing number; may be empty.
+          nullable: true
+        agent_bank_name:
+          type: string
+          description: Intermediary bank name; may be empty.
+          nullable: true
+        agent_bank_swift:
+          type: string
+          description: Intermediary bank SWIFT; may be empty.
+          nullable: true
+        status:
+          type: integer
+          description: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected or
+            an old replaced record; 100=deleted.
+          enum:
+          - 1
+          - 2
+          - 3
+          - 90
+          - 99
+          - 100
+        is_default:
+          type: integer
+          description: 0=not default; 1=default.
+          enum:
+          - 0
+          - 1
+        is_same_name_account:
+          type: integer
+          description: 0=non-same-name; 1=same-name, determined by the server.
+          enum:
+          - 0
+          - 1
+        is_corporate:
+          type: integer
+          description: 0=individual bank; 1=corporate bank.
+          enum:
+          - 0
+          - 1
+        compliance_status:
+          type: string
+          description: 'Compliance review: pending=awaiting review; pass=approved;
+            reject=rejected.'
+          enum:
+          - pending
+          - pass
+          - reject
+        channel_status:
+          type: string
+          description: 'Channel review: pending=awaiting review; pass=approved; reject=rejected.'
+          enum:
+          - pending
+          - pass
+          - reject
+        channel_pending_reason:
+          type: string
+          description: to_authenticate=awaiting authentication; reviewing=channel
+            review in progress; null=no applicable detail.
+          nullable: true
+          enum:
+          - to_authenticate
+          - reviewing
+        supplement_status:
+          type: string
+          description: none=not required; to_submit=awaiting submission; reviewing=under
+            review; reject=rejected; pass=approved.
+          enum:
+          - none
+          - to_submit
+          - reviewing
+          - reject
+          - pass
+        review_version:
+          type: integer
+          description: Latest version of the rejected application for resubmission;
+            do not increment it locally.
+          format: int64
+          minimum: 0
+        submission_version:
+          type: integer
+          description: Server-side submission round.
+          minimum: 0
+        allowed_actions:
+          type: array
+          description: 'Server-authorized actions: delete=delete; view=details; supplement=supplement;
+            resubmit=resubmit rejection; set_default=set default; bind_new=add a new
+            bank.'
+          items:
+            type: string
+            enum:
+            - delete
+            - view
+            - supplement
+            - resubmit
+            - set_default
+            - bind_new
+        binding_reason:
+          type: string
+          description: Reason for binding a non-same-name bank, at most 500 characters;
+            empty if unavailable.
+          maxLength: 500
+        withdrawal_relationship:
+          type: string
+          description: Withdrawal relationship explanation, at most 500 characters;
+            empty if unavailable.
+          maxLength: 500
+        bank_materials:
+          $ref: '#/components/schemas/OtcBankMaterialViews'
+        quota:
+          $ref: '#/components/schemas/OtcBankQuota'
+        original_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        active_supplement_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        replaced_by_bank_id:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+          nullable: true
+        compliance_memo:
+          type: string
+          description: Compliance review notes.
+          nullable: true
+        channel_memo:
+          type: string
+          description: Channel review notes.
+          nullable: true
+        reject_reason:
+          type: string
+          description: Current rejection reason.
+          nullable: true
+        supplement_reject_reason:
+          type: string
+          description: Supplement rejection reason.
+          nullable: true
+        approved_at:
+          type: string
+          description: Approval time for the current application. UTC.
+          format: date-time
+          nullable: true
+        first_approved_at:
+          type: string
+          description: First approval time. UTC.
+          format: date-time
+          nullable: true
+        cooling_off_expire_at:
+          type: string
+          description: Cooling-off deadline; normally 24 hours for same-name and 48
+            hours for non-same-name new banks, subject to server policy. UTC.
+          format: date-time
+          nullable: true
+        deadline_at:
+          type: string
+          description: Deadline of an active supplementation campaign; null if not
+            configured. UTC.
+          format: date-time
+          nullable: true
+        cooling_off_remaining_seconds:
+          type: integer
+          description: Remaining cooling-off seconds.
+          minimum: 0
+        can_order:
+          type: boolean
+          description: Whether bank lifecycle conditions allow orders; other trading
+            admission checks still apply.
+        can_delete:
+          type: boolean
+          description: Whether deletion is currently allowed.
+        activation_pending:
+          type: boolean
+          description: Whether both reviews passed but quota activation is pending.
+        supplement_overdue:
+          type: boolean
+          description: Whether supplementation is overdue.
+        activation_block_reason:
+          type: string
+          description: BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is exhausted;
+            null when not blocked.
+          nullable: true
+        trade_block_reason:
+          type: string
+          description: BANK_COOLING_OFF=cooling-off period; BANK_SUPPLEMENT_EXPIRED=overdue
+            supplementation; null when not blocked.
+          nullable: true
+        supplement_source:
+          type: string
+          description: none=none; legacy_rollout=historical migration; missing_statement=missing
+            bank statement.
+          enum:
+          - none
+          - legacy_rollout
+          - missing_statement
+        lifecycle_reject_reason:
+          type: string
+          description: supplement_expired=rejected for overdue supplementation; otherwise
+            null.
+          nullable: true
+          enum:
+          - supplement_expired
+        error_key:
+          type: string
+          description: Business error identifier.
+        message_key:
+          type: string
+          description: Translation key.
+        message_params:
+          $ref: '#/components/schemas/OtcBankMessageParams'
+        limit:
+          type: integer
+          description: Effective limit.
+        add_bank_permission:
+          $ref: '#/components/schemas/OtcBankAddPermission'
+        errors:
+          type: object
+          description: Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.
+          additionalProperties:
+            type: string
+        pending_dependencies:
+          type: array
+          description: Dependencies that are not ready.
+          items:
+            type: string
     OtcUploadPreUploadPolicyFields:
       type: object
       description: S3 POST Policy signature fields; send unchanged as form-data during
@@ -5812,6 +7815,188 @@ components:
       - X-Amz-Date
       - Policy
       - X-Amz-Signature
+    OtcBankMaterialFile:
+      title: OtcBankMaterialFile
+      type: object
+      properties:
+        key:
+          type: string
+          description: Controlled file reference. Decode the pre-upload file_key once
+            to obtain the plain object path; do not submit a preview URL.
+          minLength: 1
+          example: otc_temp/88000001/bank/example-opening.pdf
+        file_type:
+          type: string
+          description: Plain-text MIME type of the file. Choose a value from allowed_file_types
+            for this material category, such as image/jpeg, image/png or application/pdf.
+          enum:
+          - image/jpeg
+          - image/png
+          - application/pdf
+      required:
+      - key
+      - file_type
+    OtcBankMaterialViews:
+      title: OtcBankMaterialViews
+      type: object
+      properties:
+        proof_account_opening:
+          type: array
+          description: Proof of account opening or a bank card photo containing the
+            holder name and account number.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        bank_statement:
+          type: array
+          description: Bank statements for the past three months, separate from proof
+            of account opening.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        address_proof:
+          type: array
+          description: Legacy address-proof category. API bank creation is exempt
+            from address-proof verification and does not require this category.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        certificate:
+          type: array
+          description: Business activity or company registration certificate, not
+            proof of bank account opening.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        hk_incorporation_certificate:
+          type: array
+          description: Hong Kong Certificate of Incorporation (CI), when required
+            by the applicable rules.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        share_holders:
+          type: array
+          description: Evidence identifying company directors and shareholders.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        hk_annual_return:
+          type: array
+          description: Hong Kong annual return (NAR1) or incorporation form (NNC1),
+            as applicable to the company.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        passport:
+          type: array
+          description: Identity documents for directors and shareholders; passports
+            are recommended.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        share_holding_structure:
+          type: array
+          description: Ownership structure chart with a director signature, company
+            seal and applicable ultimate beneficial owner details.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        additional:
+          type: array
+          description: Additional documents. Historical funds_statement files are
+            displayed here and are not bank statements.
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+      description: Categorized files. Submissions allow at most 5 files per category,
+        each 1-10485760 bytes, in JPEG, PNG or PDF format. Omitted categories retain
+        authorized files, [] clears a category and a nonempty array replaces it. Clearing
+        a required category without a valid substitute is rejected. Displayed files
+        do not authorize reuse on another bank.
+      additionalProperties: false
+    OtcBankMaterialRequirement:
+      title: OtcBankMaterialRequirement
+      type: object
+      properties:
+        code:
+          type: string
+          description: 'Material category: proof_account_opening=Proof of account
+            opening or a bank card photo containing the holder name and account number.;
+            bank_statement=Bank statements for the past three months, separate from
+            proof of account opening.; address_proof=Legacy address-proof category.
+            API bank creation is exempt from address-proof verification and does not
+            require this category.; certificate=Business activity or company registration
+            certificate, not proof of bank account opening.; hk_incorporation_certificate=Hong
+            Kong Certificate of Incorporation (CI), when required by the applicable
+            rules.; share_holders=Evidence identifying company directors and shareholders.;
+            hk_annual_return=Hong Kong annual return (NAR1) or incorporation form
+            (NNC1), as applicable to the company.; passport=Identity documents for
+            directors and shareholders; passports are recommended.; share_holding_structure=Ownership
+            structure chart with a director signature, company seal and applicable
+            ultimate beneficial owner details.; additional=Additional documents. Historical
+            funds_statement files are displayed here and are not bank statements.'
+          enum:
+          - proof_account_opening
+          - bank_statement
+          - address_proof
+          - certificate
+          - hk_incorporation_certificate
+          - share_holders
+          - hk_annual_return
+          - passport
+          - share_holding_structure
+          - additional
+        required:
+          type: boolean
+          description: true=required; false=optional; an omitted field means applicability
+            is unresolved and must not be treated as false.
+        scope:
+          type: string
+          description: bank=current bank; company=company; account=account identity.
+          enum:
+          - bank
+          - company
+          - account
+        min_files:
+          type: integer
+          description: Minimum number of files; null when applicability is unresolved.
+          minimum: 0
+          nullable: true
+        max_files:
+          type: integer
+          description: At most 5 files per category.
+          enum:
+          - 5
+        min_file_bytes:
+          type: integer
+          description: At least 1 byte per file.
+          enum:
+          - 1
+        max_file_bytes:
+          type: integer
+          description: At most 10485760 bytes (10MB) per file.
+          enum:
+          - 10485760
+        allowed_file_types:
+          type: array
+          description: File MIME types allowed for the current material category.
+            When submitting files in this category, use one of these values as the
+            plain-text file_type.
+          items:
+            type: string
+            description: File MIME type, such as application/pdf.
+            enum:
+            - image/jpeg
+            - image/png
+            - application/pdf
+        reuse_status:
+          type: string
+          description: available=reusable; unavailable=not reusable; pending=reuse
+            evidence is pending.
+          enum:
+          - available
+          - unavailable
+          - pending
+        reusable_files:
+          type: array
+          items:
+            $ref: '#/components/schemas/OtcBankMaterialViewFile'
+        reuse_reason:
+          type: string
+          description: Reason for reuse availability or unavailability.
+      required:
+      - code
     P2pTransactionListResponse:
       title: P2pTransactionListResponse
       type: object
@@ -7713,12 +9898,12 @@ components:
           type: string
           description: 'Source account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
             CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER,
-            CROSSEX_ASTER, CROSSEX, SPOT'
+            CROSSEX_ASTER, CROSSEX_FUND, CROSSEX, SPOT'
         to:
           type: string
           description: 'Destination account: CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
             CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT, CROSSEX_LIGHTER,
-            CROSSEX_ASTER, CROSSEX, SPOT'
+            CROSSEX_ASTER, CROSSEX_FUND, CROSSEX, SPOT'
         text:
           type: string
           description: User-defined ID
@@ -18936,11 +21121,14 @@ components:
 
             - open: Regular trading session.
 
-            - post_market: Post-market.'
+            - post_market: Post-market.
+
+            - night_market: Overnight trading session.'
           enum:
           - pre_market
           - open
           - post_market
+          - night_market
           example: open
         trade_mode:
           type: integer
@@ -19231,11 +21419,14 @@ components:
 
             - open: Regular trading session.
 
-            - post_market: Post-market.'
+            - post_market: Post-market.
+
+            - night_market: Overnight trading session.'
           enum:
           - pre_market
           - open
           - post_market
+          - night_market
           example: open
         trade_mode:
           type: integer
@@ -19438,11 +21629,14 @@ components:
 
             - open: Regular trading session.
 
-            - post_market: Post-market.'
+            - post_market: Post-market.
+
+            - night_market: Overnight trading session.'
           enum:
           - pre_market
           - open
           - post_market
+          - night_market
           example: open
         trade_mode:
           type: integer
@@ -19967,11 +22161,14 @@ components:
 
             - open: Regular trading session.
 
-            - post_market: Post-market.'
+            - post_market: Post-market.
+
+            - night_market: Overnight trading session.'
           enum:
           - pre_market
           - open
           - post_market
+          - night_market
           example: open
         symbol_desc:
           type: string
@@ -26426,188 +28623,9 @@ components:
           type: string
           description: Balance after change
           format: string
-    QuoteRequest:
-      type: object
-      description: Quote Request
-      required:
-      - currency
-      - side
-      - amount
-      - gas_mode
-      properties:
-        currency:
-          type: string
-          description: Alpha currency ID, for example USDS02b5a8dd2f59a098, not the
-            display symbol USDS. First call GET /alpha/currencies without currency,
-            match the token by name, chain and address, and use the returned currency
-            field. Paginate with page and limit.
-        side:
-          type: string
-          description: 'Buy or sell orders
-
-            - buy
-
-            - sell'
-        amount:
-          type: string
-          description: 'Trade Quantity
-
-            - `side` : `buy` refers to the quote currency, i.e., `USDT`
-
-            - `side` : `sell` refers to the base currency'
-        gas_mode:
-          type: string
-          description: 'Trading mode affects slippage selection
-
-            - `speed` : Smart mode
-
-            - `custom` : Custom mode, uses `slippage` parameter'
-        slippage:
-          type: string
-          description: Slippage tolerance (10 means 10% tolerance)
-    QuoteResponse:
-      type: object
-      description: Quote Response
-      properties:
-        quote_id:
-          type: string
-          description: Quote ID for order placement, valid for 1 minute
-        min_amount:
-          type: string
-          description: Minimum order size
-        max_amount:
-          type: string
-          description: Maximum order size
-        price:
-          type: string
-          description: Token Price (USDT-based)
-        slippage:
-          type: string
-          description: Slippage
-        estimate_gas_fee_amount_usdt:
-          type: string
-          description: Estimated Gas Fee (USDT-based)
-        order_fee:
-          type: string
-          description: Trading fee
-        target_token_min_amount:
-          type: string
-          description: Minimum received amount
-        target_token_max_amount:
-          type: string
-          description: Maximum received amount
-        error_type:
-          type: integer
-          format: int32
-          description: 'Failure Type
-
-            - `0` : Success
-
-            - `1` : Exceeds maximum value
-
-            - `2` : Below minimum value'
-    PlaceOrderRequest:
-      type: object
-      description: Order request
-      required:
-      - currency
-      - side
-      - amount
-      - gas_mode
-      - quote_id
-      properties:
-        currency:
-          type: string
-          description: Alpha currency ID, for example USDS02b5a8dd2f59a098, not the
-            display symbol USDS. First call GET /alpha/currencies without currency,
-            match the token by name, chain and address, and use the returned currency
-            field. Paginate with page and limit.
-        side:
-          type: string
-          description: 'Buy or sell orders
-
-            - buy
-
-            - sell'
-        amount:
-          type: string
-          description: 'Trade Quantity
-
-            - `side` : `buy` refers to the quote currency, i.e., `USDT`
-
-            - `side` : `sell` refers to the base currency'
-        gas_mode:
-          type: string
-          description: 'Trading mode affects slippage selection
-
-            - `speed` : Smart mode
-
-            - `custom` : Custom mode, uses `slippage` parameter'
-        slippage:
-          type: string
-          description: 'Slippage percentage: "10" means 10%.'
-        quote_id:
-          type: string
-          description: Quote ID returned from quotation API
-    PlaceOrderResponse:
-      type: object
-      description: Order response
-      properties:
-        order_id:
-          type: string
-          description: Order ID
-        status:
-          type: integer
-          format: int32
-          description: 'Order Status
-
-            - `0` : All
-
-            - `1` : Processing
-
-            - `2` : Successful
-
-            - `3` : Failed
-
-            - `4` : Cancelled
-
-            - `5` : Buy order placed but transfer not completed
-
-            - `6` : Order cancelled but transfer not completed'
-        side:
-          type: string
-          description: 'Buy or sell orders
-
-            - buy
-
-            - sell'
-        gas_mode:
-          type: string
-          description: 'Trading mode affects slippage selection
-
-            - `speed` : Smart mode
-
-            - `custom` : Custom mode, uses `slippage` parameter'
-        create_time:
-          type: integer
-          format: int64
-          description: Creation timestamp
-        amount:
-          type: string
-          description: 'Trade Quantity
-
-            - `side` : `buy` refers to the quote currency, i.e., `USDT`
-
-            - `side` : `sell` refers to the base currency'
-        token_address:
-          type: string
-          description: Token contract address
-        chain:
-          type: string
-          description: Blockchain name
     OrderResponse:
       type: object
-      description: Order response
+      description: Order details
       properties:
         order_id:
           type: string
@@ -45689,8 +47707,6 @@ paths:
       tags:
       - options
       summary: Query account information
-      description: Query account information for classic option account and unified
-        account
       operationId: listOptionsAccount
       responses:
         200:
@@ -50765,8 +52781,10 @@ paths:
       summary: Fiat and stablecoin quote
       operationId: createOtcQuote
       deprecated: false
-      description: Create fiat and stablecoin quotes, supporting both PAY and GET
-        directions
+      description: Get a fiat or stablecoin quote. Supports PAY and GET. When Global
+        compliance is enabled, a fiat quote checks the bank account only if create_quote_token=1
+        and the settlement method requires a bank account. If bank_id is omitted or
+        set to 0, the server may check the default bank account it selects.
       tags:
       - OTC
       parameters: []
@@ -50778,7 +52796,8 @@ paths:
               $ref: '#/components/schemas/OtcQuoteRequest'
       responses:
         '200':
-          description: Quote retrieved successfully
+          description: On success, code is 0. Bank checks may return 71101803, 71101804
+            or 71101805.
           content:
             application/json:
               schema:
@@ -50807,8 +52826,46 @@ paths:
     post:
       summary: Create fiat order
       operationId: createOtcOrder
+      x-sdk-examples:
+        python: gate_api.OtcOrderRequest(type="BUY", side="FIAT", crypto_currency="USDT",
+          fiat_currency="USD", crypto_amount="299700", fiat_amount="300000", bank_id="2",
+          quote_token="YOUR_QUOTE_TOKEN", merchant_order_id="FIAT-265")
+        java: (new OtcOrderRequest().type("BUY").side("FIAT").cryptoCurrency("USDT").fiatCurrency("USD").cryptoAmount("299700").fiatAmount("300000").bankId("2").quoteToken("YOUR_QUOTE_TOKEN").merchantOrderId("FIAT-265"))
+        csharp: 'new OtcOrderRequest(type: "BUY", side: "FIAT", cryptoCurrency: "USDT",
+          fiatCurrency: "USD", cryptoAmount: "299700", fiatAmount: "300000", bankId:
+          "2", quoteToken: "YOUR_QUOTE_TOKEN", merchantOrderId: "FIAT-265")'
+        go: 'gateapi.OtcOrderRequest{Type: "BUY", Side: "FIAT", CryptoCurrency: "USDT",
+          FiatCurrency: "USD", CryptoAmount: "299700", FiatAmount: "300000", BankId:
+          "2", QuoteToken: "YOUR_QUOTE_TOKEN", MerchantOrderId: "FIAT-265"}'
+        node: '{ type: "BUY", side: "FIAT", cryptoCurrency: "USDT", fiatCurrency:
+          "USD", cryptoAmount: "299700", fiatAmount: "300000", bankId: "2", quoteToken:
+          "YOUR_QUOTE_TOKEN", merchantOrderId: "FIAT-265" }'
+        php: new \GateApi\Model\OtcOrderRequest(["type" => "BUY", "side" => "FIAT",
+          "crypto_currency" => "USDT", "fiat_currency" => "USD", "crypto_amount" =>
+          "299700", "fiat_amount" => "300000", "bank_id" => "2", "quote_token" =>
+          "YOUR_QUOTE_TOKEN", "merchant_order_id" => "FIAT-265"])
       deprecated: false
-      description: Create a fiat order, supporting BUY for on-ramp and SELL for off-ramp
+      description: 'Create a fiat order. Use BUY for deposits and SELL for withdrawals.
+
+        The optional `merchant_order_id` is case-sensitive and unique per user within
+        each order category. Fiat and stablecoin orders can use the same ID. Omit
+        the field to use the existing order flow. An empty value or an invalid character
+        returns `10010400`.
+
+        After a network timeout, look up the order by merchant order ID or retry with
+        the same ID and identical parameters, including the original `quote_token`
+        and amount strings. If the order already exists, the retry returns the original
+        creation `data`. Query the order details for its current status.
+
+        Code `71100049` means that processing is in progress or the request rate is
+        too high. Check again later. If FX confirmation times out, look up the order
+        using the original ID. Do not place another order with a new ID while the
+        outcome is unknown. Reusing an ID with different parameters in the same order
+        category returns `71100051`.
+
+        Bank eligibility is checked again when required. If the account has been replaced
+        and the bank details are unchanged, you can still use the previous ID. Otherwise,
+        select the account again and request a new quote.'
       tags:
       - OTC
       parameters: []
@@ -50818,25 +52875,71 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OtcOrderRequest'
+            example:
+              type: BUY
+              side: FIAT
+              crypto_currency: USDT
+              fiat_currency: USD
+              crypto_amount: '299700'
+              fiat_amount: '300000'
+              bank_id: '2'
+              quote_token: YOUR_QUOTE_TOKEN
+              merchant_order_id: FIAT-265
       responses:
         '200':
-          description: Order created successfully
+          description: On success, code is 0. Bank checks may return 71101803, 71101804
+            or 71101805.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OtcActionResponse'
+                $ref: '#/components/schemas/OtcOrderCreateResponse'
               example:
                 code: 0
                 message: success
+                data:
+                  order_id: 265
+                  merchant_order_id: FIAT-265
+                  status: PROCESSING
                 timestamp: 1752051076
           headers: {}
   /otc/stable_coin/order/create:
     post:
       summary: Create stablecoin order
       operationId: createStableCoinOrder
+      x-sdk-examples:
+        python: gate_api.OtcStableCoinOrderRequest(pay_coin="USDT", get_coin="USDC",
+          pay_amount="1000", get_amount="999", side="PAY", quote_token="YOUR_QUOTE_TOKEN",
+          merchant_order_id="SC-82")
+        java: (new OtcStableCoinOrderRequest().payCoin("USDT").getCoin("USDC").payAmount("1000").getAmount("999").side("PAY").quoteToken("YOUR_QUOTE_TOKEN").merchantOrderId("SC-82"))
+        csharp: 'new OtcStableCoinOrderRequest(payCoin: "USDT", getCoin: "USDC", payAmount:
+          "1000", getAmount: "999", side: "PAY", quoteToken: "YOUR_QUOTE_TOKEN", merchantOrderId:
+          "SC-82")'
+        go: 'gateapi.OtcStableCoinOrderRequest{PayCoin: "USDT", GetCoin: "USDC", PayAmount:
+          "1000", GetAmount: "999", Side: "PAY", QuoteToken: "YOUR_QUOTE_TOKEN", MerchantOrderId:
+          "SC-82"}'
+        node: '{ payCoin: "USDT", getCoin: "USDC", payAmount: "1000", getAmount: "999",
+          side: "PAY", quoteToken: "YOUR_QUOTE_TOKEN", merchantOrderId: "SC-82" }'
+        php: new \GateApi\Model\OtcStableCoinOrderRequest(["pay_coin" => "USDT", "get_coin"
+          => "USDC", "pay_amount" => "1000", "get_amount" => "999", "side" => "PAY",
+          "quote_token" => "YOUR_QUOTE_TOKEN", "merchant_order_id" => "SC-82"])
       deprecated: false
-      description: Create a stablecoin order. All request body fields except `promotion_code`
-        are required.
+      description: 'Create a stablecoin order. All request body fields except `promotion_code`
+        and `merchant_order_id` are required.
+
+        The optional `merchant_order_id` is case-sensitive and unique per user within
+        each order category. Fiat and stablecoin orders can use the same ID. Omit
+        the field to use the existing order flow. An empty value or an invalid character
+        returns `10010400`.
+
+        After a network timeout, look up the order by merchant order ID or retry with
+        the same ID and identical parameters, including the original `quote_token`
+        and amount strings. If the order already exists, the retry returns the original
+        creation `data`. Query the order details for its current status.
+
+        Code `71100049` means that processing is in progress or the request rate is
+        too high. Check again later. Do not place another order with a new ID while
+        the outcome is unknown. Reusing an ID with different parameters in the same
+        order category returns `71100051`.'
       tags:
       - OTC
       parameters: []
@@ -50846,6 +52949,14 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OtcStableCoinOrderRequest'
+            example:
+              pay_coin: USDT
+              get_coin: USDC
+              pay_amount: '1000'
+              get_amount: '999'
+              side: PAY
+              quote_token: YOUR_QUOTE_TOKEN
+              merchant_order_id: SC-82
       responses:
         '200':
           description: Stablecoin order created successfully
@@ -50856,22 +52967,66 @@ paths:
               example:
                 code: 0
                 message: success
+                data:
+                  order_id: 82
+                  merchant_order_id: SC-82
                 timestamp: 1752051076
           headers: {}
   /otc/bank/list:
     get:
       summary: Get user bank card list
       operationId: getBankListInnerPath
+      x-sdk-examples:
+        python: iban="GB82 WEST 12345698765432", bank_name="example"
+        java: ().iban("GB82 WEST 12345698765432").bankName("example").execute()
+        csharp: 'iban: "GB82 WEST 12345698765432", bankName: "example"'
+        go: '&gateapi.GetBankListInnerPathOpts{Iban: optional.NewString("GB82 WEST
+          12345698765432"), BankName: optional.NewString("example")}'
+        node: '{ iban: "GB82 WEST 12345698765432", bankName: "example" }'
+        php: '["iban" => "GB82 WEST 12345698765432", "bank_name" => "example"]'
       deprecated: false
-      description: 'List the user''s bank cards for selecting a card when placing
-        an order.
+      description: 'List the bank cards you can select when placing an order.
 
-        **Default card**: use the `is_default` field in each list item (`1` indicates
-        the default). The deprecated standalone default-bank-card endpoint is no longer
-        required.'
+        The list includes review status, available actions and limits. Query the bank
+        account details to view attachments.
+
+        Filter by full IBAN or bank name. If you specify both, a card must match both
+        filters. Blank values are ignored. If no cards match, `data.lists` is an empty
+        array.
+
+        Use `is_same_name_account` to filter by whether the account holder name matches.
+
+        **Default card**: The `is_default` field identifies the default card (1).
+        No separate call to the deprecated default card endpoint is needed.'
       tags:
       - OTC
-      parameters: []
+      parameters:
+      - name: iban
+        in: query
+        required: false
+        description: Full IBAN, up to 128 bytes. Matching ignores whitespace and case.
+        schema:
+          type: string
+          maxLength: 128
+        example: GB82WEST12345698765432
+      - name: bank_name
+        in: query
+        required: false
+        description: Bank name substring, up to 255 characters. Matching ignores case
+          and leading or trailing whitespace.
+        schema:
+          type: string
+          maxLength: 255
+        example: Example Bank
+      - name: is_same_name_account
+        in: query
+        required: false
+        description: 0=non-same-name only; 1=same-name only; omitted=all.
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 1
       responses:
         '200':
           description: Query successful
@@ -50879,37 +53034,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OtcBankListResponse'
+              example:
+                code: 0
+                message: success
+                data:
+                  lists:
+                  - id: '1001'
+                    bank_id: '1001'
+                    current_bank_id: '1001'
+                    bank_account_name: Example Person
+                    bank_name: Example Bank
+                    bank_country: '71'
+                    iban: EXAM********0001
+                    iban_masked: EXAM********0001
+                    status: '1'
+                    is_default: 1
+                    is_same_name_account: 1
+                    is_corporate: 0
+                    compliance_status: pass
+                    channel_status: pass
+                    supplement_source: legacy_rollout
+                    supplement_status: to_submit
+                    deadline_at: '2027-01-31T00:00:00Z'
+                    supplement_overdue: false
+                    cooling_off_remaining_seconds: 0
+                    can_order: true
+                    can_delete: true
+                    allowed_actions:
+                    - delete
+                    - supplement
+                  quota:
+                    owner_uid: '88000001'
+                    total_limit: 10
+                    total_occupied_count: 1
+                    active_limit: 5
+                    active_count: 1
+                    total_remaining: 9
+                    active_remaining: 4
+                  total_count: 1
+                timestamp: 1797206400
           headers: {}
+      x-group-parameters: true
   /otc/bank/create:
     post:
       summary: Create bank card
       operationId: createOtcBank
       deprecated: false
-      description: 'Bind a bank card. Under the Global entity, non-same-name accounts
-        may enter manual review (`status` pending) and require supplementary materials
-        later.
-
-        Corresponds to Inner: `POST /bank/create`. Fields and protocol follow the
-        live form/gateway; `bank_account_name` may be Base64-encoded in some environments—see
-        integration notes.
-
-
-        Account-opening proof supports two methods (choose one):
-
-
-        1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`)
-        to obtain a temporary-bucket Policy and upload directly to S3, then pass `documentation_file_key`
-        + `file_type` in this endpoint;
-
-        2. **Multipart direct upload**: pass the `documentation_file` file field;
-        the server writes directly to the production bucket.
-
-
-        When using pre-upload, the server validates object existence and that the
-        uid in the `file_key` path matches the caller; after validation, the object
-        is moved to the production bucket and persisted. Cross-user references return
-        `Invalid parameters file_key`; incomplete direct upload returns `Invalid parameters
-        file not uploaded`.'
+      description: Same-name accounts require proof of account opening and statements
+        for the last three months. API linking requires no proof of address or liveness
+        check. Omit agreement fields when the placeholder requires no confirmation.
       tags:
       - OTC
       requestBody:
@@ -50918,13 +53091,82 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/OtcBankCreateMultipartRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtcBankCreateRequest'
+            example:
+              request_id: example-create-bank-001
+              bank_account_name: Example Person
+              bank_name: Example Bank
+              bank_country: '71'
+              bank_address: 1 Example Road
+              iban: EXAMPLEACCOUNT000001
+              swift: EXAMPLEXXX
+              material_schema_version: 2
+              bank_materials:
+                proof_account_opening:
+                - key: otc_temp/88000001/bank/example-proof_account_opening.pdf
+                  file_type: application/pdf
+                bank_statement:
+                - key: otc_temp/88000001/bank/example-bank_statement.pdf
+                  file_type: application/pdf
       responses:
         '200':
-          description: Accepted successfully
+          description: On success, code is 0. Limit errors return 71101801 or 71101802.
+            Unsupported bank regions return 71101806.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OtcBankCreateResponse'
+              examples:
+                success:
+                  summary: Created successfully
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      bank_id: 1001
+                      status: 2
+                      submission_version: 1
+                country_not_supported:
+                  summary: Bank country not supported
+                  value:
+                    code: 71101806
+                    message: Bank country is not supported
+                    data:
+                      error_key: BANK_COUNTRY_NOT_SUPPORTED
+                missing_binding_reason:
+                  summary: Required binding reason missing
+                  value:
+                    code: 71100100
+                    message: Required bank explanation is missing
+                    data:
+                      errors:
+                        binding_reason: Required bank explanation is missing
+                missing_withdrawal_relationship:
+                  summary: Required withdrawal relationship missing
+                  value:
+                    code: 71100100
+                    message: Required bank explanation is missing
+                    data:
+                      errors:
+                        withdrawal_relationship: Required bank explanation is missing
+                personal_non_same_name:
+                  summary: Personal non-same-name bank not supported
+                  value:
+                    code: 71100100
+                    message: Personal users cannot link a bank account in another
+                      name. Please use a bank account in your own name.
+                    data:
+                      errors:
+                        bank_account_name: Personal users cannot link a bank account
+                          in another name. Please use a bank account in your own name.
+                agreement_content_pending:
+                  summary: Non-placeholder agreement unavailable
+                  value:
+                    code: 10010502
+                    message: The declaration is not ready. Please try again later.
+                    data: {}
           headers: {}
       parameters: []
   /otc/bank/delete:
@@ -50932,7 +53174,7 @@ paths:
       summary: Delete bank card
       operationId: deleteOtcBank
       deprecated: false
-      description: 'Delete the specified bank card. Corresponds to Inner: `POST /bank/delete`.'
+      description: Delete a bank account when permitted, including the default account.
       tags:
       - OTC
       requestBody:
@@ -50943,7 +53185,8 @@ paths:
               $ref: '#/components/schemas/OtcBankIdRequest'
       responses:
         '200':
-          description: Deleted successfully
+          description: On success, code is 0. Deleting a replaced account returns
+            71101805.
           content:
             application/json:
               schema:
@@ -50955,8 +53198,7 @@ paths:
       summary: Set default bank card
       operationId: setDefaultOtcBank
       deprecated: false
-      description: 'Set the specified bank card as default. Corresponds to Inner:
-        `POST /bank/set_default`.'
+      description: Set a bank account as the default if allowed_actions includes set_default.
       tags:
       - OTC
       requestBody:
@@ -50979,51 +53221,48 @@ paths:
       summary: Query the checklist of materials to supplement for a bank card
       operationId: getOtcBankSupplementChecklist
       deprecated: false
-      description: '**①** `bank_id` must be specified. After verifying that the card
-        belongs to the current user and its status allows supplementary documents,
-        the endpoint returns the required items based on the user''s **approved advanced
-        verification type** (personal/enterprise); each item''s `description` states
-        the submission requirements.
-
-        Corresponding Inner endpoint: `GET /bank/bank_supplement_checklist`.'
+      description: Get the required documents by original bank_id. Use user_type to
+        select the personal or enterprise endpoint.
       tags:
       - OTC
       parameters:
       - name: bank_id
         in: query
         required: true
-        description: Bank card ID (otc_rds / the id returned by the list endpoint).
+        description: ID of the original bank account, from the id field in the bank
+          account list.
         schema:
           type: string
+      - name: supplement_type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - material_supplement
+          - compliance_supplement
+          description: 'material_supplement: ordinary material supplement; compliance_supplement:
+            compliance supplement for an existing bank. Omission defaults to ordinary
+            supplementation, but server-side supplement source 1 or 2 selects the
+            compliance flow automatically.'
       responses:
         '200':
-          description: Query successful
+          description: On success, code is 0. Expired compliance supplements return
+            71101804.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OtcBankSupplementChecklistResponse'
           headers: {}
+      x-group-parameters: true
   /otc/bank/personal/bank_supplement:
     post:
       summary: Submit Bank Card Supplement Materials (Personal)
       operationId: submitOtcBankPersonalSupplement
       deprecated: false
-      description: '**Personal professional verification (type=1)** users submit non-same-person/supplementary
-        materials. Must match `user_type=personal` from `GET /otc/bank/bank_supplement_checklist?bank_id=`;
-        otherwise rejected.
-
-
-        Two submission methods (can be mixed):
-
-
-        1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`)
-        to upload to the temporary bucket, then fill file items by category in the
-        `relationship_proof` JSON; pass **`key` as plaintext** object path (`base64_decode(pre_upload.file_key)`,
-        e.g. `otc_temp/{uid}/bank/xxx.png`), and `file_type` as plaintext MIME; the
-        server base64-encodes before persistence—do not pass base64 `file_key` directly;
-
-        2. **Multipart direct upload**: one file field per material item; field names
-        match checklist `code` (`id_document_front`, `id_document_back`, `address_proof`).'
+      description: Submit documents for a personal bank account as listed in the checklist.
+        Use relationship_proof for ordinary requests and bank_materials for compliance
+        supplements.
       tags:
       - OTC
       requestBody:
@@ -51032,13 +53271,48 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/OtcBankPersonalSupplementMultipartRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtcBankLegacyComplianceSupplementRequest'
+            example:
+              bank_id: 1001
+              supplement_type: compliance_supplement
+              request_id: example-compliance-001
+              material_schema_version: 2
+              bank_materials:
+                bank_statement:
+                - key: otc_temp/88000001/bank/example-statement.pdf
+                  file_type: application/pdf
       responses:
         '200':
-          description: Accepted successfully
+          description: On success, code is 0. Expired compliance supplements return
+            71101804.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OtcActionResponse'
+              examples:
+                ordinary:
+                  summary: Ordinary supplement accepted
+                  value:
+                    code: 0
+                    message: success
+                    data: {}
+                    timestamp: 1700000000
+                compliance:
+                  summary: Compliance supplement accepted
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      bank_id: '1002'
+                      original_bank_id: '1001'
+                      current_bank_id: '1001'
+                      status: 2
+                      supplement_status: reviewing
+                      supplement_type: compliance_supplement
+                      submission_version: 1
+                    timestamp: 1700000000
           headers: {}
       parameters: []
   /otc/bank/enterprise/bank_supplement:
@@ -51046,20 +53320,9 @@ paths:
       summary: Submit Bank Card Supplement Materials (Enterprise)
       operationId: submitOtcBankEnterpriseSupplement
       deprecated: false
-      description: '**Enterprise professional verification (type=2)** users submit
-        supplementary materials. Must match `user_type=enterprise` from the checklist.
-
-
-        Two submission methods (can be mixed):
-
-
-        1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`),
-        fill file items by category in `relationship_proof`; pass **`key` as plaintext**
-        object path (`base64_decode(pre_upload.file_key)`), and `file_type` as plaintext
-        MIME;
-
-        2. **Multipart direct upload**: file field names `certificate`, `share_holders`,
-        `passport`, `share_holding_structure`; optional `funds_statement`, `additional`.'
+      description: Submit documents for an enterprise bank account as listed in the
+        checklist. Use relationship_proof for ordinary requests and bank_materials
+        for compliance supplements.
       tags:
       - OTC
       requestBody:
@@ -51068,86 +53331,418 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/OtcBankEnterpriseSupplementMultipartRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtcBankLegacyComplianceSupplementRequest'
+            example:
+              bank_id: 1001
+              supplement_type: compliance_supplement
+              request_id: example-compliance-001
+              material_schema_version: 2
+              bank_materials:
+                bank_statement:
+                - key: otc_temp/88000001/bank/example-statement.pdf
+                  file_type: application/pdf
+              binding_reason: Example group settlement
+              withdrawal_relationship: Example subsidiary collection
       responses:
         '200':
-          description: Accepted successfully
+          description: On success, code is 0. Expired compliance supplements return
+            71101804.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OtcActionResponse'
+              examples:
+                ordinary:
+                  summary: Ordinary supplement accepted
+                  value:
+                    code: 0
+                    message: success
+                    data: {}
+                    timestamp: 1700000000
+                compliance:
+                  summary: Compliance supplement accepted
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      bank_id: '1002'
+                      original_bank_id: '1001'
+                      current_bank_id: '1001'
+                      status: 2
+                      supplement_status: reviewing
+                      supplement_type: compliance_supplement
+                      submission_version: 1
+                    timestamp: 1700000000
           headers: {}
+      parameters: []
+  /otc/bank/requirements:
+    get:
+      summary: Query bank compliance requirements and quota
+      operationId: getOtcBankRequirements
+      deprecated: false
+      description: When adding a bank account, first call this endpoint without parameters
+        to check your quota. An empty data.items array at this step does not mean
+        that no documents are required. Then pass the account holder name in plain
+        UTF-8 text as bank_account_name to retrieve the required documents and agreement.
+        To supplement an existing account, pass its bank_id to retrieve the documents
+        already on file.
+      tags:
+      - OTC
+      x-otc-upstream:
+        method: GET
+        path: /api/inner/v1/otc/nextv1/bank/requirements
+      responses:
+        '200':
+          description: On success, code is 0. New account limits return 71101801 or
+            71101802. Existing account queries remain available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcBankRequirementsResponse'
+              examples:
+                quota_only:
+                  summary: 'First step: quota-only query without a holder-name context.'
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      user_type: personal
+                      quota:
+                        owner_uid: '88000001'
+                        total_limit: 10
+                        total_occupied_count: 1
+                        active_limit: 5
+                        active_count: 1
+                        total_remaining: 9
+                        active_remaining: 4
+                      items: []
+                      is_same_name_account: null
+                      material_rule_version: null
+                      skip_material_page: false
+                      material_reuse:
+                        available: false
+                        source_bank_id: null
+                      readiness:
+                        kyc: false
+                        material_rules: false
+                      pending_dependencies:
+                      - BANK_ACCOUNT_NAME_CONTEXT_REQUIRED
+                      - K01
+                      - K02
+                      - K03
+                      agreement:
+                        version: null
+                        title: ''
+                        content: []
+                        requires_confirmation: null
+                      add_bank_permission:
+                        can_add_bank: true
+                        block_reason: null
+                        message_key: null
+                        message_params: {}
+                placeholder_agreement:
+                  summary: Placeholder agreement for a company account in another
+                    name (excerpt)
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      user_type: enterprise
+                      is_same_name_account: 0
+                      agreement:
+                        version: corporate-declaration-placeholder-v1
+                        title: ''
+                        content: []
+                        requires_confirmation: false
+                        pending_dependencies: []
+                      pending_dependencies:
+                      - K01
+                      - K02
+                      - K03
+                total_limit:
+                  summary: Cumulative limit reached.
+                  value:
+                    code: 71101801
+                    message: 当前账户仅支持累计绑定 10 个银行账户，如需提升，请联系OTC客服
+                    data:
+                      error_key: BANK_LIMIT_TOTAL_REACHED
+                      message_key: account_bank_limit
+                      message_params:
+                        limit: 10
+                      limit: 10
+                      add_bank_permission:
+                        can_add_bank: false
+                        block_reason: BANK_LIMIT_TOTAL_REACHED
+                        message_key: account_bank_limit
+                        message_params:
+                          limit: 10
+                active_limit:
+                  summary: Concurrent limit reached.
+                  value:
+                    code: 71101802
+                    message: 当前账户仅支持同时绑定 5 个银行账户，如需提升，请联系OTC客服
+                    data:
+                      error_key: BANK_LIMIT_ACTIVE_REACHED
+                      message_key: account_bank_concurrent
+                      message_params:
+                        limit: 5
+                      limit: 5
+                      add_bank_permission:
+                        can_add_bank: false
+                        block_reason: BANK_LIMIT_ACTIVE_REACHED
+                        message_key: account_bank_concurrent
+                        message_params:
+                          limit: 5
+                existing_bank:
+                  summary: 'Synthetic historical bank: five material categories and
+                    both explanations.'
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      quota:
+                        owner_uid: '88000001'
+                        total_limit: 10
+                        total_occupied_count: 1
+                        active_limit: 5
+                        active_count: 1
+                        total_remaining: 9
+                        active_remaining: 4
+                      items: []
+                      bank:
+                        bank_id: '1001'
+                        status: 1
+                        is_default: 0
+                        bank_account_name: Example Trading Ltd
+                        bank_name: Example Bank
+                        bank_country: '71'
+                        bank_address: 1 Example Road
+                        iban: EXAM********0001
+                        swift: EXAMPLEXXX
+                        binding_reason: Example purchase settlement
+                        withdrawal_relationship: Example supplier relationship
+                        bank_materials:
+                          proof_account_opening: []
+                          bank_statement: []
+                          address_proof: []
+                          certificate:
+                          - key: otc_service/global/bank/88000001/example-certificate.pdf|s3-payments
+                            file_type: application/pdf
+                            name: certificate
+                            file_name: example-certificate.pdf
+                            url: https://files.example.invalid/certificate.pdf
+                          hk_incorporation_certificate: []
+                          share_holders:
+                          - key: otc_service/global/bank/88000001/example-share_holders.pdf|s3-payments
+                            file_type: application/pdf
+                            name: share_holders
+                            file_name: example-share_holders.pdf
+                            url: https://files.example.invalid/share_holders.pdf
+                          hk_annual_return: []
+                          passport:
+                          - key: otc_service/global/bank/88000001/example-passport.pdf|s3-payments
+                            file_type: application/pdf
+                            name: passport
+                            file_name: example-passport.pdf
+                            url: https://files.example.invalid/passport.pdf
+                          share_holding_structure:
+                          - key: otc_service/global/bank/88000001/example-share_holding_structure.pdf|s3-payments
+                            file_type: application/pdf
+                            name: share_holding_structure
+                            file_name: example-share_holding_structure.pdf
+                            url: https://files.example.invalid/share_holding_structure.pdf
+                          additional:
+                          - key: otc_service/global/bank/88000001/example-additional.pdf|s3-payments
+                            file_type: application/pdf
+                            name: additional
+                            file_name: example-additional.pdf
+                            url: https://files.example.invalid/additional.pdf
+      parameters:
+      - name: bank_id
+        in: query
+        required: false
+        schema:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        description: Omit this parameter when adding a bank account. To submit additional
+          documents, pass the ID of the original bank account.
+      - name: bank_account_name
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Account holder name in plain UTF-8 text. Omit it to check only
+          the quota for new accounts. To change the name when resubmitting a rejected
+          application, pass the new name together with bank_id.
+      x-group-parameters: true
+  /otc/bank/detail:
+    get:
+      summary: Query bank details and categorized materials
+      operationId: getOtcBankDetail
+      deprecated: false
+      description: Get bank details and documents by category. Account fields are
+        returned directly in data.
+      tags:
+      - OTC
+      x-otc-upstream:
+        method: GET
+        path: /api/inner/v1/otc/nextv1/bank/detail
+      responses:
+        '200':
+          description: OTC business response. Inspect code; HTTP 200 does not imply
+            business success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcBankDetailResponse'
+      parameters:
+      - name: bank_id
+        in: query
+        required: true
+        schema:
+          type: string
+          description: Bank ID as a decimal string.
+          pattern: ^[1-9][0-9]*$
+          example: '1001'
+        description: ID of the bank account to retrieve, from the id field in the
+          bank account list.
+  /otc/bank/supplement_summary:
+    get:
+      summary: Query pending bank supplementation
+      operationId: getOtcBankSupplementSummary
+      deprecated: false
+      description: Get the count and deadline for bank accounts awaiting additional
+        information from the user. Applications under review are excluded. Read data.has_pending
+        only when code=0. A value of false means no records currently require additional
+        information.
+      tags:
+      - OTC
+      x-otc-upstream:
+        method: GET
+        path: /api/inner/v1/otc/nextv1/bank/supplement_summary
+      responses:
+        '200':
+          description: OTC business response. Inspect code; HTTP 200 does not imply
+            business success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcBankSupplementSummaryResponse'
+              examples:
+                pending:
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      has_pending: true
+                      count: 1
+                      pending_count: 1
+                      deadline_at: '2027-01-31T00:00:00Z'
+                      update_url: https://example.invalid/otc/bank
+                none:
+                  value:
+                    code: 0
+                    message: success
+                    data:
+                      has_pending: false
+                      count: 0
+                      pending_count: 0
+                      deadline_at: null
+                      update_url: ''
+                disabled:
+                  value:
+                    code: 10010502
+                    message: Bank compliance is not enabled
+                    data:
+                      error_key: BANK_COMPLIANCE_NOT_ENABLED
+      parameters: []
+  /otc/bank/supplement:
+    post:
+      summary: Submit bank compliance supplementation
+      operationId: submitOtcBankComplianceSupplement
+      deprecated: false
+      description: Pass the original bank account ID as original_bank_id to submit
+        supporting documents and explanations. You cannot change the bank details.
+        The new account replaces the original one after both compliance and channel
+        approval.
+      tags:
+      - OTC
+      x-otc-upstream:
+        method: POST
+        path: /api/inner/v1/otc/nextv1/bank/supplement
+      responses:
+        '200':
+          description: On success, code is 0. Expired compliance supplements return
+            71101804.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcBankMutationResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtcBankSupplementRequest'
+            example:
+              original_bank_id: '1001'
+              request_id: example-supplement-001
+              material_schema_version: 2
+              bank_materials:
+                bank_statement:
+                - key: otc_temp/88000001/bank/example-statement.pdf
+                  file_type: application/pdf
+      parameters: []
+  /otc/bank/resubmit:
+    post:
+      summary: Resubmit a rejected bank application
+      operationId: resubmitOtcBank
+      deprecated: false
+      description: Pass the bank_id of the rejected application and the latest review_version.
+        If a request for additional documents was rejected, use the ID of that rejected
+        submission. Omit iban if the account number is unchanged. Otherwise, provide
+        the full account number.
+      tags:
+      - OTC
+      x-otc-upstream:
+        method: POST
+        path: /api/inner/v1/otc/nextv1/bank/resubmit
+      responses:
+        '200':
+          description: On success, code is 0. Expired compliance supplements return
+            71101804.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtcBankMutationResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtcBankResubmitRequest'
+            example:
+              bank_id: '1002'
+              review_version: 1
+              request_id: example-resubmit-001
+              bank_name: Example Updated Bank
+              material_schema_version: 2
+              bank_materials:
+                bank_statement:
+                - key: otc_temp/88000001/bank/example-updated-statement.pdf
+                  file_type: application/pdf
       parameters: []
   /otc/upload/pre_upload:
     post:
       summary: Pre-upload file (temporary bucket)
       operationId: createOtcUploadPreUpload
       deprecated: false
-      description: 'After selecting a file, the client calls this endpoint first to
-        obtain a temporary-bucket POST Policy and `file_key`; then upload directly
-        to S3 using the returned `url` and `fields` (success HTTP 204); finally, in
-        business submit endpoints (e.g. `POST /otc/order/paid`, `POST /otc/bank/create`),
-        pass the **same base64 `file_key` unchanged** (do not decode). The server
-        validates ownership and object existence, then moves to the production bucket
-        and persists. Unsubmitted files remain in the temporary bucket and are reclaimed
-        by lifecycle rules.
-
-
-        Corresponds to Inner: `POST /upload/pre_upload`.
-
-
-        **`content_type` must be sent as base64** (plaintext containing `/` may be
-        blocked by the gateway). Only the following MIME types are supported:
-
-
-        | MIME | base64 | Extension |
-
-        | --- | --- | --- |
-
-        | image/png | aW1hZ2UvcG5n | .png |
-
-        | image/jpeg | aW1hZ2UvanBlZw== | .jpeg |
-
-        | image/jpg | aW1hZ2UvanBn | .jpg |
-
-        | application/pdf | YXBwbGljYXRpb24vcGRm | .pdf |
-
-
-        **`scene` mapping to downstream endpoints**:
-
-
-        | scene | Typical use |
-
-        | --- | --- |
-
-        | general | Fiat buy payment receipt (`payment_receipt_file_key` in `POST
-        /otc/order/paid`) |
-
-        | bank | Add card, bank card supplementary materials |
-
-        | assessment | Professional verification materials |
-
-        | credit | Credit limit increase materials |
-
-
-        **Credential validity**: response `expires_in` is **5400 seconds (90 minutes)**;
-        `fields.Policy` `expiration` matches it. Complete the S3 direct upload within
-        this window; after expiry, call this endpoint again for a new credential.
-
-
-        **File size**: the S3 POST Policy enforces `content-length-range` **1 byte
-        ~ 10MB** (10485760 bytes). Uploads exceeding the limit are rejected by S3;
-        all `scene` values share this limit.
-
-
-        **Direct S3 upload**: `url` is the upload address; send each key-value pair
-        in `fields` unchanged as form-data; the `file` field must be last. Object
-        path is generated as `otc_temp/{uid}/{scene}/{unique filename}`; uid is taken
-        from the login session.
-
-
-        This endpoint returns `content type is required.` when `content_type` is missing.
-        Ownership and object-existence checks for `file_key` are performed by the
-        subsequent business submission endpoint.'
+      description: Get temporary upload credentials. Post fields unchanged to url,
+        add file last (1 byte to 10 MB), then submit the business request after upload.
       tags:
       - OTC
       parameters: []
@@ -51446,30 +54041,92 @@ paths:
     get:
       summary: Stablecoin order details
       operationId: getStableCoinOrderDetail
+      x-code-samples:
+      - lang: python
+        source: 'import requests
+
+
+          # Use gen_sign from Authentication. Sign the same query you send.
+
+          path = ''/api/v4/otc/stable_coin/order/detail''
+
+          query = ''merchant_order_id=SC-82''
+
+          headers = gen_sign(''GET'', path, query)
+
+          response = requests.get(''https://api.gateio.ws'' + path + ''?'' + query,
+          headers=headers, timeout=10)
+
+          response.raise_for_status()
+
+          print(response.json())
+
+          '
+      - lang: shell
+        source: 'path=''/api/v4/otc/stable_coin/order/detail''
+
+          query=''merchant_order_id=SC-82''
+
+          timestamp=$(date +%s)
+
+          body_hash=$(printf '''' | openssl sha512 | awk ''{print $NF}'')
+
+          sign=$(printf ''GET\n%s\n%s\n%s\n%s'' "$path" "$query" "$body_hash" "$timestamp"
+          | openssl sha512 -hmac "$secret" | awk ''{print $NF}'')
+
+          curl -H "KEY: $key" -H "Timestamp: $timestamp" -H "SIGN: $sign" "https://api.gateio.ws$path?$query"
+
+          '
+      x-sdk-examples:
+        python: merchant_order_id="SC-82"
+        java: ().merchantOrderId("SC-82").execute()
+        csharp: 'merchantOrderId: "SC-82"'
+        go: '&gateapi.GetStableCoinOrderDetailOpts{MerchantOrderId: optional.NewString("SC-82")}'
+        node: '{ merchantOrderId: "SC-82" }'
+        php: '["merchant_order_id" => "SC-82"]'
       deprecated: false
-      description: 'Use the `data.lists[].id` returned by the stablecoin order list
-        as `order_id` to retrieve one online stablecoin order. Only online orders
-        are supported.
+      description: 'Retrieve one online stablecoin order for the current user. Provide
+        exactly one of `order_id` and `merchant_order_id`.
 
-        `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are strings scaled
-        by 10^8. Divide each detail value by 10^8 to recover its actual value. The
-        order list returns display values.
+        For an online order with a merchant order ID, both lookup methods return the
+        stored `merchant_order_id`. The field is omitted if no ID was assigned.
 
-        `status` is the order display status. `PROCESSING` means in progress, `DONE`
-        means completed, and `FAILED` means failed. `transfer_status` retains the
-        raw transfer status.'
+        For example, if the creation response was lost, use `GET /otc/stable_coin/order/detail?merchant_order_id=SC-82`.
+        The Flash Swap ID, `client_order_id`, cannot be used for this query.
+
+        The strings `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are
+        scaled by 10^8. Divide each by 10^8 for the actual value. The order list returns
+        display values.
+
+        Before funds are issued, `actual_get_amount` may be null. No conversion is
+        needed in that case.
+
+        A response with `code=0` indicates a successful query. The order status is
+        `PROCESSING` (in progress), `DONE` (completed) or `FAILED` (failed). The `transfer_status`
+        field retains the raw transfer status.'
       tags:
       - OTC
       parameters:
       - name: order_id
         in: query
-        description: Online stablecoin order ID from the order list field data.lists[].id
-        required: true
+        description: Platform order ID from data.order_id in the creation response
+          or data.lists[].id in the order list. Specify this or merchant_order_id.
+        required: false
         schema:
           type: integer
           format: int64
           minimum: 1
-        example: 1
+        example: 82
+      - name: merchant_order_id
+        in: query
+        description: Merchant order ID supplied at creation. Specify this or order_id.
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9._-]+$
+        example: SC-82
       responses:
         '200':
           description: Query successful
@@ -51481,7 +54138,8 @@ paths:
                 code: 0
                 message: success
                 data:
-                  id: 1
+                  merchant_order_id: SC-82
+                  id: 82
                   uid: 123456
                   trade_no: '20261202000000000001'
                   source: global
@@ -51500,21 +54158,95 @@ paths:
                   order_type: '1'
                   order_type_text: Online
                 timestamp: 1796198402
+      x-group-parameters: true
   /otc/order/detail:
     get:
       summary: Fiat order details
       operationId: getOtcOrderDetail
+      x-code-samples:
+      - lang: python
+        source: 'import requests
+
+
+          # Use gen_sign from Authentication. Sign the same query you send.
+
+          path = ''/api/v4/otc/order/detail''
+
+          query = ''merchant_order_id=FIAT-265''
+
+          headers = gen_sign(''GET'', path, query)
+
+          response = requests.get(''https://api.gateio.ws'' + path + ''?'' + query,
+          headers=headers, timeout=10)
+
+          response.raise_for_status()
+
+          print(response.json())
+
+          '
+      - lang: shell
+        source: 'path=''/api/v4/otc/order/detail''
+
+          query=''merchant_order_id=FIAT-265''
+
+          timestamp=$(date +%s)
+
+          body_hash=$(printf '''' | openssl sha512 | awk ''{print $NF}'')
+
+          sign=$(printf ''GET\n%s\n%s\n%s\n%s'' "$path" "$query" "$body_hash" "$timestamp"
+          | openssl sha512 -hmac "$secret" | awk ''{print $NF}'')
+
+          curl -H "KEY: $key" -H "Timestamp: $timestamp" -H "SIGN: $sign" "https://api.gateio.ws$path?$query"
+
+          '
+      x-sdk-examples:
+        python: merchant_order_id="FIAT-265"
+        java: ().merchantOrderId("FIAT-265").execute()
+        csharp: 'merchantOrderId: "FIAT-265"'
+        go: '&gateapi.GetOtcOrderDetailOpts{MerchantOrderId: optional.NewString("FIAT-265")}'
+        node: '{ merchantOrderId: "FIAT-265" }'
+        php: '["merchant_order_id" => "FIAT-265"]'
       deprecated: false
-      description: Query fiat order details
+      description: 'Retrieve a fiat order for the current user. Provide exactly one
+        of `order_id` and `merchant_order_id`.
+
+        For an online order with a merchant order ID, both lookup methods return the
+        stored `merchant_order_id`. The field is omitted if no ID was assigned.
+
+        Only online orders support lookup by merchant order ID, for example `GET /otc/order/detail?merchant_order_id=FIAT-265`.
+        Omit `order_type` or set it to `1` for this lookup.'
       tags:
       - OTC
       parameters:
       - name: order_id
         in: query
-        description: Order ID
-        required: true
+        description: Platform order ID. Specify this or merchant_order_id.
+        required: false
         schema:
           type: string
+          pattern: ^[1-9][0-9]*$
+        example: '265'
+      - name: merchant_order_id
+        in: query
+        description: Merchant order ID supplied at creation. Specify this or order_id.
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9._-]+$
+        example: FIAT-265
+      - name: order_type
+        in: query
+        required: false
+        description: Order type. 1 for online, 2 for offline. When querying by merchant
+          order ID, omit this parameter or use 1.
+        schema:
+          type: integer
+          enum:
+          - 1
+          - 2
+          default: 1
       responses:
         '200':
           description: Query successful
@@ -51526,6 +54258,7 @@ paths:
                 message: 成功
                 code: 0
                 data:
+                  merchant_order_id: FIAT-265
                   order_id: '265'
                   uid: '2124269088'
                   type: BUY
@@ -51556,6 +54289,7 @@ paths:
                   create_time: '2025-03-07 07:51:52'
                 timestamp: 1752051076
           headers: {}
+      x-group-parameters: true
   /p2p/merchant/account/get_user_info:
     post:
       summary: Get account information
@@ -52874,7 +55608,12 @@ paths:
         - For `CROSSEX_HYPERLIQUID` or `CROSSEX_LIGHTER`, only USDC transfers to or
         from `SPOT` are supported.
 
-        - For `CROSSEX_ASTER`, only USDT transfers to or from `SPOT` are supported.'
+        - For `CROSSEX_ASTER`, only USDT transfers to or from `SPOT` are supported.
+
+        - The prediction market account (`CROSSEX_FUND`) supports only USDC transfers
+        to and from the spot account (`SPOT`). To fund the prediction market account,
+        set `from` to `SPOT` and `to` to `CROSSEX_FUND`. To transfer USDC back, reverse
+        these values.'
       tags:
       - CrossEx
       parameters: []
@@ -52905,6 +55644,22 @@ paths:
                   from: CROSSEX_OKX
                   to: CROSSEX_BINANCE
                 summary: Transfer ETH
+              '4':
+                value:
+                  coin: USDC
+                  amount: '20'
+                  from: SPOT
+                  to: CROSSEX_FUND
+                summary: Transfer USDC from the spot account to the prediction market
+                  account
+              '5':
+                value:
+                  coin: USDC
+                  amount: '20'
+                  from: CROSSEX_FUND
+                  to: SPOT
+                summary: Transfer USDC from the prediction market account back to
+                  the spot account
       responses:
         '200':
           description: ''
@@ -52999,13 +55754,13 @@ paths:
                       type: string
                       description: Source account (CROSSEX_BINANCE, CROSSEX_OKX, CROSSEX_GATE,
                         CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID, CROSSEX_DERIBIT,
-                        CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX, SPOT)
+                        CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX_FUND, CROSSEX, SPOT)
                     to_account_type:
                       type: string
                       description: Destination account (CROSSEX_BINANCE, CROSSEX_OKX,
                         CROSSEX_GATE, CROSSEX_BYBIT, CROSSEX_KRAKEN, CROSSEX_HYPERLIQUID,
-                        CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX,
-                        SPOT)
+                        CROSSEX_DERIBIT, CROSSEX_LIGHTER, CROSSEX_ASTER, CROSSEX_FUND,
+                        CROSSEX, SPOT)
                     coin:
                       type: string
                       description: Currency
@@ -55628,7 +58383,6 @@ paths:
                 start_time: 1796083200000
                 end_time: 1798761600000
           headers: {}
-      security: []
       x-group-parameters: true
   /crossex/fund_accounts:
     get:
@@ -57343,85 +60097,7 @@ paths:
                 change: '1.03'
                 balance: '4.59316525194'
       x-group-parameters: true
-  /alpha/quote:
-    post:
-      tags:
-      - alpha
-      summary: Alpha Quote API
-      description: The quote_id returned by the price inquiry interface is valid for
-        one minute; an order must be placed within this minute. If it times out, a
-        new price inquiry is required. Rate-limited at 10 requests per second per
-        user.
-      operationId: quoteAlphaOrder
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuoteRequest'
-            example:
-              currency: memeboxELON
-              side: buy
-              amount: '324'
-              gas_mode: custom
-              slippage: '10'
-      responses:
-        200:
-          description: Quote retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuoteResponse'
-              example:
-                quote_id: '12345678'
-                min_amount: '0.1'
-                max_amount: '1000:0.0'
-                price: '11.666'
-                slippage: '11.666'
-                estimate_gas_fee_amount_usdt: $0.04
-                order_fee: $0
-                target_token_min_amount: '500.6'
-                target_token_max_amount: '666.6'
-                error_type: 0
-      parameters: []
   /alpha/orders:
-    post:
-      tags:
-      - alpha
-      summary: Alpha Order API
-      description: Order placement interface, rate-limited at 5 requests per second
-        per user.
-      operationId: placeAlphaOrder
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PlaceOrderRequest'
-            example:
-              currency: memeboxELON
-              side: buy
-              amount: '324'
-              gas_mode: custom
-              slippage: '10'
-              quote_id: '12345678'
-      responses:
-        200:
-          description: Order placed successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PlaceOrderResponse'
-              example:
-                order_id: '12345678'
-                status: 1
-                side: buy
-                gas_mode: custom
-                create_time: 1749468580
-                amount: '324'
-                token_address: string
-                chain: ETH
-      parameters: []
     get:
       tags:
       - alpha
@@ -60826,7 +63502,33 @@ tags:
     rebate record queries for agents, partners, and brokers
   x-external: true
 - name: OTC
-  description: OTC Trading
+  description: 'Check the response code for bank account errors. All times are in
+    UTC.
+
+
+    | code | Error identifier | Action |
+
+    | --- | --- | --- |
+
+    | 71101801 | BANK_LIMIT_TOTAL_REACHED | The lifetime bank account limit has been
+    reached. This code takes precedence when both limits are reached. |
+
+    | 71101802 | BANK_LIMIT_ACTIVE_REACHED | The active bank account limit has been
+    reached. Free a slot first. |
+
+    | 71101803 | BANK_COOLING_OFF | Wait until data.cooling_off_expire_at or switch
+    accounts. remaining_seconds is the time left in seconds. duration_hours is the
+    full period (24 hours for matching names, 48 otherwise). |
+
+    | 71101804 | BANK_SUPPLEMENT_EXPIRED | The deadline has passed or the submission
+    was rejected for expiry. Link a new account. The deadline data.deadline_at may
+    be null and the link update_url may be empty. |
+
+    | 71101805 | BANK_ALREADY_REPLACED | The account was replaced. Refresh and reselect
+    using data.current_bank_id (string). Do not retry automatically. |
+
+    | 71101806 | BANK_COUNTRY_NOT_SUPPORTED | Select a supported bank country or region.
+    |'
 - name: p2p
   description: P2P trading
 - name: CrossEx

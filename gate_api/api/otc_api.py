@@ -39,7 +39,7 @@ class OTCApi(object):
     def create_otc_quote(self, otc_quote_request, **kwargs):  # noqa: E501
         """Fiat and stablecoin quote  # noqa: E501
 
-        Create fiat and stablecoin quotes, supporting both PAY and GET directions  # noqa: E501
+        Get a fiat or stablecoin quote. Supports PAY and GET. When Global compliance is enabled, a fiat quote checks the bank account only if create_quote_token=1 and the settlement method requires a bank account. If bank_id is omitted or set to 0, the server may check the default bank account it selects.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_quote(otc_quote_request, async_req=True)
@@ -64,7 +64,7 @@ class OTCApi(object):
     def create_otc_quote_with_http_info(self, otc_quote_request, **kwargs):  # noqa: E501
         """Fiat and stablecoin quote  # noqa: E501
 
-        Create fiat and stablecoin quotes, supporting both PAY and GET directions  # noqa: E501
+        Get a fiat or stablecoin quote. Supports PAY and GET. When Global compliance is enabled, a fiat quote checks the bank account only if create_quote_token=1 and the settlement method requires a bank account. If bank_id is omitted or set to 0, the server may check the default bank account it selects.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_quote_with_http_info(otc_quote_request, async_req=True)
@@ -157,7 +157,7 @@ class OTCApi(object):
     def create_otc_order(self, otc_order_request, **kwargs):  # noqa: E501
         """Create fiat order  # noqa: E501
 
-        Create a fiat order, supporting BUY for on-ramp and SELL for off-ramp  # noqa: E501
+        Create a fiat order. Use BUY for deposits and SELL for withdrawals. The optional `merchant_order_id` is case-sensitive and unique per user within each order category. Fiat and stablecoin orders can use the same ID. Omit the field to use the existing order flow. An empty value or an invalid character returns `10010400`. After a network timeout, look up the order by merchant order ID or retry with the same ID and identical parameters, including the original `quote_token` and amount strings. If the order already exists, the retry returns the original creation `data`. Query the order details for its current status. Code `71100049` means that processing is in progress or the request rate is too high. Check again later. If FX confirmation times out, look up the order using the original ID. Do not place another order with a new ID while the outcome is unknown. Reusing an ID with different parameters in the same order category returns `71100051`. Bank eligibility is checked again when required. If the account has been replaced and the bank details are unchanged, you can still use the previous ID. Otherwise, select the account again and request a new quote.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_order(otc_order_request, async_req=True)
@@ -172,7 +172,7 @@ class OTCApi(object):
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
                                  (connection, read) timeouts.
-        :rtype: gate_api.OtcActionResponse
+        :rtype: gate_api.OtcOrderCreateResponse
         :return: If the method is called asynchronously,
                  returns the request thread.
         """
@@ -182,7 +182,7 @@ class OTCApi(object):
     def create_otc_order_with_http_info(self, otc_order_request, **kwargs):  # noqa: E501
         """Create fiat order  # noqa: E501
 
-        Create a fiat order, supporting BUY for on-ramp and SELL for off-ramp  # noqa: E501
+        Create a fiat order. Use BUY for deposits and SELL for withdrawals. The optional `merchant_order_id` is case-sensitive and unique per user within each order category. Fiat and stablecoin orders can use the same ID. Omit the field to use the existing order flow. An empty value or an invalid character returns `10010400`. After a network timeout, look up the order by merchant order ID or retry with the same ID and identical parameters, including the original `quote_token` and amount strings. If the order already exists, the retry returns the original creation `data`. Query the order details for its current status. Code `71100049` means that processing is in progress or the request rate is too high. Check again later. If FX confirmation times out, look up the order using the original ID. Do not place another order with a new ID while the outcome is unknown. Reusing an ID with different parameters in the same order category returns `71100051`. Bank eligibility is checked again when required. If the account has been replaced and the bank details are unchanged, you can still use the previous ID. Otherwise, select the account again and request a new quote.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_order_with_http_info(otc_order_request, async_req=True)
@@ -199,7 +199,7 @@ class OTCApi(object):
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
                                  (connection, read) timeouts.
-        :rtype: tuple(gate_api.OtcActionResponse, status_code(int), headers(HTTPHeaderDict))
+        :rtype: tuple(gate_api.OtcOrderCreateResponse, status_code(int), headers(HTTPHeaderDict))
         :return: If the method is called asynchronously,
                  returns the request thread.
         """
@@ -264,7 +264,7 @@ class OTCApi(object):
             body=body_params,
             post_params=form_params,
             files=local_var_files,
-            response_type='OtcActionResponse',  # noqa: E501
+            response_type='OtcOrderCreateResponse',  # noqa: E501
             auth_settings=auth_settings,
             async_req=local_var_params.get('async_req'),
             _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
@@ -275,7 +275,7 @@ class OTCApi(object):
     def create_stable_coin_order(self, otc_stable_coin_order_request, **kwargs):  # noqa: E501
         """Create stablecoin order  # noqa: E501
 
-        Create a stablecoin order. All request body fields except `promotion_code` are required.  # noqa: E501
+        Create a stablecoin order. All request body fields except `promotion_code` and `merchant_order_id` are required. The optional `merchant_order_id` is case-sensitive and unique per user within each order category. Fiat and stablecoin orders can use the same ID. Omit the field to use the existing order flow. An empty value or an invalid character returns `10010400`. After a network timeout, look up the order by merchant order ID or retry with the same ID and identical parameters, including the original `quote_token` and amount strings. If the order already exists, the retry returns the original creation `data`. Query the order details for its current status. Code `71100049` means that processing is in progress or the request rate is too high. Check again later. Do not place another order with a new ID while the outcome is unknown. Reusing an ID with different parameters in the same order category returns `71100051`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_stable_coin_order(otc_stable_coin_order_request, async_req=True)
@@ -300,7 +300,7 @@ class OTCApi(object):
     def create_stable_coin_order_with_http_info(self, otc_stable_coin_order_request, **kwargs):  # noqa: E501
         """Create stablecoin order  # noqa: E501
 
-        Create a stablecoin order. All request body fields except `promotion_code` are required.  # noqa: E501
+        Create a stablecoin order. All request body fields except `promotion_code` and `merchant_order_id` are required. The optional `merchant_order_id` is case-sensitive and unique per user within each order category. Fiat and stablecoin orders can use the same ID. Omit the field to use the existing order flow. An empty value or an invalid character returns `10010400`. After a network timeout, look up the order by merchant order ID or retry with the same ID and identical parameters, including the original `quote_token` and amount strings. If the order already exists, the retry returns the original creation `data`. Query the order details for its current status. Code `71100049` means that processing is in progress or the request rate is too high. Check again later. Do not place another order with a new ID while the outcome is unknown. Reusing an ID with different parameters in the same order category returns `71100051`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_stable_coin_order_with_http_info(otc_stable_coin_order_request, async_req=True)
@@ -393,13 +393,16 @@ class OTCApi(object):
     def get_bank_list_inner_path(self, **kwargs):  # noqa: E501
         """Get user bank card list  # noqa: E501
 
-        List the user's bank cards for selecting a card when placing an order. **Default card**: use the `is_default` field in each list item (`1` indicates the default). The deprecated standalone default-bank-card endpoint is no longer required.  # noqa: E501
+        List the bank cards you can select when placing an order. The list includes review status, available actions and limits. Query the bank account details to view attachments. Filter by full IBAN or bank name. If you specify both, a card must match both filters. Blank values are ignored. If no cards match, `data.lists` is an empty array. Use `is_same_name_account` to filter by whether the account holder name matches. **Default card**: The `is_default` field identifies the default card (1). No separate call to the deprecated default card endpoint is needed.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_bank_list_inner_path(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
+        :param str iban: Full IBAN, up to 128 bytes. Matching ignores whitespace and case.
+        :param str bank_name: Bank name substring, up to 255 characters. Matching ignores case and leading or trailing whitespace.
+        :param int is_same_name_account: 0=non-same-name only; 1=same-name only; omitted=all.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -417,13 +420,16 @@ class OTCApi(object):
     def get_bank_list_inner_path_with_http_info(self, **kwargs):  # noqa: E501
         """Get user bank card list  # noqa: E501
 
-        List the user's bank cards for selecting a card when placing an order. **Default card**: use the `is_default` field in each list item (`1` indicates the default). The deprecated standalone default-bank-card endpoint is no longer required.  # noqa: E501
+        List the bank cards you can select when placing an order. The list includes review status, available actions and limits. Query the bank account details to view attachments. Filter by full IBAN or bank name. If you specify both, a card must match both filters. Blank values are ignored. If no cards match, `data.lists` is an empty array. Use `is_same_name_account` to filter by whether the account holder name matches. **Default card**: The `is_default` field identifies the default card (1). No separate call to the deprecated default card endpoint is needed.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_bank_list_inner_path_with_http_info(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
+        :param str iban: Full IBAN, up to 128 bytes. Matching ignores whitespace and case.
+        :param str bank_name: Bank name substring, up to 255 characters. Matching ignores case and leading or trailing whitespace.
+        :param int is_same_name_account: 0=non-same-name only; 1=same-name only; omitted=all.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -441,6 +447,9 @@ class OTCApi(object):
         local_var_params = locals()
 
         all_params = [
+            'iban',
+            'bank_name',
+            'is_same_name_account'
         ]
         all_params.extend(
             [
@@ -460,11 +469,23 @@ class OTCApi(object):
             local_var_params[k] = v
         del local_var_params['kwargs']
 
+        if self.api_client.client_side_validation and ('iban' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['iban']) > 128):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `iban` when calling `get_bank_list_inner_path`, length must be less than or equal to `128`")  # noqa: E501
+        if self.api_client.client_side_validation and ('bank_name' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['bank_name']) > 255):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `bank_name` when calling `get_bank_list_inner_path`, length must be less than or equal to `255`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
 
         query_params = []
+        if 'iban' in local_var_params and local_var_params['iban'] is not None:  # noqa: E501
+            query_params.append(('iban', local_var_params['iban']))  # noqa: E501
+        if 'bank_name' in local_var_params and local_var_params['bank_name'] is not None:  # noqa: E501
+            query_params.append(('bank_name', local_var_params['bank_name']))  # noqa: E501
+        if 'is_same_name_account' in local_var_params and local_var_params['is_same_name_account'] is not None:  # noqa: E501
+            query_params.append(('is_same_name_account', local_var_params['is_same_name_account']))  # noqa: E501
 
         header_params = {}
 
@@ -498,14 +519,14 @@ class OTCApi(object):
     def create_otc_bank(self, bank_account_name, bank_name, bank_country, bank_address, iban, swift, **kwargs):  # noqa: E501
         """Create bank card  # noqa: E501
 
-        Bind a bank card. Under the Global entity, non-same-name accounts may enter manual review (`status` pending) and require supplementary materials later. Corresponds to Inner: `POST /bank/create`. Fields and protocol follow the live form/gateway; `bank_account_name` may be Base64-encoded in some environments—see integration notes.  Account-opening proof supports two methods (choose one):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`) to obtain a temporary-bucket Policy and upload directly to S3, then pass `documentation_file_key` + `file_type` in this endpoint; 2. **Multipart direct upload**: pass the `documentation_file` file field; the server writes directly to the production bucket.  When using pre-upload, the server validates object existence and that the uid in the `file_key` path matches the caller; after validation, the object is moved to the production bucket and persisted. Cross-user references return `Invalid parameters file_key`; incomplete direct upload returns `Invalid parameters file not uploaded`.  # noqa: E501
+        Same-name accounts require proof of account opening and statements for the last three months. API linking requires no proof of address or liveness check. Omit agreement fields when the placeholder requires no confirmation.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_bank(bank_account_name, bank_name, bank_country, bank_address, iban, swift, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str bank_account_name: (required)
+        :param str bank_account_name: Bank account holder name in plain UTF-8. (required)
         :param str bank_name: (required)
         :param str bank_country: (required)
         :param str bank_address: (required)
@@ -517,6 +538,13 @@ class OTCApi(object):
         :param str documentation_file: Multipart direct upload; mutually exclusive with documentation_file_key
         :param str documentation_file_key: Pre-upload mode; file_key returned by pre_upload (plaintext or base64 accepted)
         :param str file_type: Required when using documentation_file_key; plaintext MIME or its base64
+        :param str request_id: Action idempotency key. The same key and payload replay the original result; a changed payload conflicts.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str bank_materials: JSON object text containing categorized key/file_type references. An empty object does not clear all categories.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -534,14 +562,14 @@ class OTCApi(object):
     def create_otc_bank_with_http_info(self, bank_account_name, bank_name, bank_country, bank_address, iban, swift, **kwargs):  # noqa: E501
         """Create bank card  # noqa: E501
 
-        Bind a bank card. Under the Global entity, non-same-name accounts may enter manual review (`status` pending) and require supplementary materials later. Corresponds to Inner: `POST /bank/create`. Fields and protocol follow the live form/gateway; `bank_account_name` may be Base64-encoded in some environments—see integration notes.  Account-opening proof supports two methods (choose one):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`) to obtain a temporary-bucket Policy and upload directly to S3, then pass `documentation_file_key` + `file_type` in this endpoint; 2. **Multipart direct upload**: pass the `documentation_file` file field; the server writes directly to the production bucket.  When using pre-upload, the server validates object existence and that the uid in the `file_key` path matches the caller; after validation, the object is moved to the production bucket and persisted. Cross-user references return `Invalid parameters file_key`; incomplete direct upload returns `Invalid parameters file not uploaded`.  # noqa: E501
+        Same-name accounts require proof of account opening and statements for the last three months. API linking requires no proof of address or liveness check. Omit agreement fields when the placeholder requires no confirmation.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_bank_with_http_info(bank_account_name, bank_name, bank_country, bank_address, iban, swift, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str bank_account_name: (required)
+        :param str bank_account_name: Bank account holder name in plain UTF-8. (required)
         :param str bank_name: (required)
         :param str bank_country: (required)
         :param str bank_address: (required)
@@ -553,6 +581,13 @@ class OTCApi(object):
         :param str documentation_file: Multipart direct upload; mutually exclusive with documentation_file_key
         :param str documentation_file_key: Pre-upload mode; file_key returned by pre_upload (plaintext or base64 accepted)
         :param str file_type: Required when using documentation_file_key; plaintext MIME or its base64
+        :param str request_id: Action idempotency key. The same key and payload replay the original result; a changed payload conflicts.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str bank_materials: JSON object text containing categorized key/file_type references. An empty object does not clear all categories.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -581,7 +616,14 @@ class OTCApi(object):
             'agent_bank_swift',
             'documentation_file',
             'documentation_file_key',
-            'file_type'
+            'file_type',
+            'request_id',
+            'material_schema_version',
+            'bank_materials',
+            'binding_reason',
+            'withdrawal_relationship',
+            'agreement_version',
+            'agreement_accepted'
         ]
         all_params.extend(
             [
@@ -625,6 +667,21 @@ class OTCApi(object):
                                                         local_var_params['swift'] is None):  # noqa: E501
             raise ApiValueError("Missing the required parameter `swift` when calling `create_otc_bank`")  # noqa: E501
 
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `create_otc_bank`, length must be less than or equal to `64`")  # noqa: E501
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) < 1):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `create_otc_bank`, length must be greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and ('binding_reason' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['binding_reason']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `binding_reason` when calling `create_otc_bank`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('withdrawal_relationship' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['withdrawal_relationship']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `withdrawal_relationship` when calling `create_otc_bank`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('agreement_version' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['agreement_version']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `agreement_version` when calling `create_otc_bank`, length must be less than or equal to `64`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -659,6 +716,20 @@ class OTCApi(object):
             form_params.append(('documentation_file_key', local_var_params['documentation_file_key']))  # noqa: E501
         if 'file_type' in local_var_params:
             form_params.append(('file_type', local_var_params['file_type']))  # noqa: E501
+        if 'request_id' in local_var_params:
+            form_params.append(('request_id', local_var_params['request_id']))  # noqa: E501
+        if 'material_schema_version' in local_var_params:
+            form_params.append(('material_schema_version', local_var_params['material_schema_version']))  # noqa: E501
+        if 'bank_materials' in local_var_params:
+            form_params.append(('bank_materials', local_var_params['bank_materials']))  # noqa: E501
+        if 'binding_reason' in local_var_params:
+            form_params.append(('binding_reason', local_var_params['binding_reason']))  # noqa: E501
+        if 'withdrawal_relationship' in local_var_params:
+            form_params.append(('withdrawal_relationship', local_var_params['withdrawal_relationship']))  # noqa: E501
+        if 'agreement_version' in local_var_params:
+            form_params.append(('agreement_version', local_var_params['agreement_version']))  # noqa: E501
+        if 'agreement_accepted' in local_var_params:
+            form_params.append(('agreement_accepted', local_var_params['agreement_accepted']))  # noqa: E501
 
         body_params = None
         # HTTP header `Accept`
@@ -691,7 +762,7 @@ class OTCApi(object):
     def delete_otc_bank(self, otc_bank_id_request, **kwargs):  # noqa: E501
         """Delete bank card  # noqa: E501
 
-        Delete the specified bank card. Corresponds to Inner: `POST /bank/delete`.  # noqa: E501
+        Delete a bank account when permitted, including the default account.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.delete_otc_bank(otc_bank_id_request, async_req=True)
@@ -716,7 +787,7 @@ class OTCApi(object):
     def delete_otc_bank_with_http_info(self, otc_bank_id_request, **kwargs):  # noqa: E501
         """Delete bank card  # noqa: E501
 
-        Delete the specified bank card. Corresponds to Inner: `POST /bank/delete`.  # noqa: E501
+        Delete a bank account when permitted, including the default account.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.delete_otc_bank_with_http_info(otc_bank_id_request, async_req=True)
@@ -809,7 +880,7 @@ class OTCApi(object):
     def set_default_otc_bank(self, otc_bank_id_request, **kwargs):  # noqa: E501
         """Set default bank card  # noqa: E501
 
-        Set the specified bank card as default. Corresponds to Inner: `POST /bank/set_default`.  # noqa: E501
+        Set a bank account as the default if allowed_actions includes set_default.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.set_default_otc_bank(otc_bank_id_request, async_req=True)
@@ -834,7 +905,7 @@ class OTCApi(object):
     def set_default_otc_bank_with_http_info(self, otc_bank_id_request, **kwargs):  # noqa: E501
         """Set default bank card  # noqa: E501
 
-        Set the specified bank card as default. Corresponds to Inner: `POST /bank/set_default`.  # noqa: E501
+        Set a bank account as the default if allowed_actions includes set_default.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.set_default_otc_bank_with_http_info(otc_bank_id_request, async_req=True)
@@ -927,14 +998,15 @@ class OTCApi(object):
     def get_otc_bank_supplement_checklist(self, bank_id, **kwargs):  # noqa: E501
         """Query the checklist of materials to supplement for a bank card  # noqa: E501
 
-        **①** `bank_id` must be specified. After verifying that the card belongs to the current user and its status allows supplementary documents, the endpoint returns the required items based on the user's **approved advanced verification type** (personal/enterprise); each item's `description` states the submission requirements. Corresponding Inner endpoint: `GET /bank/bank_supplement_checklist`.  # noqa: E501
+        Get the required documents by original bank_id. Use user_type to select the personal or enterprise endpoint.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_otc_bank_supplement_checklist(bank_id, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str bank_id: Bank card ID (otc_rds / the id returned by the list endpoint). (required)
+        :param str bank_id: ID of the original bank account, from the id field in the bank account list. (required)
+        :param str supplement_type:
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -952,14 +1024,15 @@ class OTCApi(object):
     def get_otc_bank_supplement_checklist_with_http_info(self, bank_id, **kwargs):  # noqa: E501
         """Query the checklist of materials to supplement for a bank card  # noqa: E501
 
-        **①** `bank_id` must be specified. After verifying that the card belongs to the current user and its status allows supplementary documents, the endpoint returns the required items based on the user's **approved advanced verification type** (personal/enterprise); each item's `description` states the submission requirements. Corresponding Inner endpoint: `GET /bank/bank_supplement_checklist`.  # noqa: E501
+        Get the required documents by original bank_id. Use user_type to select the personal or enterprise endpoint.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_otc_bank_supplement_checklist_with_http_info(bank_id, async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str bank_id: Bank card ID (otc_rds / the id returned by the list endpoint). (required)
+        :param str bank_id: ID of the original bank account, from the id field in the bank account list. (required)
+        :param str supplement_type:
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -977,7 +1050,8 @@ class OTCApi(object):
         local_var_params = locals()
 
         all_params = [
-            'bank_id'
+            'bank_id',
+            'supplement_type'
         ]
         all_params.extend(
             [
@@ -1008,6 +1082,8 @@ class OTCApi(object):
         query_params = []
         if 'bank_id' in local_var_params and local_var_params['bank_id'] is not None:  # noqa: E501
             query_params.append(('bank_id', local_var_params['bank_id']))  # noqa: E501
+        if 'supplement_type' in local_var_params and local_var_params['supplement_type'] is not None:  # noqa: E501
+            query_params.append(('supplement_type', local_var_params['supplement_type']))  # noqa: E501
 
         header_params = {}
 
@@ -1041,7 +1117,7 @@ class OTCApi(object):
     def submit_otc_bank_personal_supplement(self, bank_id, **kwargs):  # noqa: E501
         """Submit Bank Card Supplement Materials (Personal)  # noqa: E501
 
-        **Personal professional verification (type=1)** users submit non-same-person/supplementary materials. Must match `user_type=personal` from `GET /otc/bank/bank_supplement_checklist?bank_id=`; otherwise rejected.  Two submission methods (can be mixed):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`) to upload to the temporary bucket, then fill file items by category in the `relationship_proof` JSON; pass **`key` as plaintext** object path (`base64_decode(pre_upload.file_key)`, e.g. `otc_temp/{uid}/bank/xxx.png`), and `file_type` as plaintext MIME; the server base64-encodes before persistence—do not pass base64 `file_key` directly; 2. **Multipart direct upload**: one file field per material item; field names match checklist `code` (`id_document_front`, `id_document_back`, `address_proof`).  # noqa: E501
+        Submit documents for a personal bank account as listed in the checklist. Use relationship_proof for ordinary requests and bank_materials for compliance supplements.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.submit_otc_bank_personal_supplement(bank_id, async_req=True)
@@ -1053,6 +1129,14 @@ class OTCApi(object):
         :param str id_document_back: ID document back-side file content (multipart file field, binary/Base64)
         :param str address_proof: Proof-of-address file content (multipart file field, binary/Base64)
         :param str relationship_proof: Optional. JSON string of relationship_proof.
+        :param str supplement_type: material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.
+        :param str request_id: Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
+        :param str bank_materials: JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -1070,7 +1154,7 @@ class OTCApi(object):
     def submit_otc_bank_personal_supplement_with_http_info(self, bank_id, **kwargs):  # noqa: E501
         """Submit Bank Card Supplement Materials (Personal)  # noqa: E501
 
-        **Personal professional verification (type=1)** users submit non-same-person/supplementary materials. Must match `user_type=personal` from `GET /otc/bank/bank_supplement_checklist?bank_id=`; otherwise rejected.  Two submission methods (can be mixed):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`) to upload to the temporary bucket, then fill file items by category in the `relationship_proof` JSON; pass **`key` as plaintext** object path (`base64_decode(pre_upload.file_key)`, e.g. `otc_temp/{uid}/bank/xxx.png`), and `file_type` as plaintext MIME; the server base64-encodes before persistence—do not pass base64 `file_key` directly; 2. **Multipart direct upload**: one file field per material item; field names match checklist `code` (`id_document_front`, `id_document_back`, `address_proof`).  # noqa: E501
+        Submit documents for a personal bank account as listed in the checklist. Use relationship_proof for ordinary requests and bank_materials for compliance supplements.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.submit_otc_bank_personal_supplement_with_http_info(bank_id, async_req=True)
@@ -1082,6 +1166,14 @@ class OTCApi(object):
         :param str id_document_back: ID document back-side file content (multipart file field, binary/Base64)
         :param str address_proof: Proof-of-address file content (multipart file field, binary/Base64)
         :param str relationship_proof: Optional. JSON string of relationship_proof.
+        :param str supplement_type: material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.
+        :param str request_id: Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
+        :param str bank_materials: JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -1103,7 +1195,15 @@ class OTCApi(object):
             'id_document_front',
             'id_document_back',
             'address_proof',
-            'relationship_proof'
+            'relationship_proof',
+            'supplement_type',
+            'request_id',
+            'material_schema_version',
+            'binding_reason',
+            'withdrawal_relationship',
+            'agreement_version',
+            'agreement_accepted',
+            'bank_materials'
         ]
         all_params.extend(
             [
@@ -1127,6 +1227,21 @@ class OTCApi(object):
                                                         local_var_params['bank_id'] is None):  # noqa: E501
             raise ApiValueError("Missing the required parameter `bank_id` when calling `submit_otc_bank_personal_supplement`")  # noqa: E501
 
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `submit_otc_bank_personal_supplement`, length must be less than or equal to `64`")  # noqa: E501
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) < 1):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `submit_otc_bank_personal_supplement`, length must be greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and ('binding_reason' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['binding_reason']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `binding_reason` when calling `submit_otc_bank_personal_supplement`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('withdrawal_relationship' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['withdrawal_relationship']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `withdrawal_relationship` when calling `submit_otc_bank_personal_supplement`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('agreement_version' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['agreement_version']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `agreement_version` when calling `submit_otc_bank_personal_supplement`, length must be less than or equal to `64`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -1147,6 +1262,22 @@ class OTCApi(object):
             form_params.append(('address_proof', local_var_params['address_proof']))  # noqa: E501
         if 'relationship_proof' in local_var_params:
             form_params.append(('relationship_proof', local_var_params['relationship_proof']))  # noqa: E501
+        if 'supplement_type' in local_var_params:
+            form_params.append(('supplement_type', local_var_params['supplement_type']))  # noqa: E501
+        if 'request_id' in local_var_params:
+            form_params.append(('request_id', local_var_params['request_id']))  # noqa: E501
+        if 'material_schema_version' in local_var_params:
+            form_params.append(('material_schema_version', local_var_params['material_schema_version']))  # noqa: E501
+        if 'binding_reason' in local_var_params:
+            form_params.append(('binding_reason', local_var_params['binding_reason']))  # noqa: E501
+        if 'withdrawal_relationship' in local_var_params:
+            form_params.append(('withdrawal_relationship', local_var_params['withdrawal_relationship']))  # noqa: E501
+        if 'agreement_version' in local_var_params:
+            form_params.append(('agreement_version', local_var_params['agreement_version']))  # noqa: E501
+        if 'agreement_accepted' in local_var_params:
+            form_params.append(('agreement_accepted', local_var_params['agreement_accepted']))  # noqa: E501
+        if 'bank_materials' in local_var_params:
+            form_params.append(('bank_materials', local_var_params['bank_materials']))  # noqa: E501
 
         body_params = None
         # HTTP header `Accept`
@@ -1179,7 +1310,7 @@ class OTCApi(object):
     def submit_otc_bank_enterprise_supplement(self, bank_id, **kwargs):  # noqa: E501
         """Submit Bank Card Supplement Materials (Enterprise)  # noqa: E501
 
-        **Enterprise professional verification (type=2)** users submit supplementary materials. Must match `user_type=enterprise` from the checklist.  Two submission methods (can be mixed):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`), fill file items by category in `relationship_proof`; pass **`key` as plaintext** object path (`base64_decode(pre_upload.file_key)`), and `file_type` as plaintext MIME; 2. **Multipart direct upload**: file field names `certificate`, `share_holders`, `passport`, `share_holding_structure`; optional `funds_statement`, `additional`.  # noqa: E501
+        Submit documents for an enterprise bank account as listed in the checklist. Use relationship_proof for ordinary requests and bank_materials for compliance supplements.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.submit_otc_bank_enterprise_supplement(bank_id, async_req=True)
@@ -1195,6 +1326,14 @@ class OTCApi(object):
         :param str funds_statement: Proof-of-funds file content (multipart file field, binary/Base64, optional)
         :param str additional: Other supplementary material file content (multipart file field, binary/Base64, optional)
         :param str relationship_proof: Optional. JSON string of relationship_proof.
+        :param str supplement_type: material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.
+        :param str request_id: Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
+        :param str bank_materials: JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -1212,7 +1351,7 @@ class OTCApi(object):
     def submit_otc_bank_enterprise_supplement_with_http_info(self, bank_id, **kwargs):  # noqa: E501
         """Submit Bank Card Supplement Materials (Enterprise)  # noqa: E501
 
-        **Enterprise professional verification (type=2)** users submit supplementary materials. Must match `user_type=enterprise` from the checklist.  Two submission methods (can be mixed):  1. **Pre-upload (recommended)**: call `POST /otc/upload/pre_upload` (`scene=bank`), fill file items by category in `relationship_proof`; pass **`key` as plaintext** object path (`base64_decode(pre_upload.file_key)`), and `file_type` as plaintext MIME; 2. **Multipart direct upload**: file field names `certificate`, `share_holders`, `passport`, `share_holding_structure`; optional `funds_statement`, `additional`.  # noqa: E501
+        Submit documents for an enterprise bank account as listed in the checklist. Use relationship_proof for ordinary requests and bank_materials for compliance supplements.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.submit_otc_bank_enterprise_supplement_with_http_info(bank_id, async_req=True)
@@ -1228,6 +1367,14 @@ class OTCApi(object):
         :param str funds_statement: Proof-of-funds file content (multipart file field, binary/Base64, optional)
         :param str additional: Other supplementary material file content (multipart file field, binary/Base64, optional)
         :param str relationship_proof: Optional. JSON string of relationship_proof.
+        :param str supplement_type: material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.
+        :param str request_id: Supply an explicit idempotency key of 1–64 characters. If omitted, the server generates an identifier for this action only; retries across requests are not guaranteed to replay.
+        :param int material_schema_version: 2=categorized material schema.
+        :param str binding_reason: Binding reason; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.binding_reason.
+        :param str withdrawal_relationship: Withdrawal relationship; always required for corporate non-same-name banks, otherwise subject to material rules. UTF-8 string, at most 500 characters. When required, omitted, empty or whitespace-only input returns 71100100/data.errors.withdrawal_relationship.
+        :param str agreement_version: Send agreement.version only when requires_confirmation=true.
+        :param bool agreement_accepted: Send true only when confirmation is required and the user explicitly agrees. Otherwise omit this field.
+        :param str bank_materials: JSON object string for categorized compliance evidence; categories, file references and empty arrays follow OtcBankMaterials.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -1253,7 +1400,15 @@ class OTCApi(object):
             'share_holding_structure',
             'funds_statement',
             'additional',
-            'relationship_proof'
+            'relationship_proof',
+            'supplement_type',
+            'request_id',
+            'material_schema_version',
+            'binding_reason',
+            'withdrawal_relationship',
+            'agreement_version',
+            'agreement_accepted',
+            'bank_materials'
         ]
         all_params.extend(
             [
@@ -1277,6 +1432,21 @@ class OTCApi(object):
                                                         local_var_params['bank_id'] is None):  # noqa: E501
             raise ApiValueError("Missing the required parameter `bank_id` when calling `submit_otc_bank_enterprise_supplement`")  # noqa: E501
 
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `submit_otc_bank_enterprise_supplement`, length must be less than or equal to `64`")  # noqa: E501
+        if self.api_client.client_side_validation and ('request_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['request_id']) < 1):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `request_id` when calling `submit_otc_bank_enterprise_supplement`, length must be greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and ('binding_reason' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['binding_reason']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `binding_reason` when calling `submit_otc_bank_enterprise_supplement`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('withdrawal_relationship' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['withdrawal_relationship']) > 500):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `withdrawal_relationship` when calling `submit_otc_bank_enterprise_supplement`, length must be less than or equal to `500`")  # noqa: E501
+        if self.api_client.client_side_validation and ('agreement_version' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['agreement_version']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `agreement_version` when calling `submit_otc_bank_enterprise_supplement`, length must be less than or equal to `64`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -1305,6 +1475,22 @@ class OTCApi(object):
             form_params.append(('additional', local_var_params['additional']))  # noqa: E501
         if 'relationship_proof' in local_var_params:
             form_params.append(('relationship_proof', local_var_params['relationship_proof']))  # noqa: E501
+        if 'supplement_type' in local_var_params:
+            form_params.append(('supplement_type', local_var_params['supplement_type']))  # noqa: E501
+        if 'request_id' in local_var_params:
+            form_params.append(('request_id', local_var_params['request_id']))  # noqa: E501
+        if 'material_schema_version' in local_var_params:
+            form_params.append(('material_schema_version', local_var_params['material_schema_version']))  # noqa: E501
+        if 'binding_reason' in local_var_params:
+            form_params.append(('binding_reason', local_var_params['binding_reason']))  # noqa: E501
+        if 'withdrawal_relationship' in local_var_params:
+            form_params.append(('withdrawal_relationship', local_var_params['withdrawal_relationship']))  # noqa: E501
+        if 'agreement_version' in local_var_params:
+            form_params.append(('agreement_version', local_var_params['agreement_version']))  # noqa: E501
+        if 'agreement_accepted' in local_var_params:
+            form_params.append(('agreement_accepted', local_var_params['agreement_accepted']))  # noqa: E501
+        if 'bank_materials' in local_var_params:
+            form_params.append(('bank_materials', local_var_params['bank_materials']))  # noqa: E501
 
         body_params = None
         # HTTP header `Accept`
@@ -1334,10 +1520,584 @@ class OTCApi(object):
             _request_timeout=local_var_params.get('_request_timeout'),
             collection_formats=collection_formats)
 
+    def get_otc_bank_requirements(self, **kwargs):  # noqa: E501
+        """Query bank compliance requirements and quota  # noqa: E501
+
+        When adding a bank account, first call this endpoint without parameters to check your quota. An empty data.items array at this step does not mean that no documents are required. Then pass the account holder name in plain UTF-8 text as bank_account_name to retrieve the required documents and agreement. To supplement an existing account, pass its bank_id to retrieve the documents already on file.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_requirements(async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param str bank_id: Omit this parameter when adding a bank account. To submit additional documents, pass the ID of the original bank account.
+        :param str bank_account_name: Account holder name in plain UTF-8 text. Omit it to check only the quota for new accounts. To change the name when resubmitting a rejected application, pass the new name together with bank_id.
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: gate_api.OtcBankRequirementsResponse
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.get_otc_bank_requirements_with_http_info(**kwargs)  # noqa: E501
+
+    def get_otc_bank_requirements_with_http_info(self, **kwargs):  # noqa: E501
+        """Query bank compliance requirements and quota  # noqa: E501
+
+        When adding a bank account, first call this endpoint without parameters to check your quota. An empty data.items array at this step does not mean that no documents are required. Then pass the account holder name in plain UTF-8 text as bank_account_name to retrieve the required documents and agreement. To supplement an existing account, pass its bank_id to retrieve the documents already on file.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_requirements_with_http_info(async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param str bank_id: Omit this parameter when adding a bank account. To submit additional documents, pass the ID of the original bank account.
+        :param str bank_account_name: Account holder name in plain UTF-8 text. Omit it to check only the quota for new accounts. To change the name when resubmitting a rejected application, pass the new name together with bank_id.
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: tuple(gate_api.OtcBankRequirementsResponse, status_code(int), headers(HTTPHeaderDict))
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+            'bank_id',
+            'bank_account_name'
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for k, v in six.iteritems(local_var_params['kwargs']):
+            if k not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method get_otc_bank_requirements" % k
+                )
+            local_var_params[k] = v
+        del local_var_params['kwargs']
+
+        if self.api_client.client_side_validation and 'bank_id' in local_var_params and not re.search(r'^[1-9][0-9]*$', local_var_params['bank_id']):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `bank_id` when calling `get_otc_bank_requirements`, must conform to the pattern `/^[1-9][0-9]*$/`")  # noqa: E501
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+        if 'bank_id' in local_var_params and local_var_params['bank_id'] is not None:  # noqa: E501
+            query_params.append(('bank_id', local_var_params['bank_id']))  # noqa: E501
+        if 'bank_account_name' in local_var_params and local_var_params['bank_account_name'] is not None:  # noqa: E501
+            query_params.append(('bank_account_name', local_var_params['bank_account_name']))  # noqa: E501
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['apiv4']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/otc/bank/requirements', 'GET',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='OtcBankRequirementsResponse',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
+    def get_otc_bank_detail(self, bank_id, **kwargs):  # noqa: E501
+        """Query bank details and categorized materials  # noqa: E501
+
+        Get bank details and documents by category. Account fields are returned directly in data.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_detail(bank_id, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param str bank_id: ID of the bank account to retrieve, from the id field in the bank account list. (required)
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: gate_api.OtcBankDetailResponse
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.get_otc_bank_detail_with_http_info(bank_id, **kwargs)  # noqa: E501
+
+    def get_otc_bank_detail_with_http_info(self, bank_id, **kwargs):  # noqa: E501
+        """Query bank details and categorized materials  # noqa: E501
+
+        Get bank details and documents by category. Account fields are returned directly in data.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_detail_with_http_info(bank_id, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param str bank_id: ID of the bank account to retrieve, from the id field in the bank account list. (required)
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: tuple(gate_api.OtcBankDetailResponse, status_code(int), headers(HTTPHeaderDict))
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+            'bank_id'
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for k, v in six.iteritems(local_var_params['kwargs']):
+            if k not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method get_otc_bank_detail" % k
+                )
+            local_var_params[k] = v
+        del local_var_params['kwargs']
+        # verify the required parameter 'bank_id' is set
+        if self.api_client.client_side_validation and ('bank_id' not in local_var_params or  # noqa: E501
+                                                        local_var_params['bank_id'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `bank_id` when calling `get_otc_bank_detail`")  # noqa: E501
+
+        if self.api_client.client_side_validation and 'bank_id' in local_var_params and not re.search(r'^[1-9][0-9]*$', local_var_params['bank_id']):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `bank_id` when calling `get_otc_bank_detail`, must conform to the pattern `/^[1-9][0-9]*$/`")  # noqa: E501
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+        if 'bank_id' in local_var_params and local_var_params['bank_id'] is not None:  # noqa: E501
+            query_params.append(('bank_id', local_var_params['bank_id']))  # noqa: E501
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['apiv4']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/otc/bank/detail', 'GET',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='OtcBankDetailResponse',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
+    def get_otc_bank_supplement_summary(self, **kwargs):  # noqa: E501
+        """Query pending bank supplementation  # noqa: E501
+
+        Get the count and deadline for bank accounts awaiting additional information from the user. Applications under review are excluded. Read data.has_pending only when code=0. A value of false means no records currently require additional information.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_supplement_summary(async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: gate_api.OtcBankSupplementSummaryResponse
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.get_otc_bank_supplement_summary_with_http_info(**kwargs)  # noqa: E501
+
+    def get_otc_bank_supplement_summary_with_http_info(self, **kwargs):  # noqa: E501
+        """Query pending bank supplementation  # noqa: E501
+
+        Get the count and deadline for bank accounts awaiting additional information from the user. Applications under review are excluded. Read data.has_pending only when code=0. A value of false means no records currently require additional information.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.get_otc_bank_supplement_summary_with_http_info(async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: tuple(gate_api.OtcBankSupplementSummaryResponse, status_code(int), headers(HTTPHeaderDict))
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for k, v in six.iteritems(local_var_params['kwargs']):
+            if k not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method get_otc_bank_supplement_summary" % k
+                )
+            local_var_params[k] = v
+        del local_var_params['kwargs']
+
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['apiv4']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/otc/bank/supplement_summary', 'GET',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='OtcBankSupplementSummaryResponse',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
+    def submit_otc_bank_compliance_supplement(self, otc_bank_supplement_request, **kwargs):  # noqa: E501
+        """Submit bank compliance supplementation  # noqa: E501
+
+        Pass the original bank account ID as original_bank_id to submit supporting documents and explanations. You cannot change the bank details. The new account replaces the original one after both compliance and channel approval.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.submit_otc_bank_compliance_supplement(otc_bank_supplement_request, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param OtcBankSupplementRequest otc_bank_supplement_request: (required)
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: gate_api.OtcBankMutationResponse
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.submit_otc_bank_compliance_supplement_with_http_info(otc_bank_supplement_request, **kwargs)  # noqa: E501
+
+    def submit_otc_bank_compliance_supplement_with_http_info(self, otc_bank_supplement_request, **kwargs):  # noqa: E501
+        """Submit bank compliance supplementation  # noqa: E501
+
+        Pass the original bank account ID as original_bank_id to submit supporting documents and explanations. You cannot change the bank details. The new account replaces the original one after both compliance and channel approval.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.submit_otc_bank_compliance_supplement_with_http_info(otc_bank_supplement_request, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param OtcBankSupplementRequest otc_bank_supplement_request: (required)
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: tuple(gate_api.OtcBankMutationResponse, status_code(int), headers(HTTPHeaderDict))
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+            'otc_bank_supplement_request'
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for k, v in six.iteritems(local_var_params['kwargs']):
+            if k not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method submit_otc_bank_compliance_supplement" % k
+                )
+            local_var_params[k] = v
+        del local_var_params['kwargs']
+        # verify the required parameter 'otc_bank_supplement_request' is set
+        if self.api_client.client_side_validation and ('otc_bank_supplement_request' not in local_var_params or  # noqa: E501
+                                                        local_var_params['otc_bank_supplement_request'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `otc_bank_supplement_request` when calling `submit_otc_bank_compliance_supplement`")  # noqa: E501
+
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        if 'otc_bank_supplement_request' in local_var_params:
+            body_params = local_var_params['otc_bank_supplement_request']
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # HTTP header `Content-Type`
+        header_params['Content-Type'] = self.api_client.select_header_content_type(  # noqa: E501
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['apiv4']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/otc/bank/supplement', 'POST',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='OtcBankMutationResponse',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
+    def resubmit_otc_bank(self, otc_bank_resubmit_request, **kwargs):  # noqa: E501
+        """Resubmit a rejected bank application  # noqa: E501
+
+        Pass the bank_id of the rejected application and the latest review_version. If a request for additional documents was rejected, use the ID of that rejected submission. Omit iban if the account number is unchanged. Otherwise, provide the full account number.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.resubmit_otc_bank(otc_bank_resubmit_request, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param OtcBankResubmitRequest otc_bank_resubmit_request: (required)
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: gate_api.OtcBankMutationResponse
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.resubmit_otc_bank_with_http_info(otc_bank_resubmit_request, **kwargs)  # noqa: E501
+
+    def resubmit_otc_bank_with_http_info(self, otc_bank_resubmit_request, **kwargs):  # noqa: E501
+        """Resubmit a rejected bank application  # noqa: E501
+
+        Pass the bank_id of the rejected application and the latest review_version. If a request for additional documents was rejected, use the ID of that rejected submission. Omit iban if the account number is unchanged. Otherwise, provide the full account number.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.resubmit_otc_bank_with_http_info(otc_bank_resubmit_request, async_req=True)
+        >>> result = thread.get()
+
+        :param bool async_req: execute request asynchronously
+        :param OtcBankResubmitRequest otc_bank_resubmit_request: (required)
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :rtype: tuple(gate_api.OtcBankMutationResponse, status_code(int), headers(HTTPHeaderDict))
+        :return: If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+            'otc_bank_resubmit_request'
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for k, v in six.iteritems(local_var_params['kwargs']):
+            if k not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method resubmit_otc_bank" % k
+                )
+            local_var_params[k] = v
+        del local_var_params['kwargs']
+        # verify the required parameter 'otc_bank_resubmit_request' is set
+        if self.api_client.client_side_validation and ('otc_bank_resubmit_request' not in local_var_params or  # noqa: E501
+                                                        local_var_params['otc_bank_resubmit_request'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `otc_bank_resubmit_request` when calling `resubmit_otc_bank`")  # noqa: E501
+
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        if 'otc_bank_resubmit_request' in local_var_params:
+            body_params = local_var_params['otc_bank_resubmit_request']
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # HTTP header `Content-Type`
+        header_params['Content-Type'] = self.api_client.select_header_content_type(  # noqa: E501
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['apiv4']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/otc/bank/resubmit', 'POST',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='OtcBankMutationResponse',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
     def create_otc_upload_pre_upload(self, otc_upload_pre_upload_request, **kwargs):  # noqa: E501
         """Pre-upload file (temporary bucket)  # noqa: E501
 
-        After selecting a file, the client calls this endpoint first to obtain a temporary-bucket POST Policy and `file_key`; then upload directly to S3 using the returned `url` and `fields` (success HTTP 204); finally, in business submit endpoints (e.g. `POST /otc/order/paid`, `POST /otc/bank/create`), pass the **same base64 `file_key` unchanged** (do not decode). The server validates ownership and object existence, then moves to the production bucket and persists. Unsubmitted files remain in the temporary bucket and are reclaimed by lifecycle rules.  Corresponds to Inner: `POST /upload/pre_upload`.  **`content_type` must be sent as base64** (plaintext containing `/` may be blocked by the gateway). Only the following MIME types are supported:  | MIME | base64 | Extension | | --- | --- | --- | | image/png | aW1hZ2UvcG5n | .png | | image/jpeg | aW1hZ2UvanBlZw== | .jpeg | | image/jpg | aW1hZ2UvanBn | .jpg | | application/pdf | YXBwbGljYXRpb24vcGRm | .pdf |  **`scene` mapping to downstream endpoints**:  | scene | Typical use | | --- | --- | | general | Fiat buy payment receipt (`payment_receipt_file_key` in `POST /otc/order/paid`) | | bank | Add card, bank card supplementary materials | | assessment | Professional verification materials | | credit | Credit limit increase materials |  **Credential validity**: response `expires_in` is **5400 seconds (90 minutes)**; `fields.Policy` `expiration` matches it. Complete the S3 direct upload within this window; after expiry, call this endpoint again for a new credential.  **File size**: the S3 POST Policy enforces `content-length-range` **1 byte ~ 10MB** (10485760 bytes). Uploads exceeding the limit are rejected by S3; all `scene` values share this limit.  **Direct S3 upload**: `url` is the upload address; send each key-value pair in `fields` unchanged as form-data; the `file` field must be last. Object path is generated as `otc_temp/{uid}/{scene}/{unique filename}`; uid is taken from the login session.  This endpoint returns `content type is required.` when `content_type` is missing. Ownership and object-existence checks for `file_key` are performed by the subsequent business submission endpoint.  # noqa: E501
+        Get temporary upload credentials. Post fields unchanged to url, add file last (1 byte to 10 MB), then submit the business request after upload.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_upload_pre_upload(otc_upload_pre_upload_request, async_req=True)
@@ -1362,7 +2122,7 @@ class OTCApi(object):
     def create_otc_upload_pre_upload_with_http_info(self, otc_upload_pre_upload_request, **kwargs):  # noqa: E501
         """Pre-upload file (temporary bucket)  # noqa: E501
 
-        After selecting a file, the client calls this endpoint first to obtain a temporary-bucket POST Policy and `file_key`; then upload directly to S3 using the returned `url` and `fields` (success HTTP 204); finally, in business submit endpoints (e.g. `POST /otc/order/paid`, `POST /otc/bank/create`), pass the **same base64 `file_key` unchanged** (do not decode). The server validates ownership and object existence, then moves to the production bucket and persists. Unsubmitted files remain in the temporary bucket and are reclaimed by lifecycle rules.  Corresponds to Inner: `POST /upload/pre_upload`.  **`content_type` must be sent as base64** (plaintext containing `/` may be blocked by the gateway). Only the following MIME types are supported:  | MIME | base64 | Extension | | --- | --- | --- | | image/png | aW1hZ2UvcG5n | .png | | image/jpeg | aW1hZ2UvanBlZw== | .jpeg | | image/jpg | aW1hZ2UvanBn | .jpg | | application/pdf | YXBwbGljYXRpb24vcGRm | .pdf |  **`scene` mapping to downstream endpoints**:  | scene | Typical use | | --- | --- | | general | Fiat buy payment receipt (`payment_receipt_file_key` in `POST /otc/order/paid`) | | bank | Add card, bank card supplementary materials | | assessment | Professional verification materials | | credit | Credit limit increase materials |  **Credential validity**: response `expires_in` is **5400 seconds (90 minutes)**; `fields.Policy` `expiration` matches it. Complete the S3 direct upload within this window; after expiry, call this endpoint again for a new credential.  **File size**: the S3 POST Policy enforces `content-length-range` **1 byte ~ 10MB** (10485760 bytes). Uploads exceeding the limit are rejected by S3; all `scene` values share this limit.  **Direct S3 upload**: `url` is the upload address; send each key-value pair in `fields` unchanged as form-data; the `file` field must be last. Object path is generated as `otc_temp/{uid}/{scene}/{unique filename}`; uid is taken from the login session.  This endpoint returns `content type is required.` when `content_type` is missing. Ownership and object-existence checks for `file_key` are performed by the subsequent business submission endpoint.  # noqa: E501
+        Get temporary upload credentials. Post fields unchanged to url, add file last (1 byte to 10 MB), then submit the business request after upload.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_otc_upload_pre_upload_with_http_info(otc_upload_pre_upload_request, async_req=True)
@@ -1964,17 +2724,18 @@ class OTCApi(object):
             _request_timeout=local_var_params.get('_request_timeout'),
             collection_formats=collection_formats)
 
-    def get_stable_coin_order_detail(self, order_id, **kwargs):  # noqa: E501
+    def get_stable_coin_order_detail(self, **kwargs):  # noqa: E501
         """Stablecoin order details  # noqa: E501
 
-        Use the `data.lists[].id` returned by the stablecoin order list as `order_id` to retrieve one online stablecoin order. Only online orders are supported. `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are strings scaled by 10^8. Divide each detail value by 10^8 to recover its actual value. The order list returns display values. `status` is the order display status. `PROCESSING` means in progress, `DONE` means completed, and `FAILED` means failed. `transfer_status` retains the raw transfer status.  # noqa: E501
+        Retrieve one online stablecoin order for the current user. Provide exactly one of `order_id` and `merchant_order_id`. For an online order with a merchant order ID, both lookup methods return the stored `merchant_order_id`. The field is omitted if no ID was assigned. For example, if the creation response was lost, use `GET /otc/stable_coin/order/detail?merchant_order_id=SC-82`. The Flash Swap ID, `client_order_id`, cannot be used for this query. The strings `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are scaled by 10^8. Divide each by 10^8 for the actual value. The order list returns display values. Before funds are issued, `actual_get_amount` may be null. No conversion is needed in that case. A response with `code=0` indicates a successful query. The order status is `PROCESSING` (in progress), `DONE` (completed) or `FAILED` (failed). The `transfer_status` field retains the raw transfer status.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.get_stable_coin_order_detail(order_id, async_req=True)
+        >>> thread = api.get_stable_coin_order_detail(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param int order_id: Online stablecoin order ID from the order list field data.lists[].id (required)
+        :param int order_id: Platform order ID from data.order_id in the creation response or data.lists[].id in the order list. Specify this or merchant_order_id.
+        :param str merchant_order_id: Merchant order ID supplied at creation. Specify this or order_id.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -1987,19 +2748,20 @@ class OTCApi(object):
                  returns the request thread.
         """
         kwargs['_return_http_data_only'] = True
-        return self.get_stable_coin_order_detail_with_http_info(order_id, **kwargs)  # noqa: E501
+        return self.get_stable_coin_order_detail_with_http_info(**kwargs)  # noqa: E501
 
-    def get_stable_coin_order_detail_with_http_info(self, order_id, **kwargs):  # noqa: E501
+    def get_stable_coin_order_detail_with_http_info(self, **kwargs):  # noqa: E501
         """Stablecoin order details  # noqa: E501
 
-        Use the `data.lists[].id` returned by the stablecoin order list as `order_id` to retrieve one online stablecoin order. Only online orders are supported. `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are strings scaled by 10^8. Divide each detail value by 10^8 to recover its actual value. The order list returns display values. `status` is the order display status. `PROCESSING` means in progress, `DONE` means completed, and `FAILED` means failed. `transfer_status` retains the raw transfer status.  # noqa: E501
+        Retrieve one online stablecoin order for the current user. Provide exactly one of `order_id` and `merchant_order_id`. For an online order with a merchant order ID, both lookup methods return the stored `merchant_order_id`. The field is omitted if no ID was assigned. For example, if the creation response was lost, use `GET /otc/stable_coin/order/detail?merchant_order_id=SC-82`. The Flash Swap ID, `client_order_id`, cannot be used for this query. The strings `pay_amount`, `get_amount`, `actual_get_amount` and `rate` are scaled by 10^8. Divide each by 10^8 for the actual value. The order list returns display values. Before funds are issued, `actual_get_amount` may be null. No conversion is needed in that case. A response with `code=0` indicates a successful query. The order status is `PROCESSING` (in progress), `DONE` (completed) or `FAILED` (failed). The `transfer_status` field retains the raw transfer status.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.get_stable_coin_order_detail_with_http_info(order_id, async_req=True)
+        >>> thread = api.get_stable_coin_order_detail_with_http_info(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param int order_id: Online stablecoin order ID from the order list field data.lists[].id (required)
+        :param int order_id: Platform order ID from data.order_id in the creation response or data.lists[].id in the order list. Specify this or merchant_order_id.
+        :param str merchant_order_id: Merchant order ID supplied at creation. Specify this or order_id.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -2017,7 +2779,8 @@ class OTCApi(object):
         local_var_params = locals()
 
         all_params = [
-            'order_id'
+            'order_id',
+            'merchant_order_id'
         ]
         all_params.extend(
             [
@@ -2036,13 +2799,17 @@ class OTCApi(object):
                 )
             local_var_params[k] = v
         del local_var_params['kwargs']
-        # verify the required parameter 'order_id' is set
-        if self.api_client.client_side_validation and ('order_id' not in local_var_params or  # noqa: E501
-                                                        local_var_params['order_id'] is None):  # noqa: E501
-            raise ApiValueError("Missing the required parameter `order_id` when calling `get_stable_coin_order_detail`")  # noqa: E501
 
         if self.api_client.client_side_validation and 'order_id' in local_var_params and local_var_params['order_id'] < 1:  # noqa: E501
             raise ApiValueError("Invalid value for parameter `order_id` when calling `get_stable_coin_order_detail`, must be a value greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and ('merchant_order_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['merchant_order_id']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_stable_coin_order_detail`, length must be less than or equal to `64`")  # noqa: E501
+        if self.api_client.client_side_validation and ('merchant_order_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['merchant_order_id']) < 1):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_stable_coin_order_detail`, length must be greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and 'merchant_order_id' in local_var_params and not re.search(r'^[A-Za-z0-9._-]+$', local_var_params['merchant_order_id']):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_stable_coin_order_detail`, must conform to the pattern `/^[A-Za-z0-9._-]+$/`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -2050,6 +2817,8 @@ class OTCApi(object):
         query_params = []
         if 'order_id' in local_var_params and local_var_params['order_id'] is not None:  # noqa: E501
             query_params.append(('order_id', local_var_params['order_id']))  # noqa: E501
+        if 'merchant_order_id' in local_var_params and local_var_params['merchant_order_id'] is not None:  # noqa: E501
+            query_params.append(('merchant_order_id', local_var_params['merchant_order_id']))  # noqa: E501
 
         header_params = {}
 
@@ -2080,17 +2849,19 @@ class OTCApi(object):
             _request_timeout=local_var_params.get('_request_timeout'),
             collection_formats=collection_formats)
 
-    def get_otc_order_detail(self, order_id, **kwargs):  # noqa: E501
+    def get_otc_order_detail(self, **kwargs):  # noqa: E501
         """Fiat order details  # noqa: E501
 
-        Query fiat order details  # noqa: E501
+        Retrieve a fiat order for the current user. Provide exactly one of `order_id` and `merchant_order_id`. For an online order with a merchant order ID, both lookup methods return the stored `merchant_order_id`. The field is omitted if no ID was assigned. Only online orders support lookup by merchant order ID, for example `GET /otc/order/detail?merchant_order_id=FIAT-265`. Omit `order_type` or set it to `1` for this lookup.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.get_otc_order_detail(order_id, async_req=True)
+        >>> thread = api.get_otc_order_detail(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str order_id: Order ID (required)
+        :param str order_id: Platform order ID. Specify this or merchant_order_id.
+        :param str merchant_order_id: Merchant order ID supplied at creation. Specify this or order_id.
+        :param int order_type: Order type. 1 for online, 2 for offline. When querying by merchant order ID, omit this parameter or use 1.
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -2103,19 +2874,21 @@ class OTCApi(object):
                  returns the request thread.
         """
         kwargs['_return_http_data_only'] = True
-        return self.get_otc_order_detail_with_http_info(order_id, **kwargs)  # noqa: E501
+        return self.get_otc_order_detail_with_http_info(**kwargs)  # noqa: E501
 
-    def get_otc_order_detail_with_http_info(self, order_id, **kwargs):  # noqa: E501
+    def get_otc_order_detail_with_http_info(self, **kwargs):  # noqa: E501
         """Fiat order details  # noqa: E501
 
-        Query fiat order details  # noqa: E501
+        Retrieve a fiat order for the current user. Provide exactly one of `order_id` and `merchant_order_id`. For an online order with a merchant order ID, both lookup methods return the stored `merchant_order_id`. The field is omitted if no ID was assigned. Only online orders support lookup by merchant order ID, for example `GET /otc/order/detail?merchant_order_id=FIAT-265`. Omit `order_type` or set it to `1` for this lookup.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
-        >>> thread = api.get_otc_order_detail_with_http_info(order_id, async_req=True)
+        >>> thread = api.get_otc_order_detail_with_http_info(async_req=True)
         >>> result = thread.get()
 
         :param bool async_req: execute request asynchronously
-        :param str order_id: Order ID (required)
+        :param str order_id: Platform order ID. Specify this or merchant_order_id.
+        :param str merchant_order_id: Merchant order ID supplied at creation. Specify this or order_id.
+        :param int order_type: Order type. 1 for online, 2 for offline. When querying by merchant order ID, omit this parameter or use 1.
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will
@@ -2133,7 +2906,9 @@ class OTCApi(object):
         local_var_params = locals()
 
         all_params = [
-            'order_id'
+            'order_id',
+            'merchant_order_id',
+            'order_type'
         ]
         all_params.extend(
             [
@@ -2152,11 +2927,17 @@ class OTCApi(object):
                 )
             local_var_params[k] = v
         del local_var_params['kwargs']
-        # verify the required parameter 'order_id' is set
-        if self.api_client.client_side_validation and ('order_id' not in local_var_params or  # noqa: E501
-                                                        local_var_params['order_id'] is None):  # noqa: E501
-            raise ApiValueError("Missing the required parameter `order_id` when calling `get_otc_order_detail`")  # noqa: E501
 
+        if self.api_client.client_side_validation and 'order_id' in local_var_params and not re.search(r'^[1-9][0-9]*$', local_var_params['order_id']):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `order_id` when calling `get_otc_order_detail`, must conform to the pattern `/^[1-9][0-9]*$/`")  # noqa: E501
+        if self.api_client.client_side_validation and ('merchant_order_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['merchant_order_id']) > 64):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_otc_order_detail`, length must be less than or equal to `64`")  # noqa: E501
+        if self.api_client.client_side_validation and ('merchant_order_id' in local_var_params and  # noqa: E501
+                                                        len(local_var_params['merchant_order_id']) < 1):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_otc_order_detail`, length must be greater than or equal to `1`")  # noqa: E501
+        if self.api_client.client_side_validation and 'merchant_order_id' in local_var_params and not re.search(r'^[A-Za-z0-9._-]+$', local_var_params['merchant_order_id']):  # noqa: E501
+            raise ApiValueError("Invalid value for parameter `merchant_order_id` when calling `get_otc_order_detail`, must conform to the pattern `/^[A-Za-z0-9._-]+$/`")  # noqa: E501
         collection_formats = {}
 
         path_params = {}
@@ -2164,6 +2945,10 @@ class OTCApi(object):
         query_params = []
         if 'order_id' in local_var_params and local_var_params['order_id'] is not None:  # noqa: E501
             query_params.append(('order_id', local_var_params['order_id']))  # noqa: E501
+        if 'merchant_order_id' in local_var_params and local_var_params['merchant_order_id'] is not None:  # noqa: E501
+            query_params.append(('merchant_order_id', local_var_params['merchant_order_id']))  # noqa: E501
+        if 'order_type' in local_var_params and local_var_params['order_type'] is not None:  # noqa: E501
+            query_params.append(('order_type', local_var_params['order_type']))  # noqa: E501
 
         header_params = {}
 

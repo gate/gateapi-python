@@ -40,7 +40,7 @@ class OtcBankCreateResponse(object):
     openapi_types = {
         'code': 'int',
         'message': 'str',
-        'data': 'OtcBankCreateResponseData',
+        'data': 'OtcBankCreateResult',
         'timestamp': 'int'
     }
 
@@ -52,7 +52,7 @@ class OtcBankCreateResponse(object):
     }
 
     def __init__(self, code=None, message=None, data=None, timestamp=None, local_vars_configuration=None):  # noqa: E501
-        # type: (int, str, OtcBankCreateResponseData, int, Configuration) -> None
+        # type: (int, str, OtcBankCreateResult, int, Configuration) -> None
         """OtcBankCreateResponse - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -122,7 +122,7 @@ class OtcBankCreateResponse(object):
 
 
         :return: The data of this OtcBankCreateResponse.  # noqa: E501
-        :rtype: OtcBankCreateResponseData
+        :rtype: OtcBankCreateResult
         """
         return self._data
 
@@ -132,7 +132,7 @@ class OtcBankCreateResponse(object):
 
 
         :param data: The data of this OtcBankCreateResponse.  # noqa: E501
-        :type: OtcBankCreateResponseData
+        :type: OtcBankCreateResult
         """
         if self.local_vars_configuration.client_side_validation and data is None:  # noqa: E501
             raise ValueError("Invalid value for `data`, must not be `None`")  # noqa: E501

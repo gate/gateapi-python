@@ -97,7 +97,7 @@ class OtcUploadPreUploadRequest(object):
     def scene(self):
         """Gets the scene of this OtcUploadPreUploadRequest.  # noqa: E501
 
-        Business scene, optional, defaults to general; determines temporary path and production directory after relocation  # noqa: E501
+        general = payment receipt (default), bank = bank documents, assessment = professional verification, credit = limit increase.  # noqa: E501
 
         :return: The scene of this OtcUploadPreUploadRequest.  # noqa: E501
         :rtype: str
@@ -108,7 +108,7 @@ class OtcUploadPreUploadRequest(object):
     def scene(self, scene):
         """Sets the scene of this OtcUploadPreUploadRequest.
 
-        Business scene, optional, defaults to general; determines temporary path and production directory after relocation  # noqa: E501
+        general = payment receipt (default), bank = bank documents, assessment = professional verification, credit = limit increase.  # noqa: E501
 
         :param scene: The scene of this OtcUploadPreUploadRequest.  # noqa: E501
         :type: str

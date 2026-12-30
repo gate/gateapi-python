@@ -38,24 +38,89 @@ class OtcBankSupplementChecklistItem(object):
                             and the value is json key in definition.
     """
     openapi_types = {
-        'description': 'str'
+        'description': 'str',
+        'code': 'str',
+        'required': 'bool',
+        'scope': 'str',
+        'min_files': 'int',
+        'max_files': 'int',
+        'min_file_bytes': 'int',
+        'max_file_bytes': 'int',
+        'allowed_file_types': 'list[str]',
+        'reuse_status': 'str',
+        'reusable_files': 'list[OtcBankMaterialViewFile]',
+        'reuse_reason': 'str',
+        'zh': 'str',
+        'en': 'str'
     }
 
     attribute_map = {
-        'description': 'description'
+        'description': 'description',
+        'code': 'code',
+        'required': 'required',
+        'scope': 'scope',
+        'min_files': 'min_files',
+        'max_files': 'max_files',
+        'min_file_bytes': 'min_file_bytes',
+        'max_file_bytes': 'max_file_bytes',
+        'allowed_file_types': 'allowed_file_types',
+        'reuse_status': 'reuse_status',
+        'reusable_files': 'reusable_files',
+        'reuse_reason': 'reuse_reason',
+        'zh': 'zh',
+        'en': 'en'
     }
 
-    def __init__(self, description=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, Configuration) -> None
+    def __init__(self, description=None, code=None, required=None, scope=None, min_files=None, max_files=None, min_file_bytes=None, max_file_bytes=None, allowed_file_types=None, reuse_status=None, reusable_files=None, reuse_reason=None, zh=None, en=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, bool, str, int, int, int, int, list[str], str, list[OtcBankMaterialViewFile], str, str, str, Configuration) -> None
         """OtcBankSupplementChecklistItem - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
         self.local_vars_configuration = local_vars_configuration
 
         self._description = None
+        self._code = None
+        self._required = None
+        self._scope = None
+        self._min_files = None
+        self._max_files = None
+        self._min_file_bytes = None
+        self._max_file_bytes = None
+        self._allowed_file_types = None
+        self._reuse_status = None
+        self._reusable_files = None
+        self._reuse_reason = None
+        self._zh = None
+        self._en = None
         self.discriminator = None
 
-        self.description = description
+        if description is not None:
+            self.description = description
+        if code is not None:
+            self.code = code
+        if required is not None:
+            self.required = required
+        if scope is not None:
+            self.scope = scope
+        self.min_files = min_files
+        if max_files is not None:
+            self.max_files = max_files
+        if min_file_bytes is not None:
+            self.min_file_bytes = min_file_bytes
+        if max_file_bytes is not None:
+            self.max_file_bytes = max_file_bytes
+        if allowed_file_types is not None:
+            self.allowed_file_types = allowed_file_types
+        if reuse_status is not None:
+            self.reuse_status = reuse_status
+        if reusable_files is not None:
+            self.reusable_files = reusable_files
+        if reuse_reason is not None:
+            self.reuse_reason = reuse_reason
+        if zh is not None:
+            self.zh = zh
+        if en is not None:
+            self.en = en
 
     @property
     def description(self):
@@ -77,10 +142,352 @@ class OtcBankSupplementChecklistItem(object):
         :param description: The description of this OtcBankSupplementChecklistItem.  # noqa: E501
         :type: str
         """
-        if self.local_vars_configuration.client_side_validation and description is None:  # noqa: E501
-            raise ValueError("Invalid value for `description`, must not be `None`")  # noqa: E501
 
         self._description = description
+
+    @property
+    def code(self):
+        """Gets the code of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        Checklist category: proof_account_opening = proof of bank account opening; bank_statement = bank statements for the last three months; address_proof = proof of address; certificate = business or registration evidence; hk_incorporation_certificate = Hong Kong Certificate of Incorporation; share_holders = director and shareholder evidence; hk_annual_return = Hong Kong NAR1 or NNC1; passport = director and shareholder identity evidence; share_holding_structure = ownership chart; additional = additional evidence; id_document_front = legacy identity document front; id_document_back = legacy identity document back; funds_statement = legacy funds evidence. Do not automatically map the last three legacy categories to compliance categories.  # noqa: E501
+
+        :return: The code of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._code
+
+    @code.setter
+    def code(self, code):
+        """Sets the code of this OtcBankSupplementChecklistItem.
+
+        Checklist category: proof_account_opening = proof of bank account opening; bank_statement = bank statements for the last three months; address_proof = proof of address; certificate = business or registration evidence; hk_incorporation_certificate = Hong Kong Certificate of Incorporation; share_holders = director and shareholder evidence; hk_annual_return = Hong Kong NAR1 or NNC1; passport = director and shareholder identity evidence; share_holding_structure = ownership chart; additional = additional evidence; id_document_front = legacy identity document front; id_document_back = legacy identity document back; funds_statement = legacy funds evidence. Do not automatically map the last three legacy categories to compliance categories.  # noqa: E501
+
+        :param code: The code of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["proof_account_opening", "bank_statement", "address_proof", "certificate", "hk_incorporation_certificate", "share_holders", "hk_annual_return", "passport", "share_holding_structure", "additional", "id_document_front", "id_document_back", "funds_statement"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and code not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `code` ({0}), must be one of {1}"  # noqa: E501
+                .format(code, allowed_values)
+            )
+
+        self._code = code
+
+    @property
+    def required(self):
+        """Gets the required of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        true=required; false=optional; an omitted field means applicability is unresolved and must not be treated as false.  # noqa: E501
+
+        :return: The required of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: bool
+        """
+        return self._required
+
+    @required.setter
+    def required(self, required):
+        """Sets the required of this OtcBankSupplementChecklistItem.
+
+        true=required; false=optional; an omitted field means applicability is unresolved and must not be treated as false.  # noqa: E501
+
+        :param required: The required of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: bool
+        """
+
+        self._required = required
+
+    @property
+    def scope(self):
+        """Gets the scope of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        bank=current bank; company=company; account=account identity.  # noqa: E501
+
+        :return: The scope of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._scope
+
+    @scope.setter
+    def scope(self, scope):
+        """Sets the scope of this OtcBankSupplementChecklistItem.
+
+        bank=current bank; company=company; account=account identity.  # noqa: E501
+
+        :param scope: The scope of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["bank", "company", "account"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and scope not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `scope` ({0}), must be one of {1}"  # noqa: E501
+                .format(scope, allowed_values)
+            )
+
+        self._scope = scope
+
+    @property
+    def min_files(self):
+        """Gets the min_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        Minimum number of files; null when applicability is unresolved.  # noqa: E501
+
+        :return: The min_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._min_files
+
+    @min_files.setter
+    def min_files(self, min_files):
+        """Sets the min_files of this OtcBankSupplementChecklistItem.
+
+        Minimum number of files; null when applicability is unresolved.  # noqa: E501
+
+        :param min_files: The min_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: int
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                min_files is not None and min_files < 0):  # noqa: E501
+            raise ValueError("Invalid value for `min_files`, must be a value greater than or equal to `0`")  # noqa: E501
+
+        self._min_files = min_files
+
+    @property
+    def max_files(self):
+        """Gets the max_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        At most 5 files per category.  # noqa: E501
+
+        :return: The max_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._max_files
+
+    @max_files.setter
+    def max_files(self, max_files):
+        """Sets the max_files of this OtcBankSupplementChecklistItem.
+
+        At most 5 files per category.  # noqa: E501
+
+        :param max_files: The max_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [5]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and max_files not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `max_files` ({0}), must be one of {1}"  # noqa: E501
+                .format(max_files, allowed_values)
+            )
+
+        self._max_files = max_files
+
+    @property
+    def min_file_bytes(self):
+        """Gets the min_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        At least 1 byte per file.  # noqa: E501
+
+        :return: The min_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._min_file_bytes
+
+    @min_file_bytes.setter
+    def min_file_bytes(self, min_file_bytes):
+        """Sets the min_file_bytes of this OtcBankSupplementChecklistItem.
+
+        At least 1 byte per file.  # noqa: E501
+
+        :param min_file_bytes: The min_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [1]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and min_file_bytes not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `min_file_bytes` ({0}), must be one of {1}"  # noqa: E501
+                .format(min_file_bytes, allowed_values)
+            )
+
+        self._min_file_bytes = min_file_bytes
+
+    @property
+    def max_file_bytes(self):
+        """Gets the max_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        At most 10485760 bytes (10MB) per file.  # noqa: E501
+
+        :return: The max_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._max_file_bytes
+
+    @max_file_bytes.setter
+    def max_file_bytes(self, max_file_bytes):
+        """Sets the max_file_bytes of this OtcBankSupplementChecklistItem.
+
+        At most 10485760 bytes (10MB) per file.  # noqa: E501
+
+        :param max_file_bytes: The max_file_bytes of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [10485760]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and max_file_bytes not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `max_file_bytes` ({0}), must be one of {1}"  # noqa: E501
+                .format(max_file_bytes, allowed_values)
+            )
+
+        self._max_file_bytes = max_file_bytes
+
+    @property
+    def allowed_file_types(self):
+        """Gets the allowed_file_types of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        File MIME types allowed for the current material category. When submitting files in this category, use one of these values as the plain-text file_type.  # noqa: E501
+
+        :return: The allowed_file_types of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: list[str]
+        """
+        return self._allowed_file_types
+
+    @allowed_file_types.setter
+    def allowed_file_types(self, allowed_file_types):
+        """Sets the allowed_file_types of this OtcBankSupplementChecklistItem.
+
+        File MIME types allowed for the current material category. When submitting files in this category, use one of these values as the plain-text file_type.  # noqa: E501
+
+        :param allowed_file_types: The allowed_file_types of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: list[str]
+        """
+        allowed_values = ["image/jpeg", "image/png", "application/pdf"]  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                not set(allowed_file_types).issubset(set(allowed_values))):  # noqa: E501
+            raise ValueError(
+                "Invalid values for `allowed_file_types` [{0}], must be a subset of [{1}]"  # noqa: E501
+                .format(", ".join(map(str, set(allowed_file_types) - set(allowed_values))),  # noqa: E501
+                        ", ".join(map(str, allowed_values)))
+            )
+
+        self._allowed_file_types = allowed_file_types
+
+    @property
+    def reuse_status(self):
+        """Gets the reuse_status of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        available=reusable; unavailable=not reusable; pending=reuse evidence is pending.  # noqa: E501
+
+        :return: The reuse_status of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._reuse_status
+
+    @reuse_status.setter
+    def reuse_status(self, reuse_status):
+        """Sets the reuse_status of this OtcBankSupplementChecklistItem.
+
+        available=reusable; unavailable=not reusable; pending=reuse evidence is pending.  # noqa: E501
+
+        :param reuse_status: The reuse_status of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["available", "unavailable", "pending"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and reuse_status not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `reuse_status` ({0}), must be one of {1}"  # noqa: E501
+                .format(reuse_status, allowed_values)
+            )
+
+        self._reuse_status = reuse_status
+
+    @property
+    def reusable_files(self):
+        """Gets the reusable_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+
+        :return: The reusable_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: list[OtcBankMaterialViewFile]
+        """
+        return self._reusable_files
+
+    @reusable_files.setter
+    def reusable_files(self, reusable_files):
+        """Sets the reusable_files of this OtcBankSupplementChecklistItem.
+
+
+        :param reusable_files: The reusable_files of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: list[OtcBankMaterialViewFile]
+        """
+
+        self._reusable_files = reusable_files
+
+    @property
+    def reuse_reason(self):
+        """Gets the reuse_reason of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        Reason for reuse availability or unavailability.  # noqa: E501
+
+        :return: The reuse_reason of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._reuse_reason
+
+    @reuse_reason.setter
+    def reuse_reason(self, reuse_reason):
+        """Sets the reuse_reason of this OtcBankSupplementChecklistItem.
+
+        Reason for reuse availability or unavailability.  # noqa: E501
+
+        :param reuse_reason: The reuse_reason of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+
+        self._reuse_reason = reuse_reason
+
+    @property
+    def zh(self):
+        """Gets the zh of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        Chinese label for a legacy checklist item  # noqa: E501
+
+        :return: The zh of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._zh
+
+    @zh.setter
+    def zh(self, zh):
+        """Sets the zh of this OtcBankSupplementChecklistItem.
+
+        Chinese label for a legacy checklist item  # noqa: E501
+
+        :param zh: The zh of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+
+        self._zh = zh
+
+    @property
+    def en(self):
+        """Gets the en of this OtcBankSupplementChecklistItem.  # noqa: E501
+
+        English label for a legacy checklist item  # noqa: E501
+
+        :return: The en of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._en
+
+    @en.setter
+    def en(self, en):
+        """Sets the en of this OtcBankSupplementChecklistItem.
+
+        English label for a legacy checklist item  # noqa: E501
+
+        :param en: The en of this OtcBankSupplementChecklistItem.  # noqa: E501
+        :type: str
+        """
+
+        self._en = en
 
     def to_dict(self):
         """Returns the model properties as a dict"""

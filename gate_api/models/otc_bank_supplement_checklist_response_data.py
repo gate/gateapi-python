@@ -39,16 +39,52 @@ class OtcBankSupplementChecklistResponseData(object):
     """
     openapi_types = {
         'user_type': 'str',
-        'items': 'list[OtcBankSupplementChecklistItem]'
+        'items': 'list[OtcBankSupplementChecklistItem]',
+        'quota': 'OtcBankQuota',
+        'is_same_name_account': 'int',
+        'material_rule_version': 'str',
+        'skip_material_page': 'bool',
+        'material_reuse': 'OtcBankMaterialReuse',
+        'agreement': 'OtcBankAgreement',
+        'readiness': 'OtcBankReadiness',
+        'pending_dependencies': 'list[str]',
+        'kyc_pending_items': 'list[str]',
+        'bank': 'OtcBankComplianceDetail',
+        'error_key': 'str',
+        'message_key': 'str',
+        'message_params': 'OtcBankMessageParams',
+        'limit': 'int',
+        'add_bank_permission': 'OtcBankAddPermission',
+        'errors': 'dict(str, str)',
+        'current_bank_id': 'str',
+        'supplement_type': 'str'
     }
 
     attribute_map = {
         'user_type': 'user_type',
-        'items': 'items'
+        'items': 'items',
+        'quota': 'quota',
+        'is_same_name_account': 'is_same_name_account',
+        'material_rule_version': 'material_rule_version',
+        'skip_material_page': 'skip_material_page',
+        'material_reuse': 'material_reuse',
+        'agreement': 'agreement',
+        'readiness': 'readiness',
+        'pending_dependencies': 'pending_dependencies',
+        'kyc_pending_items': 'kyc_pending_items',
+        'bank': 'bank',
+        'error_key': 'error_key',
+        'message_key': 'message_key',
+        'message_params': 'message_params',
+        'limit': 'limit',
+        'add_bank_permission': 'add_bank_permission',
+        'errors': 'errors',
+        'current_bank_id': 'current_bank_id',
+        'supplement_type': 'supplement_type'
     }
 
-    def __init__(self, user_type=None, items=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, list[OtcBankSupplementChecklistItem], Configuration) -> None
+    def __init__(self, user_type=None, items=None, quota=None, is_same_name_account=None, material_rule_version=None, skip_material_page=None, material_reuse=None, agreement=None, readiness=None, pending_dependencies=None, kyc_pending_items=None, bank=None, error_key=None, message_key=None, message_params=None, limit=None, add_bank_permission=None, errors=None, current_bank_id=None, supplement_type=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, list[OtcBankSupplementChecklistItem], OtcBankQuota, int, str, bool, OtcBankMaterialReuse, OtcBankAgreement, OtcBankReadiness, list[str], list[str], OtcBankComplianceDetail, str, str, OtcBankMessageParams, int, OtcBankAddPermission, dict(str, str), str, str, Configuration) -> None
         """OtcBankSupplementChecklistResponseData - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -56,16 +92,68 @@ class OtcBankSupplementChecklistResponseData(object):
 
         self._user_type = None
         self._items = None
+        self._quota = None
+        self._is_same_name_account = None
+        self._material_rule_version = None
+        self._skip_material_page = None
+        self._material_reuse = None
+        self._agreement = None
+        self._readiness = None
+        self._pending_dependencies = None
+        self._kyc_pending_items = None
+        self._bank = None
+        self._error_key = None
+        self._message_key = None
+        self._message_params = None
+        self._limit = None
+        self._add_bank_permission = None
+        self._errors = None
+        self._current_bank_id = None
+        self._supplement_type = None
         self.discriminator = None
 
         self.user_type = user_type
         self.items = items
+        if quota is not None:
+            self.quota = quota
+        self.is_same_name_account = is_same_name_account
+        self.material_rule_version = material_rule_version
+        if skip_material_page is not None:
+            self.skip_material_page = skip_material_page
+        if material_reuse is not None:
+            self.material_reuse = material_reuse
+        if agreement is not None:
+            self.agreement = agreement
+        if readiness is not None:
+            self.readiness = readiness
+        if pending_dependencies is not None:
+            self.pending_dependencies = pending_dependencies
+        if kyc_pending_items is not None:
+            self.kyc_pending_items = kyc_pending_items
+        if bank is not None:
+            self.bank = bank
+        if error_key is not None:
+            self.error_key = error_key
+        if message_key is not None:
+            self.message_key = message_key
+        if message_params is not None:
+            self.message_params = message_params
+        if limit is not None:
+            self.limit = limit
+        if add_bank_permission is not None:
+            self.add_bank_permission = add_bank_permission
+        if errors is not None:
+            self.errors = errors
+        if current_bank_id is not None:
+            self.current_bank_id = current_bank_id
+        if supplement_type is not None:
+            self.supplement_type = supplement_type
 
     @property
     def user_type(self):
         """Gets the user_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
 
-        `personal` or `enterprise`, matching the supplementary document submission type; `items[].description` describes the submission requirements for each item  # noqa: E501
+        personal=individual; enterprise=enterprise.  # noqa: E501
 
         :return: The user_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
         :rtype: str
@@ -76,7 +164,7 @@ class OtcBankSupplementChecklistResponseData(object):
     def user_type(self, user_type):
         """Sets the user_type of this OtcBankSupplementChecklistResponseData.
 
-        `personal` or `enterprise`, matching the supplementary document submission type; `items[].description` describes the submission requirements for each item  # noqa: E501
+        personal=individual; enterprise=enterprise.  # noqa: E501
 
         :param user_type: The user_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
         :type: str
@@ -114,6 +202,421 @@ class OtcBankSupplementChecklistResponseData(object):
             raise ValueError("Invalid value for `items`, must not be `None`")  # noqa: E501
 
         self._items = items
+
+    @property
+    def quota(self):
+        """Gets the quota of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The quota of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankQuota
+        """
+        return self._quota
+
+    @quota.setter
+    def quota(self, quota):
+        """Sets the quota of this OtcBankSupplementChecklistResponseData.
+
+
+        :param quota: The quota of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankQuota
+        """
+
+        self._quota = quota
+
+    @property
+    def is_same_name_account(self):
+        """Gets the is_same_name_account of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        0=non-same-name; 1=same-name; null=no holder-name context.  # noqa: E501
+
+        :return: The is_same_name_account of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: int
+        """
+        return self._is_same_name_account
+
+    @is_same_name_account.setter
+    def is_same_name_account(self, is_same_name_account):
+        """Sets the is_same_name_account of this OtcBankSupplementChecklistResponseData.
+
+        0=non-same-name; 1=same-name; null=no holder-name context.  # noqa: E501
+
+        :param is_same_name_account: The is_same_name_account of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [None,0, 1]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and is_same_name_account not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `is_same_name_account` ({0}), must be one of {1}"  # noqa: E501
+                .format(is_same_name_account, allowed_values)
+            )
+
+        self._is_same_name_account = is_same_name_account
+
+    @property
+    def material_rule_version(self):
+        """Gets the material_rule_version of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Current material-rule version. A fallback version does not establish submission readiness.  # noqa: E501
+
+        :return: The material_rule_version of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: str
+        """
+        return self._material_rule_version
+
+    @material_rule_version.setter
+    def material_rule_version(self, material_rule_version):
+        """Sets the material_rule_version of this OtcBankSupplementChecklistResponseData.
+
+        Current material-rule version. A fallback version does not establish submission readiness.  # noqa: E501
+
+        :param material_rule_version: The material_rule_version of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: str
+        """
+
+        self._material_rule_version = material_rule_version
+
+    @property
+    def skip_material_page(self):
+        """Gets the skip_material_page of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Whether document entry can be skipped. For a company account in another name, both explanations are required even when documents are reused, so this is false.  # noqa: E501
+
+        :return: The skip_material_page of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: bool
+        """
+        return self._skip_material_page
+
+    @skip_material_page.setter
+    def skip_material_page(self, skip_material_page):
+        """Sets the skip_material_page of this OtcBankSupplementChecklistResponseData.
+
+        Whether document entry can be skipped. For a company account in another name, both explanations are required even when documents are reused, so this is false.  # noqa: E501
+
+        :param skip_material_page: The skip_material_page of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: bool
+        """
+
+        self._skip_material_page = skip_material_page
+
+    @property
+    def material_reuse(self):
+        """Gets the material_reuse of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The material_reuse of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankMaterialReuse
+        """
+        return self._material_reuse
+
+    @material_reuse.setter
+    def material_reuse(self, material_reuse):
+        """Sets the material_reuse of this OtcBankSupplementChecklistResponseData.
+
+
+        :param material_reuse: The material_reuse of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankMaterialReuse
+        """
+
+        self._material_reuse = material_reuse
+
+    @property
+    def agreement(self):
+        """Gets the agreement of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The agreement of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankAgreement
+        """
+        return self._agreement
+
+    @agreement.setter
+    def agreement(self, agreement):
+        """Sets the agreement of this OtcBankSupplementChecklistResponseData.
+
+
+        :param agreement: The agreement of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankAgreement
+        """
+
+        self._agreement = agreement
+
+    @property
+    def readiness(self):
+        """Gets the readiness of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The readiness of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankReadiness
+        """
+        return self._readiness
+
+    @readiness.setter
+    def readiness(self, readiness):
+        """Sets the readiness of this OtcBankSupplementChecklistResponseData.
+
+
+        :param readiness: The readiness of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankReadiness
+        """
+
+        self._readiness = readiness
+
+    @property
+    def pending_dependencies(self):
+        """Gets the pending_dependencies of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Pending dependencies. items=[] does not mean that no materials are required.  # noqa: E501
+
+        :return: The pending_dependencies of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: list[str]
+        """
+        return self._pending_dependencies
+
+    @pending_dependencies.setter
+    def pending_dependencies(self, pending_dependencies):
+        """Sets the pending_dependencies of this OtcBankSupplementChecklistResponseData.
+
+        Pending dependencies. items=[] does not mean that no materials are required.  # noqa: E501
+
+        :param pending_dependencies: The pending_dependencies of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: list[str]
+        """
+
+        self._pending_dependencies = pending_dependencies
+
+    @property
+    def kyc_pending_items(self):
+        """Gets the kyc_pending_items of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Markers for new KYC dependencies; they do not change the API exemptions for address proof and liveness.  # noqa: E501
+
+        :return: The kyc_pending_items of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: list[str]
+        """
+        return self._kyc_pending_items
+
+    @kyc_pending_items.setter
+    def kyc_pending_items(self, kyc_pending_items):
+        """Sets the kyc_pending_items of this OtcBankSupplementChecklistResponseData.
+
+        Markers for new KYC dependencies; they do not change the API exemptions for address proof and liveness.  # noqa: E501
+
+        :param kyc_pending_items: The kyc_pending_items of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: list[str]
+        """
+
+        self._kyc_pending_items = kyc_pending_items
+
+    @property
+    def bank(self):
+        """Gets the bank of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The bank of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankComplianceDetail
+        """
+        return self._bank
+
+    @bank.setter
+    def bank(self, bank):
+        """Sets the bank of this OtcBankSupplementChecklistResponseData.
+
+
+        :param bank: The bank of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankComplianceDetail
+        """
+
+        self._bank = bank
+
+    @property
+    def error_key(self):
+        """Gets the error_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Business error identifier.  # noqa: E501
+
+        :return: The error_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: str
+        """
+        return self._error_key
+
+    @error_key.setter
+    def error_key(self, error_key):
+        """Sets the error_key of this OtcBankSupplementChecklistResponseData.
+
+        Business error identifier.  # noqa: E501
+
+        :param error_key: The error_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: str
+        """
+
+        self._error_key = error_key
+
+    @property
+    def message_key(self):
+        """Gets the message_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Translation key.  # noqa: E501
+
+        :return: The message_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: str
+        """
+        return self._message_key
+
+    @message_key.setter
+    def message_key(self, message_key):
+        """Sets the message_key of this OtcBankSupplementChecklistResponseData.
+
+        Translation key.  # noqa: E501
+
+        :param message_key: The message_key of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: str
+        """
+
+        self._message_key = message_key
+
+    @property
+    def message_params(self):
+        """Gets the message_params of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The message_params of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankMessageParams
+        """
+        return self._message_params
+
+    @message_params.setter
+    def message_params(self, message_params):
+        """Sets the message_params of this OtcBankSupplementChecklistResponseData.
+
+
+        :param message_params: The message_params of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankMessageParams
+        """
+
+        self._message_params = message_params
+
+    @property
+    def limit(self):
+        """Gets the limit of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Effective limit.  # noqa: E501
+
+        :return: The limit of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: int
+        """
+        return self._limit
+
+    @limit.setter
+    def limit(self, limit):
+        """Sets the limit of this OtcBankSupplementChecklistResponseData.
+
+        Effective limit.  # noqa: E501
+
+        :param limit: The limit of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: int
+        """
+
+        self._limit = limit
+
+    @property
+    def add_bank_permission(self):
+        """Gets the add_bank_permission of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+
+        :return: The add_bank_permission of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: OtcBankAddPermission
+        """
+        return self._add_bank_permission
+
+    @add_bank_permission.setter
+    def add_bank_permission(self, add_bank_permission):
+        """Sets the add_bank_permission of this OtcBankSupplementChecklistResponseData.
+
+
+        :param add_bank_permission: The add_bank_permission of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: OtcBankAddPermission
+        """
+
+        self._add_bank_permission = add_bank_permission
+
+    @property
+    def errors(self):
+        """Gets the errors of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.  # noqa: E501
+
+        :return: The errors of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: dict(str, str)
+        """
+        return self._errors
+
+    @errors.setter
+    def errors(self, errors):
+        """Sets the errors of this OtcBankSupplementChecklistResponseData.
+
+        Mapping from field paths to errors, such as bank_materials.bank_statement.0.key.  # noqa: E501
+
+        :param errors: The errors of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: dict(str, str)
+        """
+
+        self._errors = errors
+
+    @property
+    def current_bank_id(self):
+        """Gets the current_bank_id of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :return: The current_bank_id of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: str
+        """
+        return self._current_bank_id
+
+    @current_bank_id.setter
+    def current_bank_id(self, current_bank_id):
+        """Sets the current_bank_id of this OtcBankSupplementChecklistResponseData.
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :param current_bank_id: The current_bank_id of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                current_bank_id is not None and not re.search(r'^[1-9][0-9]*$', current_bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `current_bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._current_bank_id = current_bank_id
+
+    @property
+    def supplement_type(self):
+        """Gets the supplement_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+
+        material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.  # noqa: E501
+
+        :return: The supplement_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :rtype: str
+        """
+        return self._supplement_type
+
+    @supplement_type.setter
+    def supplement_type(self, supplement_type):
+        """Sets the supplement_type of this OtcBankSupplementChecklistResponseData.
+
+        material_supplement: ordinary material supplement; compliance_supplement: compliance supplement for an existing bank. Omission defaults to ordinary supplementation, but server-side supplement source 1 or 2 selects the compliance flow automatically.  # noqa: E501
+
+        :param supplement_type: The supplement_type of this OtcBankSupplementChecklistResponseData.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["material_supplement", "compliance_supplement"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and supplement_type not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `supplement_type` ({0}), must be one of {1}"  # noqa: E501
+                .format(supplement_type, allowed_values)
+            )
+
+        self._supplement_type = supplement_type
 
     def to_dict(self):
         """Returns the model properties as a dict"""

@@ -65,7 +65,8 @@ class OtcOrderDetail(object):
         'gate_transfer_remark': 'str',
         'gate_reference_code': 'str',
         'status': 'str',
-        'create_time': 'str'
+        'create_time': 'str',
+        'merchant_order_id': 'str'
     }
 
     attribute_map = {
@@ -96,11 +97,12 @@ class OtcOrderDetail(object):
         'gate_transfer_remark': 'gate_transfer_remark',
         'gate_reference_code': 'gate_reference_code',
         'status': 'status',
-        'create_time': 'create_time'
+        'create_time': 'create_time',
+        'merchant_order_id': 'merchant_order_id'
     }
 
-    def __init__(self, order_id=None, uid=None, type=None, fiat_currency=None, fiat_amount=None, crypto_currency=None, crypto_amount=None, rate=None, bank_account_name=None, bank_name=None, bank_country=None, bank_address=None, bank_account_number_iban=None, swift_code=None, intermediate_bank_name=None, intermediary_bank_swift_code=None, gate_bank_account_name=None, gate_bank_name=None, gate_bank_country=None, gate_bank_address=None, gate_bank_account_number_iban=None, gate_swift_code=None, gate_intermediary_bank_name=None, gate_intermediary_bank_swift_code=None, gate_transfer_remark=None, gate_reference_code=None, status=None, create_time=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, order_id=None, uid=None, type=None, fiat_currency=None, fiat_amount=None, crypto_currency=None, crypto_amount=None, rate=None, bank_account_name=None, bank_name=None, bank_country=None, bank_address=None, bank_account_number_iban=None, swift_code=None, intermediate_bank_name=None, intermediary_bank_swift_code=None, gate_bank_account_name=None, gate_bank_name=None, gate_bank_country=None, gate_bank_address=None, gate_bank_account_number_iban=None, gate_swift_code=None, gate_intermediary_bank_name=None, gate_intermediary_bank_swift_code=None, gate_transfer_remark=None, gate_reference_code=None, status=None, create_time=None, merchant_order_id=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """OtcOrderDetail - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -134,6 +136,7 @@ class OtcOrderDetail(object):
         self._gate_reference_code = None
         self._status = None
         self._create_time = None
+        self._merchant_order_id = None
         self.discriminator = None
 
         self.order_id = order_id
@@ -182,6 +185,8 @@ class OtcOrderDetail(object):
             self.gate_reference_code = gate_reference_code
         self.status = status
         self.create_time = create_time
+        if merchant_order_id is not None:
+            self.merchant_order_id = merchant_order_id
 
     @property
     def order_id(self):
@@ -846,6 +851,29 @@ class OtcOrderDetail(object):
             raise ValueError("Invalid value for `create_time`, must not be `None`")  # noqa: E501
 
         self._create_time = create_time
+
+    @property
+    def merchant_order_id(self):
+        """Gets the merchant_order_id of this OtcOrderDetail.  # noqa: E501
+
+        Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted.  # noqa: E501
+
+        :return: The merchant_order_id of this OtcOrderDetail.  # noqa: E501
+        :rtype: str
+        """
+        return self._merchant_order_id
+
+    @merchant_order_id.setter
+    def merchant_order_id(self, merchant_order_id):
+        """Sets the merchant_order_id of this OtcOrderDetail.
+
+        Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted.  # noqa: E501
+
+        :param merchant_order_id: The merchant_order_id of this OtcOrderDetail.  # noqa: E501
+        :type: str
+        """
+
+        self._merchant_order_id = merchant_order_id
 
     def to_dict(self):
         """Returns the model properties as a dict"""

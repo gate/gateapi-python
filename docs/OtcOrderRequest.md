@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **quote_token** | **str** | Parameter returned by the quote API | 
 **bank_id** | **str** | Bank card ID used to place the order. Select one from the list returned by &#x60;GET /otc/bank/list&#x60;; the default card has &#x60;is_default&#x3D;1&#x60;. | 
 **receive_type** | **str** | Optional remittance designation. If provided, choose a value for your account type: Corporate accounts: &#x60;YOU&#x60; (remit in your company&#39;s name), &#x60;GATE&#x60; (remit in Gate&#39;s name), &#x60;RECIPIENT&#x60; (remit in the recipient&#39;s name), or &#x60;VA&#x60; (remit via a virtual account). Individual accounts: &#x60;GATE&#x60; (remit in Gate&#39;s name), &#x60;PERSON&#x60; (remit in your own name), or &#x60;VA&#x60; (remit via a virtual account). | [optional] 
+**merchant_order_id** | **str** | Optional case-sensitive merchant order ID of 1 to 64 letters (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse an ID for a new order in the same category. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

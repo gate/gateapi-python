@@ -288,7 +288,7 @@ class TradFiSpotOrderRequest(object):
     def client_order_id(self):
         """Gets the client_order_id of this TradFiSpotOrderRequest.  # noqa: E501
 
-        Client-defined order ID  # noqa: E501
+        Client-defined order ID. Maximum length: 30 characters.  # noqa: E501
 
         :return: The client_order_id of this TradFiSpotOrderRequest.  # noqa: E501
         :rtype: str
@@ -299,11 +299,14 @@ class TradFiSpotOrderRequest(object):
     def client_order_id(self, client_order_id):
         """Sets the client_order_id of this TradFiSpotOrderRequest.
 
-        Client-defined order ID  # noqa: E501
+        Client-defined order ID. Maximum length: 30 characters.  # noqa: E501
 
         :param client_order_id: The client_order_id of this TradFiSpotOrderRequest.  # noqa: E501
         :type: str
         """
+        if (self.local_vars_configuration.client_side_validation and
+                client_order_id is not None and len(client_order_id) > 30):
+            raise ValueError("Invalid value for `client_order_id`, length must be less than or equal to `30`")  # noqa: E501
 
         self._client_order_id = client_order_id
 

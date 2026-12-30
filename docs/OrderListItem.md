@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **quote_currency** | **str** | Quote currency | [optional] 
 **fx_rate** | **str** | Quote currency to USD exchange rate | [optional] 
 **symbol_desc** | **str** | Symbol description | [optional] 
-**trade_status** | **str** | Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. | [optional] 
+**trade_status** | **str** | Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. - night_market: Overnight trading session. | [optional] 
 **trade_mode** | **int** | Current session trading mode. - 0: Trading disabled. - 1: Buy only. - 2: Sell only. - 4: Buy and sell supported. - 5: Trading suspended. | [optional] 
 **price_type** | **str** | Price type (market &#x3D; market order, limit &#x3D; limit order) | [optional] 
 **side** | **int** | Side (1&#x3D;sell, 2&#x3D;buy) | [optional] 

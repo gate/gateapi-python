@@ -47,7 +47,8 @@ class OtcOrderRequest(object):
         'promotion_code': 'str',
         'quote_token': 'str',
         'bank_id': 'str',
-        'receive_type': 'str'
+        'receive_type': 'str',
+        'merchant_order_id': 'str'
     }
 
     attribute_map = {
@@ -60,11 +61,12 @@ class OtcOrderRequest(object):
         'promotion_code': 'promotion_code',
         'quote_token': 'quote_token',
         'bank_id': 'bank_id',
-        'receive_type': 'receive_type'
+        'receive_type': 'receive_type',
+        'merchant_order_id': 'merchant_order_id'
     }
 
-    def __init__(self, type=None, side=None, crypto_currency=None, fiat_currency=None, crypto_amount=None, fiat_amount=None, promotion_code=None, quote_token=None, bank_id=None, receive_type=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, type=None, side=None, crypto_currency=None, fiat_currency=None, crypto_amount=None, fiat_amount=None, promotion_code=None, quote_token=None, bank_id=None, receive_type=None, merchant_order_id=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """OtcOrderRequest - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -80,6 +82,7 @@ class OtcOrderRequest(object):
         self._quote_token = None
         self._bank_id = None
         self._receive_type = None
+        self._merchant_order_id = None
         self.discriminator = None
 
         self.type = type
@@ -94,6 +97,8 @@ class OtcOrderRequest(object):
         self.bank_id = bank_id
         if receive_type is not None:
             self.receive_type = receive_type
+        if merchant_order_id is not None:
+            self.merchant_order_id = merchant_order_id
 
     @property
     def type(self):
@@ -346,6 +351,38 @@ class OtcOrderRequest(object):
             )
 
         self._receive_type = receive_type
+
+    @property
+    def merchant_order_id(self):
+        """Gets the merchant_order_id of this OtcOrderRequest.  # noqa: E501
+
+        Optional case-sensitive merchant order ID of 1 to 64 letters (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse an ID for a new order in the same category.  # noqa: E501
+
+        :return: The merchant_order_id of this OtcOrderRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._merchant_order_id
+
+    @merchant_order_id.setter
+    def merchant_order_id(self, merchant_order_id):
+        """Sets the merchant_order_id of this OtcOrderRequest.
+
+        Optional case-sensitive merchant order ID of 1 to 64 letters (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse an ID for a new order in the same category.  # noqa: E501
+
+        :param merchant_order_id: The merchant_order_id of this OtcOrderRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and len(merchant_order_id) > 64):
+            raise ValueError("Invalid value for `merchant_order_id`, length must be less than or equal to `64`")  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and len(merchant_order_id) < 1):
+            raise ValueError("Invalid value for `merchant_order_id`, length must be greater than or equal to `1`")  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and not re.search(r'^[A-Za-z0-9._-]+$', merchant_order_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `merchant_order_id`, must be a follow pattern or equal to `/^[A-Za-z0-9._-]+$/`")  # noqa: E501
+
+        self._merchant_order_id = merchant_order_id
 
     def to_dict(self):
         """Returns the model properties as a dict"""

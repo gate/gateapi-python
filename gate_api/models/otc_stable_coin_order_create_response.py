@@ -40,17 +40,19 @@ class OtcStableCoinOrderCreateResponse(object):
     openapi_types = {
         'code': 'int',
         'message': 'str',
-        'timestamp': 'int'
+        'timestamp': 'int',
+        'data': 'OtcStableCoinOrderCreateData'
     }
 
     attribute_map = {
         'code': 'code',
         'message': 'message',
-        'timestamp': 'timestamp'
+        'timestamp': 'timestamp',
+        'data': 'data'
     }
 
-    def __init__(self, code=None, message=None, timestamp=None, local_vars_configuration=None):  # noqa: E501
-        # type: (int, str, int, Configuration) -> None
+    def __init__(self, code=None, message=None, timestamp=None, data=None, local_vars_configuration=None):  # noqa: E501
+        # type: (int, str, int, OtcStableCoinOrderCreateData, Configuration) -> None
         """OtcStableCoinOrderCreateResponse - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -59,11 +61,14 @@ class OtcStableCoinOrderCreateResponse(object):
         self._code = None
         self._message = None
         self._timestamp = None
+        self._data = None
         self.discriminator = None
 
         self.code = code
         self.message = message
         self.timestamp = timestamp
+        if data is not None:
+            self.data = data
 
     @property
     def code(self):
@@ -139,6 +144,27 @@ class OtcStableCoinOrderCreateResponse(object):
             raise ValueError("Invalid value for `timestamp`, must not be `None`")  # noqa: E501
 
         self._timestamp = timestamp
+
+    @property
+    def data(self):
+        """Gets the data of this OtcStableCoinOrderCreateResponse.  # noqa: E501
+
+
+        :return: The data of this OtcStableCoinOrderCreateResponse.  # noqa: E501
+        :rtype: OtcStableCoinOrderCreateData
+        """
+        return self._data
+
+    @data.setter
+    def data(self, data):
+        """Sets the data of this OtcStableCoinOrderCreateResponse.
+
+
+        :param data: The data of this OtcStableCoinOrderCreateResponse.  # noqa: E501
+        :type: OtcStableCoinOrderCreateData
+        """
+
+        self._data = data
 
     def to_dict(self):
         """Returns the model properties as a dict"""

@@ -73,7 +73,7 @@ class OtcUploadPreUploadData(object):
     def file_key(self):
         """Gets the file_key of this OtcUploadPreUploadData.  # noqa: E501
 
-        Base64 temporary object path; pass back **unchanged** on business submit—do not decode  # noqa: E501
+        Base64 file path. Pass it unchanged for payment receipts. Decode once for the key in bank_materials and relationship_proof.  # noqa: E501
 
         :return: The file_key of this OtcUploadPreUploadData.  # noqa: E501
         :rtype: str
@@ -84,7 +84,7 @@ class OtcUploadPreUploadData(object):
     def file_key(self, file_key):
         """Sets the file_key of this OtcUploadPreUploadData.
 
-        Base64 temporary object path; pass back **unchanged** on business submit—do not decode  # noqa: E501
+        Base64 file path. Pass it unchanged for payment receipts. Decode once for the key in bank_materials and relationship_proof.  # noqa: E501
 
         :param file_key: The file_key of this OtcUploadPreUploadData.  # noqa: E501
         :type: str

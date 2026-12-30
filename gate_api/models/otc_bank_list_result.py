@@ -38,24 +38,34 @@ class OtcBankListResult(object):
                             and the value is json key in definition.
     """
     openapi_types = {
-        'lists': 'list[OtcBankListItem]'
+        'lists': 'list[OtcBankListItem]',
+        'quota': 'OtcBankQuota',
+        'total_count': 'int'
     }
 
     attribute_map = {
-        'lists': 'lists'
+        'lists': 'lists',
+        'quota': 'quota',
+        'total_count': 'total_count'
     }
 
-    def __init__(self, lists=None, local_vars_configuration=None):  # noqa: E501
-        # type: (list[OtcBankListItem], Configuration) -> None
+    def __init__(self, lists=None, quota=None, total_count=None, local_vars_configuration=None):  # noqa: E501
+        # type: (list[OtcBankListItem], OtcBankQuota, int, Configuration) -> None
         """OtcBankListResult - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
         self.local_vars_configuration = local_vars_configuration
 
         self._lists = None
+        self._quota = None
+        self._total_count = None
         self.discriminator = None
 
         self.lists = lists
+        if quota is not None:
+            self.quota = quota
+        if total_count is not None:
+            self.total_count = total_count
 
     @property
     def lists(self):
@@ -81,6 +91,53 @@ class OtcBankListResult(object):
             raise ValueError("Invalid value for `lists`, must not be `None`")  # noqa: E501
 
         self._lists = lists
+
+    @property
+    def quota(self):
+        """Gets the quota of this OtcBankListResult.  # noqa: E501
+
+
+        :return: The quota of this OtcBankListResult.  # noqa: E501
+        :rtype: OtcBankQuota
+        """
+        return self._quota
+
+    @quota.setter
+    def quota(self, quota):
+        """Sets the quota of this OtcBankListResult.
+
+
+        :param quota: The quota of this OtcBankListResult.  # noqa: E501
+        :type: OtcBankQuota
+        """
+
+        self._quota = quota
+
+    @property
+    def total_count(self):
+        """Gets the total_count of this OtcBankListResult.  # noqa: E501
+
+        Number of matching current banks.  # noqa: E501
+
+        :return: The total_count of this OtcBankListResult.  # noqa: E501
+        :rtype: int
+        """
+        return self._total_count
+
+    @total_count.setter
+    def total_count(self, total_count):
+        """Sets the total_count of this OtcBankListResult.
+
+        Number of matching current banks.  # noqa: E501
+
+        :param total_count: The total_count of this OtcBankListResult.  # noqa: E501
+        :type: int
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                total_count is not None and total_count < 0):  # noqa: E501
+            raise ValueError("Invalid value for `total_count`, must be a value greater than or equal to `0`")  # noqa: E501
+
+        self._total_count = total_count
 
     def to_dict(self):
         """Returns the model properties as a dict"""

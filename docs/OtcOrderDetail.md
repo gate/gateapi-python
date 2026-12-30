@@ -31,6 +31,7 @@ Name | Type | Description | Notes
 **gate_reference_code** | **str** | Be sure to include the reference code when making the transfer so that your order can be processed promptly. (Mutually exclusive with &#x60;gate_transfer_remark&#x60;.) | [optional] 
 **status** | **str** | Status | 
 **create_time** | **str** | Created time | 
+**merchant_order_id** | **str** | Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

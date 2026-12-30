@@ -55,7 +55,8 @@ class OtcStableCoinOrderDetail(object):
         'create_time': 'str',
         'update_time': 'str',
         'order_type': 'str',
-        'order_type_text': 'str'
+        'order_type_text': 'str',
+        'merchant_order_id': 'str'
     }
 
     attribute_map = {
@@ -76,11 +77,12 @@ class OtcStableCoinOrderDetail(object):
         'create_time': 'create_time',
         'update_time': 'update_time',
         'order_type': 'order_type',
-        'order_type_text': 'order_type_text'
+        'order_type_text': 'order_type_text',
+        'merchant_order_id': 'merchant_order_id'
     }
 
-    def __init__(self, id=None, uid=None, trade_no=None, source=None, pay_coin=None, get_coin=None, pay_amount=None, get_amount=None, actual_get_amount=None, rate=None, status=None, transfer_status=None, client_order_id=None, paid_time=None, create_time=None, update_time=None, order_type=None, order_type_text=None, local_vars_configuration=None):  # noqa: E501
-        # type: (int, int, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, id=None, uid=None, trade_no=None, source=None, pay_coin=None, get_coin=None, pay_amount=None, get_amount=None, actual_get_amount=None, rate=None, status=None, transfer_status=None, client_order_id=None, paid_time=None, create_time=None, update_time=None, order_type=None, order_type_text=None, merchant_order_id=None, local_vars_configuration=None):  # noqa: E501
+        # type: (int, int, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, Configuration) -> None
         """OtcStableCoinOrderDetail - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -104,6 +106,7 @@ class OtcStableCoinOrderDetail(object):
         self._update_time = None
         self._order_type = None
         self._order_type_text = None
+        self._merchant_order_id = None
         self.discriminator = None
 
         self.id = id
@@ -126,6 +129,8 @@ class OtcStableCoinOrderDetail(object):
         self.update_time = update_time
         self.order_type = order_type
         self.order_type_text = order_type_text
+        if merchant_order_id is not None:
+            self.merchant_order_id = merchant_order_id
 
     @property
     def id(self):
@@ -580,6 +585,29 @@ class OtcStableCoinOrderDetail(object):
             )
 
         self._order_type_text = order_type_text
+
+    @property
+    def merchant_order_id(self):
+        """Gets the merchant_order_id of this OtcStableCoinOrderDetail.  # noqa: E501
+
+        Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted.  # noqa: E501
+
+        :return: The merchant_order_id of this OtcStableCoinOrderDetail.  # noqa: E501
+        :rtype: str
+        """
+        return self._merchant_order_id
+
+    @merchant_order_id.setter
+    def merchant_order_id(self, merchant_order_id):
+        """Sets the merchant_order_id of this OtcStableCoinOrderDetail.
+
+        Merchant order ID assigned to the online order. Both lookup methods return it when assigned. Otherwise the field is omitted.  # noqa: E501
+
+        :param merchant_order_id: The merchant_order_id of this OtcStableCoinOrderDetail.  # noqa: E501
+        :type: str
+        """
+
+        self._merchant_order_id = merchant_order_id
 
     def to_dict(self):
         """Returns the model properties as a dict"""

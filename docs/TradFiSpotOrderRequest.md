@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **trading_session** | **str** | Trading session. Limit orders support only all, while market orders support only regular. | 
 **time_in_force** | **str** | Time in force. - day: Day order. | 
 **price** | **str** | Order price, used for limit orders | [optional] 
-**client_order_id** | **str** | Client-defined order ID | [optional] 
+**client_order_id** | **str** | Client-defined order ID. Maximum length: 30 characters. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

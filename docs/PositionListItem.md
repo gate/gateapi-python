@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **quote_currency** | **str** | Quote currency | [optional] 
 **quote_currency_precision** | **int** | Quote currency precision | [optional] 
 **fx_rate** | **str** | Quote currency to USD exchange rate | [optional] 
-**trade_status** | **str** | Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. | [optional] 
+**trade_status** | **str** | Trading status. - pre_market: Pre-market. - open: Regular trading session. - post_market: Post-market. - night_market: Overnight trading session. | [optional] 
 **symbol_desc** | **str** | Symbol description | [optional] 
 **position_pnl** | **str** | Position P&amp;L | [optional] 
 **today_pnl** | **str** | Today&#39;s P&amp;L | [optional] 

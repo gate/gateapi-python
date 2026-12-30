@@ -1,6 +1,6 @@
 # OrderResponse
 
-Order response
+Order details
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------

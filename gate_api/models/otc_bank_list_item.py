@@ -51,7 +51,42 @@ class OtcBankListItem(object):
         'submit_time': 'str',
         'update_time': 'str',
         'status': 'str',
-        'is_default': 'int'
+        'is_default': 'int',
+        'bank_id': 'str',
+        'current_bank_id': 'str',
+        'bank_country_name': 'str',
+        'iban_masked': 'str',
+        'is_same_name_account': 'int',
+        'is_corporate': 'int',
+        'compliance_status': 'str',
+        'channel_status': 'str',
+        'channel_pending_reason': 'str',
+        'supplement_status': 'str',
+        'review_version': 'int',
+        'submission_version': 'int',
+        'allowed_actions': 'list[str]',
+        'binding_reason': 'str',
+        'withdrawal_relationship': 'str',
+        'original_bank_id': 'str',
+        'active_supplement_bank_id': 'str',
+        'replaced_by_bank_id': 'str',
+        'compliance_memo': 'str',
+        'channel_memo': 'str',
+        'reject_reason': 'str',
+        'supplement_reject_reason': 'str',
+        'approved_at': 'datetime',
+        'first_approved_at': 'datetime',
+        'cooling_off_expire_at': 'datetime',
+        'deadline_at': 'datetime',
+        'cooling_off_remaining_seconds': 'int',
+        'can_order': 'bool',
+        'can_delete': 'bool',
+        'activation_pending': 'bool',
+        'supplement_overdue': 'bool',
+        'activation_block_reason': 'str',
+        'trade_block_reason': 'str',
+        'supplement_source': 'str',
+        'lifecycle_reject_reason': 'str'
     }
 
     attribute_map = {
@@ -68,11 +103,46 @@ class OtcBankListItem(object):
         'submit_time': 'submit_time',
         'update_time': 'update_time',
         'status': 'status',
-        'is_default': 'is_default'
+        'is_default': 'is_default',
+        'bank_id': 'bank_id',
+        'current_bank_id': 'current_bank_id',
+        'bank_country_name': 'bank_country_name',
+        'iban_masked': 'iban_masked',
+        'is_same_name_account': 'is_same_name_account',
+        'is_corporate': 'is_corporate',
+        'compliance_status': 'compliance_status',
+        'channel_status': 'channel_status',
+        'channel_pending_reason': 'channel_pending_reason',
+        'supplement_status': 'supplement_status',
+        'review_version': 'review_version',
+        'submission_version': 'submission_version',
+        'allowed_actions': 'allowed_actions',
+        'binding_reason': 'binding_reason',
+        'withdrawal_relationship': 'withdrawal_relationship',
+        'original_bank_id': 'original_bank_id',
+        'active_supplement_bank_id': 'active_supplement_bank_id',
+        'replaced_by_bank_id': 'replaced_by_bank_id',
+        'compliance_memo': 'compliance_memo',
+        'channel_memo': 'channel_memo',
+        'reject_reason': 'reject_reason',
+        'supplement_reject_reason': 'supplement_reject_reason',
+        'approved_at': 'approved_at',
+        'first_approved_at': 'first_approved_at',
+        'cooling_off_expire_at': 'cooling_off_expire_at',
+        'deadline_at': 'deadline_at',
+        'cooling_off_remaining_seconds': 'cooling_off_remaining_seconds',
+        'can_order': 'can_order',
+        'can_delete': 'can_delete',
+        'activation_pending': 'activation_pending',
+        'supplement_overdue': 'supplement_overdue',
+        'activation_block_reason': 'activation_block_reason',
+        'trade_block_reason': 'trade_block_reason',
+        'supplement_source': 'supplement_source',
+        'lifecycle_reject_reason': 'lifecycle_reject_reason'
     }
 
-    def __init__(self, id=None, bank_account_name=None, bank_name=None, bank_country=None, bank_address=None, iban=None, swift=None, remittance_line_number=None, agent_bank_name=None, agent_bank_swift=None, submit_time=None, update_time=None, status=None, is_default=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, int, Configuration) -> None
+    def __init__(self, id=None, bank_account_name=None, bank_name=None, bank_country=None, bank_address=None, iban=None, swift=None, remittance_line_number=None, agent_bank_name=None, agent_bank_swift=None, submit_time=None, update_time=None, status=None, is_default=None, bank_id=None, current_bank_id=None, bank_country_name=None, iban_masked=None, is_same_name_account=None, is_corporate=None, compliance_status=None, channel_status=None, channel_pending_reason=None, supplement_status=None, review_version=None, submission_version=None, allowed_actions=None, binding_reason=None, withdrawal_relationship=None, original_bank_id=None, active_supplement_bank_id=None, replaced_by_bank_id=None, compliance_memo=None, channel_memo=None, reject_reason=None, supplement_reject_reason=None, approved_at=None, first_approved_at=None, cooling_off_expire_at=None, deadline_at=None, cooling_off_remaining_seconds=None, can_order=None, can_delete=None, activation_pending=None, supplement_overdue=None, activation_block_reason=None, trade_block_reason=None, supplement_source=None, lifecycle_reject_reason=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, str, str, str, str, str, int, str, str, str, str, int, int, str, str, str, str, int, int, list[str], str, str, str, str, str, str, str, str, str, datetime, datetime, datetime, datetime, int, bool, bool, bool, bool, str, str, str, str, Configuration) -> None
         """OtcBankListItem - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -92,6 +162,41 @@ class OtcBankListItem(object):
         self._update_time = None
         self._status = None
         self._is_default = None
+        self._bank_id = None
+        self._current_bank_id = None
+        self._bank_country_name = None
+        self._iban_masked = None
+        self._is_same_name_account = None
+        self._is_corporate = None
+        self._compliance_status = None
+        self._channel_status = None
+        self._channel_pending_reason = None
+        self._supplement_status = None
+        self._review_version = None
+        self._submission_version = None
+        self._allowed_actions = None
+        self._binding_reason = None
+        self._withdrawal_relationship = None
+        self._original_bank_id = None
+        self._active_supplement_bank_id = None
+        self._replaced_by_bank_id = None
+        self._compliance_memo = None
+        self._channel_memo = None
+        self._reject_reason = None
+        self._supplement_reject_reason = None
+        self._approved_at = None
+        self._first_approved_at = None
+        self._cooling_off_expire_at = None
+        self._deadline_at = None
+        self._cooling_off_remaining_seconds = None
+        self._can_order = None
+        self._can_delete = None
+        self._activation_pending = None
+        self._supplement_overdue = None
+        self._activation_block_reason = None
+        self._trade_block_reason = None
+        self._supplement_source = None
+        self._lifecycle_reject_reason = None
         self.discriminator = None
 
         self.id = id
@@ -119,6 +224,61 @@ class OtcBankListItem(object):
             self.status = status
         if is_default is not None:
             self.is_default = is_default
+        if bank_id is not None:
+            self.bank_id = bank_id
+        if current_bank_id is not None:
+            self.current_bank_id = current_bank_id
+        if bank_country_name is not None:
+            self.bank_country_name = bank_country_name
+        if iban_masked is not None:
+            self.iban_masked = iban_masked
+        if is_same_name_account is not None:
+            self.is_same_name_account = is_same_name_account
+        if is_corporate is not None:
+            self.is_corporate = is_corporate
+        if compliance_status is not None:
+            self.compliance_status = compliance_status
+        if channel_status is not None:
+            self.channel_status = channel_status
+        self.channel_pending_reason = channel_pending_reason
+        if supplement_status is not None:
+            self.supplement_status = supplement_status
+        if review_version is not None:
+            self.review_version = review_version
+        if submission_version is not None:
+            self.submission_version = submission_version
+        if allowed_actions is not None:
+            self.allowed_actions = allowed_actions
+        if binding_reason is not None:
+            self.binding_reason = binding_reason
+        if withdrawal_relationship is not None:
+            self.withdrawal_relationship = withdrawal_relationship
+        self.original_bank_id = original_bank_id
+        self.active_supplement_bank_id = active_supplement_bank_id
+        self.replaced_by_bank_id = replaced_by_bank_id
+        self.compliance_memo = compliance_memo
+        self.channel_memo = channel_memo
+        self.reject_reason = reject_reason
+        self.supplement_reject_reason = supplement_reject_reason
+        self.approved_at = approved_at
+        self.first_approved_at = first_approved_at
+        self.cooling_off_expire_at = cooling_off_expire_at
+        self.deadline_at = deadline_at
+        if cooling_off_remaining_seconds is not None:
+            self.cooling_off_remaining_seconds = cooling_off_remaining_seconds
+        if can_order is not None:
+            self.can_order = can_order
+        if can_delete is not None:
+            self.can_delete = can_delete
+        if activation_pending is not None:
+            self.activation_pending = activation_pending
+        if supplement_overdue is not None:
+            self.supplement_overdue = supplement_overdue
+        self.activation_block_reason = activation_block_reason
+        self.trade_block_reason = trade_block_reason
+        if supplement_source is not None:
+            self.supplement_source = supplement_source
+        self.lifecycle_reject_reason = lifecycle_reject_reason
 
     @property
     def id(self):
@@ -245,7 +405,7 @@ class OtcBankListItem(object):
     def iban(self):
         """Gets the iban of this OtcBankListItem.  # noqa: E501
 
-        IBAN number  # noqa: E501
+        Masked account number or IBAN. Omit it on resubmission if unchanged; submit the full account number when changed.  # noqa: E501
 
         :return: The iban of this OtcBankListItem.  # noqa: E501
         :rtype: str
@@ -256,7 +416,7 @@ class OtcBankListItem(object):
     def iban(self, iban):
         """Sets the iban of this OtcBankListItem.
 
-        IBAN number  # noqa: E501
+        Masked account number or IBAN. Omit it on resubmission if unchanged; submit the full account number when changed.  # noqa: E501
 
         :param iban: The iban of this OtcBankListItem.  # noqa: E501
         :type: str
@@ -406,7 +566,7 @@ class OtcBankListItem(object):
     def status(self):
         """Gets the status of this OtcBankListItem.  # noqa: E501
 
-        Status  # noqa: E501
+        String status: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected or an old replaced record; 100=deleted.  # noqa: E501
 
         :return: The status of this OtcBankListItem.  # noqa: E501
         :rtype: str
@@ -417,7 +577,7 @@ class OtcBankListItem(object):
     def status(self, status):
         """Sets the status of this OtcBankListItem.
 
-        Status  # noqa: E501
+        String status: 1=approved; 2=pending; 3=editing; 90=invalid; 99=rejected or an old replaced record; 100=deleted.  # noqa: E501
 
         :param status: The status of this OtcBankListItem.  # noqa: E501
         :type: str
@@ -447,6 +607,897 @@ class OtcBankListItem(object):
         """
 
         self._is_default = is_default
+
+    @property
+    def bank_id(self):
+        """Gets the bank_id of this OtcBankListItem.  # noqa: E501
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :return: The bank_id of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._bank_id
+
+    @bank_id.setter
+    def bank_id(self, bank_id):
+        """Sets the bank_id of this OtcBankListItem.
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :param bank_id: The bank_id of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                bank_id is not None and not re.search(r'^[1-9][0-9]*$', bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._bank_id = bank_id
+
+    @property
+    def current_bank_id(self):
+        """Gets the current_bank_id of this OtcBankListItem.  # noqa: E501
+
+        Current effective bank ID after a successful replacement.  # noqa: E501
+
+        :return: The current_bank_id of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._current_bank_id
+
+    @current_bank_id.setter
+    def current_bank_id(self, current_bank_id):
+        """Sets the current_bank_id of this OtcBankListItem.
+
+        Current effective bank ID after a successful replacement.  # noqa: E501
+
+        :param current_bank_id: The current_bank_id of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                current_bank_id is not None and not re.search(r'^[1-9][0-9]*$', current_bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `current_bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._current_bank_id = current_bank_id
+
+    @property
+    def bank_country_name(self):
+        """Gets the bank_country_name of this OtcBankListItem.  # noqa: E501
+
+        Bank country or region name.  # noqa: E501
+
+        :return: The bank_country_name of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._bank_country_name
+
+    @bank_country_name.setter
+    def bank_country_name(self, bank_country_name):
+        """Sets the bank_country_name of this OtcBankListItem.
+
+        Bank country or region name.  # noqa: E501
+
+        :param bank_country_name: The bank_country_name of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._bank_country_name = bank_country_name
+
+    @property
+    def iban_masked(self):
+        """Gets the iban_masked of this OtcBankListItem.  # noqa: E501
+
+        Masked account number, displayed consistently with iban.  # noqa: E501
+
+        :return: The iban_masked of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._iban_masked
+
+    @iban_masked.setter
+    def iban_masked(self, iban_masked):
+        """Sets the iban_masked of this OtcBankListItem.
+
+        Masked account number, displayed consistently with iban.  # noqa: E501
+
+        :param iban_masked: The iban_masked of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._iban_masked = iban_masked
+
+    @property
+    def is_same_name_account(self):
+        """Gets the is_same_name_account of this OtcBankListItem.  # noqa: E501
+
+        0=non-same-name; 1=same-name, determined by the server.  # noqa: E501
+
+        :return: The is_same_name_account of this OtcBankListItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._is_same_name_account
+
+    @is_same_name_account.setter
+    def is_same_name_account(self, is_same_name_account):
+        """Sets the is_same_name_account of this OtcBankListItem.
+
+        0=non-same-name; 1=same-name, determined by the server.  # noqa: E501
+
+        :param is_same_name_account: The is_same_name_account of this OtcBankListItem.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [0, 1]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and is_same_name_account not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `is_same_name_account` ({0}), must be one of {1}"  # noqa: E501
+                .format(is_same_name_account, allowed_values)
+            )
+
+        self._is_same_name_account = is_same_name_account
+
+    @property
+    def is_corporate(self):
+        """Gets the is_corporate of this OtcBankListItem.  # noqa: E501
+
+        0=individual bank; 1=corporate bank.  # noqa: E501
+
+        :return: The is_corporate of this OtcBankListItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._is_corporate
+
+    @is_corporate.setter
+    def is_corporate(self, is_corporate):
+        """Sets the is_corporate of this OtcBankListItem.
+
+        0=individual bank; 1=corporate bank.  # noqa: E501
+
+        :param is_corporate: The is_corporate of this OtcBankListItem.  # noqa: E501
+        :type: int
+        """
+        allowed_values = [0, 1]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and is_corporate not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `is_corporate` ({0}), must be one of {1}"  # noqa: E501
+                .format(is_corporate, allowed_values)
+            )
+
+        self._is_corporate = is_corporate
+
+    @property
+    def compliance_status(self):
+        """Gets the compliance_status of this OtcBankListItem.  # noqa: E501
+
+        Compliance review: pending=awaiting review; pass=approved; reject=rejected.  # noqa: E501
+
+        :return: The compliance_status of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._compliance_status
+
+    @compliance_status.setter
+    def compliance_status(self, compliance_status):
+        """Sets the compliance_status of this OtcBankListItem.
+
+        Compliance review: pending=awaiting review; pass=approved; reject=rejected.  # noqa: E501
+
+        :param compliance_status: The compliance_status of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["pending", "pass", "reject"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and compliance_status not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `compliance_status` ({0}), must be one of {1}"  # noqa: E501
+                .format(compliance_status, allowed_values)
+            )
+
+        self._compliance_status = compliance_status
+
+    @property
+    def channel_status(self):
+        """Gets the channel_status of this OtcBankListItem.  # noqa: E501
+
+        Channel review: pending=awaiting review; pass=approved; reject=rejected.  # noqa: E501
+
+        :return: The channel_status of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._channel_status
+
+    @channel_status.setter
+    def channel_status(self, channel_status):
+        """Sets the channel_status of this OtcBankListItem.
+
+        Channel review: pending=awaiting review; pass=approved; reject=rejected.  # noqa: E501
+
+        :param channel_status: The channel_status of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["pending", "pass", "reject"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and channel_status not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `channel_status` ({0}), must be one of {1}"  # noqa: E501
+                .format(channel_status, allowed_values)
+            )
+
+        self._channel_status = channel_status
+
+    @property
+    def channel_pending_reason(self):
+        """Gets the channel_pending_reason of this OtcBankListItem.  # noqa: E501
+
+        to_authenticate=awaiting authentication; reviewing=channel review in progress; null=no applicable detail.  # noqa: E501
+
+        :return: The channel_pending_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._channel_pending_reason
+
+    @channel_pending_reason.setter
+    def channel_pending_reason(self, channel_pending_reason):
+        """Sets the channel_pending_reason of this OtcBankListItem.
+
+        to_authenticate=awaiting authentication; reviewing=channel review in progress; null=no applicable detail.  # noqa: E501
+
+        :param channel_pending_reason: The channel_pending_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = [None,"to_authenticate", "reviewing"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and channel_pending_reason not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `channel_pending_reason` ({0}), must be one of {1}"  # noqa: E501
+                .format(channel_pending_reason, allowed_values)
+            )
+
+        self._channel_pending_reason = channel_pending_reason
+
+    @property
+    def supplement_status(self):
+        """Gets the supplement_status of this OtcBankListItem.  # noqa: E501
+
+        none=not required; to_submit=awaiting submission; reviewing=under review; reject=rejected; pass=approved.  # noqa: E501
+
+        :return: The supplement_status of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._supplement_status
+
+    @supplement_status.setter
+    def supplement_status(self, supplement_status):
+        """Sets the supplement_status of this OtcBankListItem.
+
+        none=not required; to_submit=awaiting submission; reviewing=under review; reject=rejected; pass=approved.  # noqa: E501
+
+        :param supplement_status: The supplement_status of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["none", "to_submit", "reviewing", "reject", "pass"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and supplement_status not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `supplement_status` ({0}), must be one of {1}"  # noqa: E501
+                .format(supplement_status, allowed_values)
+            )
+
+        self._supplement_status = supplement_status
+
+    @property
+    def review_version(self):
+        """Gets the review_version of this OtcBankListItem.  # noqa: E501
+
+        Latest version of the rejected application for resubmission; do not increment it locally.  # noqa: E501
+
+        :return: The review_version of this OtcBankListItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._review_version
+
+    @review_version.setter
+    def review_version(self, review_version):
+        """Sets the review_version of this OtcBankListItem.
+
+        Latest version of the rejected application for resubmission; do not increment it locally.  # noqa: E501
+
+        :param review_version: The review_version of this OtcBankListItem.  # noqa: E501
+        :type: int
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                review_version is not None and review_version < 0):  # noqa: E501
+            raise ValueError("Invalid value for `review_version`, must be a value greater than or equal to `0`")  # noqa: E501
+
+        self._review_version = review_version
+
+    @property
+    def submission_version(self):
+        """Gets the submission_version of this OtcBankListItem.  # noqa: E501
+
+        Server-side submission round.  # noqa: E501
+
+        :return: The submission_version of this OtcBankListItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._submission_version
+
+    @submission_version.setter
+    def submission_version(self, submission_version):
+        """Sets the submission_version of this OtcBankListItem.
+
+        Server-side submission round.  # noqa: E501
+
+        :param submission_version: The submission_version of this OtcBankListItem.  # noqa: E501
+        :type: int
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                submission_version is not None and submission_version < 0):  # noqa: E501
+            raise ValueError("Invalid value for `submission_version`, must be a value greater than or equal to `0`")  # noqa: E501
+
+        self._submission_version = submission_version
+
+    @property
+    def allowed_actions(self):
+        """Gets the allowed_actions of this OtcBankListItem.  # noqa: E501
+
+        Server-authorized actions: delete=delete; view=details; supplement=supplement; resubmit=resubmit rejection; set_default=set default; bind_new=add a new bank.  # noqa: E501
+
+        :return: The allowed_actions of this OtcBankListItem.  # noqa: E501
+        :rtype: list[str]
+        """
+        return self._allowed_actions
+
+    @allowed_actions.setter
+    def allowed_actions(self, allowed_actions):
+        """Sets the allowed_actions of this OtcBankListItem.
+
+        Server-authorized actions: delete=delete; view=details; supplement=supplement; resubmit=resubmit rejection; set_default=set default; bind_new=add a new bank.  # noqa: E501
+
+        :param allowed_actions: The allowed_actions of this OtcBankListItem.  # noqa: E501
+        :type: list[str]
+        """
+        allowed_values = ["delete", "view", "supplement", "resubmit", "set_default", "bind_new"]  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                not set(allowed_actions).issubset(set(allowed_values))):  # noqa: E501
+            raise ValueError(
+                "Invalid values for `allowed_actions` [{0}], must be a subset of [{1}]"  # noqa: E501
+                .format(", ".join(map(str, set(allowed_actions) - set(allowed_values))),  # noqa: E501
+                        ", ".join(map(str, allowed_values)))
+            )
+
+        self._allowed_actions = allowed_actions
+
+    @property
+    def binding_reason(self):
+        """Gets the binding_reason of this OtcBankListItem.  # noqa: E501
+
+        Reason for binding a non-same-name bank, at most 500 characters; empty if unavailable.  # noqa: E501
+
+        :return: The binding_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._binding_reason
+
+    @binding_reason.setter
+    def binding_reason(self, binding_reason):
+        """Sets the binding_reason of this OtcBankListItem.
+
+        Reason for binding a non-same-name bank, at most 500 characters; empty if unavailable.  # noqa: E501
+
+        :param binding_reason: The binding_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                binding_reason is not None and len(binding_reason) > 500):
+            raise ValueError("Invalid value for `binding_reason`, length must be less than or equal to `500`")  # noqa: E501
+
+        self._binding_reason = binding_reason
+
+    @property
+    def withdrawal_relationship(self):
+        """Gets the withdrawal_relationship of this OtcBankListItem.  # noqa: E501
+
+        Withdrawal relationship explanation, at most 500 characters; empty if unavailable.  # noqa: E501
+
+        :return: The withdrawal_relationship of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._withdrawal_relationship
+
+    @withdrawal_relationship.setter
+    def withdrawal_relationship(self, withdrawal_relationship):
+        """Sets the withdrawal_relationship of this OtcBankListItem.
+
+        Withdrawal relationship explanation, at most 500 characters; empty if unavailable.  # noqa: E501
+
+        :param withdrawal_relationship: The withdrawal_relationship of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                withdrawal_relationship is not None and len(withdrawal_relationship) > 500):
+            raise ValueError("Invalid value for `withdrawal_relationship`, length must be less than or equal to `500`")  # noqa: E501
+
+        self._withdrawal_relationship = withdrawal_relationship
+
+    @property
+    def original_bank_id(self):
+        """Gets the original_bank_id of this OtcBankListItem.  # noqa: E501
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :return: The original_bank_id of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._original_bank_id
+
+    @original_bank_id.setter
+    def original_bank_id(self, original_bank_id):
+        """Sets the original_bank_id of this OtcBankListItem.
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :param original_bank_id: The original_bank_id of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                original_bank_id is not None and not re.search(r'^[1-9][0-9]*$', original_bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `original_bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._original_bank_id = original_bank_id
+
+    @property
+    def active_supplement_bank_id(self):
+        """Gets the active_supplement_bank_id of this OtcBankListItem.  # noqa: E501
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :return: The active_supplement_bank_id of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._active_supplement_bank_id
+
+    @active_supplement_bank_id.setter
+    def active_supplement_bank_id(self, active_supplement_bank_id):
+        """Sets the active_supplement_bank_id of this OtcBankListItem.
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :param active_supplement_bank_id: The active_supplement_bank_id of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                active_supplement_bank_id is not None and not re.search(r'^[1-9][0-9]*$', active_supplement_bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `active_supplement_bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._active_supplement_bank_id = active_supplement_bank_id
+
+    @property
+    def replaced_by_bank_id(self):
+        """Gets the replaced_by_bank_id of this OtcBankListItem.  # noqa: E501
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :return: The replaced_by_bank_id of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._replaced_by_bank_id
+
+    @replaced_by_bank_id.setter
+    def replaced_by_bank_id(self, replaced_by_bank_id):
+        """Sets the replaced_by_bank_id of this OtcBankListItem.
+
+        Bank ID as a decimal string.  # noqa: E501
+
+        :param replaced_by_bank_id: The replaced_by_bank_id of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                replaced_by_bank_id is not None and not re.search(r'^[1-9][0-9]*$', replaced_by_bank_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `replaced_by_bank_id`, must be a follow pattern or equal to `/^[1-9][0-9]*$/`")  # noqa: E501
+
+        self._replaced_by_bank_id = replaced_by_bank_id
+
+    @property
+    def compliance_memo(self):
+        """Gets the compliance_memo of this OtcBankListItem.  # noqa: E501
+
+        Compliance review notes.  # noqa: E501
+
+        :return: The compliance_memo of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._compliance_memo
+
+    @compliance_memo.setter
+    def compliance_memo(self, compliance_memo):
+        """Sets the compliance_memo of this OtcBankListItem.
+
+        Compliance review notes.  # noqa: E501
+
+        :param compliance_memo: The compliance_memo of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._compliance_memo = compliance_memo
+
+    @property
+    def channel_memo(self):
+        """Gets the channel_memo of this OtcBankListItem.  # noqa: E501
+
+        Channel review notes.  # noqa: E501
+
+        :return: The channel_memo of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._channel_memo
+
+    @channel_memo.setter
+    def channel_memo(self, channel_memo):
+        """Sets the channel_memo of this OtcBankListItem.
+
+        Channel review notes.  # noqa: E501
+
+        :param channel_memo: The channel_memo of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._channel_memo = channel_memo
+
+    @property
+    def reject_reason(self):
+        """Gets the reject_reason of this OtcBankListItem.  # noqa: E501
+
+        Current rejection reason.  # noqa: E501
+
+        :return: The reject_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._reject_reason
+
+    @reject_reason.setter
+    def reject_reason(self, reject_reason):
+        """Sets the reject_reason of this OtcBankListItem.
+
+        Current rejection reason.  # noqa: E501
+
+        :param reject_reason: The reject_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._reject_reason = reject_reason
+
+    @property
+    def supplement_reject_reason(self):
+        """Gets the supplement_reject_reason of this OtcBankListItem.  # noqa: E501
+
+        Supplement rejection reason.  # noqa: E501
+
+        :return: The supplement_reject_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._supplement_reject_reason
+
+    @supplement_reject_reason.setter
+    def supplement_reject_reason(self, supplement_reject_reason):
+        """Sets the supplement_reject_reason of this OtcBankListItem.
+
+        Supplement rejection reason.  # noqa: E501
+
+        :param supplement_reject_reason: The supplement_reject_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._supplement_reject_reason = supplement_reject_reason
+
+    @property
+    def approved_at(self):
+        """Gets the approved_at of this OtcBankListItem.  # noqa: E501
+
+        Approval time for the current application. UTC.  # noqa: E501
+
+        :return: The approved_at of this OtcBankListItem.  # noqa: E501
+        :rtype: datetime
+        """
+        return self._approved_at
+
+    @approved_at.setter
+    def approved_at(self, approved_at):
+        """Sets the approved_at of this OtcBankListItem.
+
+        Approval time for the current application. UTC.  # noqa: E501
+
+        :param approved_at: The approved_at of this OtcBankListItem.  # noqa: E501
+        :type: datetime
+        """
+
+        self._approved_at = approved_at
+
+    @property
+    def first_approved_at(self):
+        """Gets the first_approved_at of this OtcBankListItem.  # noqa: E501
+
+        First approval time. UTC.  # noqa: E501
+
+        :return: The first_approved_at of this OtcBankListItem.  # noqa: E501
+        :rtype: datetime
+        """
+        return self._first_approved_at
+
+    @first_approved_at.setter
+    def first_approved_at(self, first_approved_at):
+        """Sets the first_approved_at of this OtcBankListItem.
+
+        First approval time. UTC.  # noqa: E501
+
+        :param first_approved_at: The first_approved_at of this OtcBankListItem.  # noqa: E501
+        :type: datetime
+        """
+
+        self._first_approved_at = first_approved_at
+
+    @property
+    def cooling_off_expire_at(self):
+        """Gets the cooling_off_expire_at of this OtcBankListItem.  # noqa: E501
+
+        Cooling-off deadline; normally 24 hours for same-name and 48 hours for non-same-name new banks, subject to server policy. UTC.  # noqa: E501
+
+        :return: The cooling_off_expire_at of this OtcBankListItem.  # noqa: E501
+        :rtype: datetime
+        """
+        return self._cooling_off_expire_at
+
+    @cooling_off_expire_at.setter
+    def cooling_off_expire_at(self, cooling_off_expire_at):
+        """Sets the cooling_off_expire_at of this OtcBankListItem.
+
+        Cooling-off deadline; normally 24 hours for same-name and 48 hours for non-same-name new banks, subject to server policy. UTC.  # noqa: E501
+
+        :param cooling_off_expire_at: The cooling_off_expire_at of this OtcBankListItem.  # noqa: E501
+        :type: datetime
+        """
+
+        self._cooling_off_expire_at = cooling_off_expire_at
+
+    @property
+    def deadline_at(self):
+        """Gets the deadline_at of this OtcBankListItem.  # noqa: E501
+
+        Deadline of an active supplementation campaign; null if not configured. UTC.  # noqa: E501
+
+        :return: The deadline_at of this OtcBankListItem.  # noqa: E501
+        :rtype: datetime
+        """
+        return self._deadline_at
+
+    @deadline_at.setter
+    def deadline_at(self, deadline_at):
+        """Sets the deadline_at of this OtcBankListItem.
+
+        Deadline of an active supplementation campaign; null if not configured. UTC.  # noqa: E501
+
+        :param deadline_at: The deadline_at of this OtcBankListItem.  # noqa: E501
+        :type: datetime
+        """
+
+        self._deadline_at = deadline_at
+
+    @property
+    def cooling_off_remaining_seconds(self):
+        """Gets the cooling_off_remaining_seconds of this OtcBankListItem.  # noqa: E501
+
+        Remaining cooling-off seconds.  # noqa: E501
+
+        :return: The cooling_off_remaining_seconds of this OtcBankListItem.  # noqa: E501
+        :rtype: int
+        """
+        return self._cooling_off_remaining_seconds
+
+    @cooling_off_remaining_seconds.setter
+    def cooling_off_remaining_seconds(self, cooling_off_remaining_seconds):
+        """Sets the cooling_off_remaining_seconds of this OtcBankListItem.
+
+        Remaining cooling-off seconds.  # noqa: E501
+
+        :param cooling_off_remaining_seconds: The cooling_off_remaining_seconds of this OtcBankListItem.  # noqa: E501
+        :type: int
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                cooling_off_remaining_seconds is not None and cooling_off_remaining_seconds < 0):  # noqa: E501
+            raise ValueError("Invalid value for `cooling_off_remaining_seconds`, must be a value greater than or equal to `0`")  # noqa: E501
+
+        self._cooling_off_remaining_seconds = cooling_off_remaining_seconds
+
+    @property
+    def can_order(self):
+        """Gets the can_order of this OtcBankListItem.  # noqa: E501
+
+        Whether bank lifecycle conditions allow orders; other trading admission checks still apply.  # noqa: E501
+
+        :return: The can_order of this OtcBankListItem.  # noqa: E501
+        :rtype: bool
+        """
+        return self._can_order
+
+    @can_order.setter
+    def can_order(self, can_order):
+        """Sets the can_order of this OtcBankListItem.
+
+        Whether bank lifecycle conditions allow orders; other trading admission checks still apply.  # noqa: E501
+
+        :param can_order: The can_order of this OtcBankListItem.  # noqa: E501
+        :type: bool
+        """
+
+        self._can_order = can_order
+
+    @property
+    def can_delete(self):
+        """Gets the can_delete of this OtcBankListItem.  # noqa: E501
+
+        Whether deletion is currently allowed.  # noqa: E501
+
+        :return: The can_delete of this OtcBankListItem.  # noqa: E501
+        :rtype: bool
+        """
+        return self._can_delete
+
+    @can_delete.setter
+    def can_delete(self, can_delete):
+        """Sets the can_delete of this OtcBankListItem.
+
+        Whether deletion is currently allowed.  # noqa: E501
+
+        :param can_delete: The can_delete of this OtcBankListItem.  # noqa: E501
+        :type: bool
+        """
+
+        self._can_delete = can_delete
+
+    @property
+    def activation_pending(self):
+        """Gets the activation_pending of this OtcBankListItem.  # noqa: E501
+
+        Whether both reviews passed but quota activation is pending.  # noqa: E501
+
+        :return: The activation_pending of this OtcBankListItem.  # noqa: E501
+        :rtype: bool
+        """
+        return self._activation_pending
+
+    @activation_pending.setter
+    def activation_pending(self, activation_pending):
+        """Sets the activation_pending of this OtcBankListItem.
+
+        Whether both reviews passed but quota activation is pending.  # noqa: E501
+
+        :param activation_pending: The activation_pending of this OtcBankListItem.  # noqa: E501
+        :type: bool
+        """
+
+        self._activation_pending = activation_pending
+
+    @property
+    def supplement_overdue(self):
+        """Gets the supplement_overdue of this OtcBankListItem.  # noqa: E501
+
+        Whether supplementation is overdue.  # noqa: E501
+
+        :return: The supplement_overdue of this OtcBankListItem.  # noqa: E501
+        :rtype: bool
+        """
+        return self._supplement_overdue
+
+    @supplement_overdue.setter
+    def supplement_overdue(self, supplement_overdue):
+        """Sets the supplement_overdue of this OtcBankListItem.
+
+        Whether supplementation is overdue.  # noqa: E501
+
+        :param supplement_overdue: The supplement_overdue of this OtcBankListItem.  # noqa: E501
+        :type: bool
+        """
+
+        self._supplement_overdue = supplement_overdue
+
+    @property
+    def activation_block_reason(self):
+        """Gets the activation_block_reason of this OtcBankListItem.  # noqa: E501
+
+        BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is exhausted; null when not blocked.  # noqa: E501
+
+        :return: The activation_block_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._activation_block_reason
+
+    @activation_block_reason.setter
+    def activation_block_reason(self, activation_block_reason):
+        """Sets the activation_block_reason of this OtcBankListItem.
+
+        BANK_LIMIT_ACTIVE_REACHED=concurrent capacity is exhausted; null when not blocked.  # noqa: E501
+
+        :param activation_block_reason: The activation_block_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._activation_block_reason = activation_block_reason
+
+    @property
+    def trade_block_reason(self):
+        """Gets the trade_block_reason of this OtcBankListItem.  # noqa: E501
+
+        BANK_COOLING_OFF=cooling-off period; BANK_SUPPLEMENT_EXPIRED=overdue supplementation; null when not blocked.  # noqa: E501
+
+        :return: The trade_block_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._trade_block_reason
+
+    @trade_block_reason.setter
+    def trade_block_reason(self, trade_block_reason):
+        """Sets the trade_block_reason of this OtcBankListItem.
+
+        BANK_COOLING_OFF=cooling-off period; BANK_SUPPLEMENT_EXPIRED=overdue supplementation; null when not blocked.  # noqa: E501
+
+        :param trade_block_reason: The trade_block_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+
+        self._trade_block_reason = trade_block_reason
+
+    @property
+    def supplement_source(self):
+        """Gets the supplement_source of this OtcBankListItem.  # noqa: E501
+
+        none=none; legacy_rollout=historical migration; missing_statement=missing bank statement.  # noqa: E501
+
+        :return: The supplement_source of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._supplement_source
+
+    @supplement_source.setter
+    def supplement_source(self, supplement_source):
+        """Sets the supplement_source of this OtcBankListItem.
+
+        none=none; legacy_rollout=historical migration; missing_statement=missing bank statement.  # noqa: E501
+
+        :param supplement_source: The supplement_source of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = ["none", "legacy_rollout", "missing_statement"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and supplement_source not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `supplement_source` ({0}), must be one of {1}"  # noqa: E501
+                .format(supplement_source, allowed_values)
+            )
+
+        self._supplement_source = supplement_source
+
+    @property
+    def lifecycle_reject_reason(self):
+        """Gets the lifecycle_reject_reason of this OtcBankListItem.  # noqa: E501
+
+        supplement_expired=rejected for overdue supplementation; otherwise null.  # noqa: E501
+
+        :return: The lifecycle_reject_reason of this OtcBankListItem.  # noqa: E501
+        :rtype: str
+        """
+        return self._lifecycle_reject_reason
+
+    @lifecycle_reject_reason.setter
+    def lifecycle_reject_reason(self, lifecycle_reject_reason):
+        """Sets the lifecycle_reject_reason of this OtcBankListItem.
+
+        supplement_expired=rejected for overdue supplementation; otherwise null.  # noqa: E501
+
+        :param lifecycle_reject_reason: The lifecycle_reject_reason of this OtcBankListItem.  # noqa: E501
+        :type: str
+        """
+        allowed_values = [None,"supplement_expired"]  # noqa: E501
+        if self.local_vars_configuration.client_side_validation and lifecycle_reject_reason not in allowed_values:  # noqa: E501
+            raise ValueError(
+                "Invalid value for `lifecycle_reject_reason` ({0}), must be one of {1}"  # noqa: E501
+                .format(lifecycle_reject_reason, allowed_values)
+            )
+
+        self._lifecycle_reject_reason = lifecycle_reject_reason
 
     def to_dict(self):
         """Returns the model properties as a dict"""

@@ -44,7 +44,8 @@ class OtcStableCoinOrderRequest(object):
         'get_amount': 'str',
         'side': 'str',
         'promotion_code': 'str',
-        'quote_token': 'str'
+        'quote_token': 'str',
+        'merchant_order_id': 'str'
     }
 
     attribute_map = {
@@ -54,11 +55,12 @@ class OtcStableCoinOrderRequest(object):
         'get_amount': 'get_amount',
         'side': 'side',
         'promotion_code': 'promotion_code',
-        'quote_token': 'quote_token'
+        'quote_token': 'quote_token',
+        'merchant_order_id': 'merchant_order_id'
     }
 
-    def __init__(self, pay_coin=None, get_coin=None, pay_amount=None, get_amount=None, side=None, promotion_code=None, quote_token=None, local_vars_configuration=None):  # noqa: E501
-        # type: (str, str, str, str, str, str, str, Configuration) -> None
+    def __init__(self, pay_coin=None, get_coin=None, pay_amount=None, get_amount=None, side=None, promotion_code=None, quote_token=None, merchant_order_id=None, local_vars_configuration=None):  # noqa: E501
+        # type: (str, str, str, str, str, str, str, str, Configuration) -> None
         """OtcStableCoinOrderRequest - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -71,6 +73,7 @@ class OtcStableCoinOrderRequest(object):
         self._side = None
         self._promotion_code = None
         self._quote_token = None
+        self._merchant_order_id = None
         self.discriminator = None
 
         self.pay_coin = pay_coin
@@ -81,6 +84,8 @@ class OtcStableCoinOrderRequest(object):
         if promotion_code is not None:
             self.promotion_code = promotion_code
         self.quote_token = quote_token
+        if merchant_order_id is not None:
+            self.merchant_order_id = merchant_order_id
 
     @property
     def pay_coin(self):
@@ -254,6 +259,38 @@ class OtcStableCoinOrderRequest(object):
             raise ValueError("Invalid value for `quote_token`, must not be `None`")  # noqa: E501
 
         self._quote_token = quote_token
+
+    @property
+    def merchant_order_id(self):
+        """Gets the merchant_order_id of this OtcStableCoinOrderRequest.  # noqa: E501
+
+        Optional case-sensitive merchant order ID of 1 to 64 letters (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse an ID for a new order in the same category.  # noqa: E501
+
+        :return: The merchant_order_id of this OtcStableCoinOrderRequest.  # noqa: E501
+        :rtype: str
+        """
+        return self._merchant_order_id
+
+    @merchant_order_id.setter
+    def merchant_order_id(self, merchant_order_id):
+        """Sets the merchant_order_id of this OtcStableCoinOrderRequest.
+
+        Optional case-sensitive merchant order ID of 1 to 64 letters (A-Z or a-z), digits, periods, underscores or hyphens. A user cannot reuse an ID for a new order in the same category.  # noqa: E501
+
+        :param merchant_order_id: The merchant_order_id of this OtcStableCoinOrderRequest.  # noqa: E501
+        :type: str
+        """
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and len(merchant_order_id) > 64):
+            raise ValueError("Invalid value for `merchant_order_id`, length must be less than or equal to `64`")  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and len(merchant_order_id) < 1):
+            raise ValueError("Invalid value for `merchant_order_id`, length must be greater than or equal to `1`")  # noqa: E501
+        if (self.local_vars_configuration.client_side_validation and
+                merchant_order_id is not None and not re.search(r'^[A-Za-z0-9._-]+$', merchant_order_id)):  # noqa: E501
+            raise ValueError(r"Invalid value for `merchant_order_id`, must be a follow pattern or equal to `/^[A-Za-z0-9._-]+$/`")  # noqa: E501
+
+        self._merchant_order_id = merchant_order_id
 
     def to_dict(self):
         """Returns the model properties as a dict"""
